@@ -1,0 +1,40 @@
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      {{> wordmark}}
+      <p class="site-footer__limits">{{brand.limitations}}</p>
+    </div>
+    <nav class="site-footer__columns" aria-label="Footer">
+      <div>
+        <h2 class="site-footer__heading">Product</h2>
+        <ul>
+          <li><a href="/platform">Platform</a></li>
+          <li><a href="/solutions">Solutions</a></li>
+          <li><a href="/frameworks">Frameworks</a></li>
+          <li><a href="/login?mode=signup">Start an assessment</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="site-footer__heading">Trust</h2>
+        <ul>
+          <li><a href="/trust">Trust and data handling</a></li>
+          <li><a href="/legal/privacy">Privacy</a></li>
+          <li><a href="/legal/terms">Terms</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="site-footer__heading">About</h2>
+        <ul>
+          <li><a href="/about">Why {{brand.name}}</a></li>
+          <li><a href="/about/technology">How the engine works</a></li>
+          <li><a href="/about/sources">Knowledge and sources</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="site-footer__base">
+      <p>&copy; {{year}} {{brand.legalEntity}}</p>
+      {{> theme-switch}}
+    </div>
+  </div>
+</footer>

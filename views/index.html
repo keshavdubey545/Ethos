@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+</head>
+<body class="page page--home">
+{{> header}}
+<main id="main">
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <h1 class="display">See what your AI will have to answer for.</h1>
+        <p class="lead">Describe an AI system. {{brand.name}} checks it against six governance frameworks and three schools of ethics, then returns a scored report with its sources and a plan to lower the risk.</p>
+        <div class="button-row">
+          <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
+          <a class="button button--secondary button--large" href="/platform">See how it works</a>
+        </div>
+      </div>
+      <div class="hero__stage stage" aria-hidden="true">
+        <svg class="hero__lens-placeholder" viewBox="0 0 200 200" focusable="false">
+          <circle cx="114" cy="100" r="64" class="lens-fill"/>
+          <circle cx="86" cy="100" r="64" class="lens-ring"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container band__inner">
+      <h2 class="headline">One case, several lenses.</h2>
+      <p class="band__text">The interactive lens, the case walkthrough and the rest of this page arrive in phase 5 of the build.</p>
+      <a class="button button--accent" href="/frameworks">See the frameworks</a>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

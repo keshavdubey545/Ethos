@@ -1,0 +1,64 @@
+// Every tunable number in one place. Values that may differ between a laptop and a
+// host come from environment variables; the rest are fixed product limits.
+import "dotenv/config";
+
+// Reads a whole number from the environment, falling back to a default.
+function intFromEnv(name, fallback) {
+  const value = Number.parseInt(process.env[name] ?? "", 10);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+// Reads a decimal number from the environment, falling back to a default.
+function floatFromEnv(name, fallback) {
+  const value = Number.parseFloat(process.env[name] ?? "");
+  return Number.isFinite(value) ? value : fallback;
+}
+
+// Form and API input limits. The browser forms use the same numbers.
+export const inputLimits = {
+  titleMin: 3,
+  titleMax: 120,
+  descriptionMin: 10,
+  descriptionMax: 3000,
+  quickCheckMax: 5000,
+  combinedCaseMax: 5000,
+  listItems: 10,
+  listItemMax: 100,
+  freeTextMax: 500,
+  tagsMax: 10,
+  nameMax: 100,
+  emailMax: 254,
+  passwordMinChars: 8,
+  passwordMaxBytes: 72, // bcrypt ignores anything past 72 bytes
+  bodyLimit: "50kb",
+};
+
+// Rate limits. Defaults suit 20 people signing up from one venue network.
+export const rateLimits = {
+  loginFailures: intFromEnv("RATE_LOGIN_FAILURES", 10),
+  loginWindowMinutes: intFromEnv("RATE_LOGIN_WINDOW_MIN", 15),
+  signupsPerHour: intFromEnv("RATE_SIGNUPS_PER_HOUR", 60),
+  analysesPerHour: intFromEnv("RATE_ANALYSES_PER_HOUR", 10),
+  readsPerMinute: intFromEnv("RATE_READS_PER_MIN", 120),
+  contactPerHour: intFromEnv("RATE_CONTACT_PER_HOUR", 5),
+};
+
+// Knowledge base and retrieval settings, shown on /about/technology.
+export const ragSettings = {
+  maxPassageWords: 400,
+  overlapWords: 40,
+  topK: 5,
+  vectorThreshold: floatFromEnv("RAG_VECTOR_THRESHOLD", 0.35),
+  keywordThreshold: floatFromEnv("RAG_KEYWORD_THRESHOLD", 0.05),
+};
+
+// Analysis engine timing and the free-tier Gemini allowance.
+export const engineSettings = {
+  layerTimeoutMs: 40_000,
+  reportTimeoutMs: 150_000,
+  pollIntervalMs: 1500,
+  pollMaxMs: 180_000,
+  geminiMaxRpm: intFromEnv("GEMINI_MAX_RPM", 5),
+  geminiDailyLimit: intFromEnv("GEMINI_DAILY_LIMIT", 20),
+  reportsKeptPerUser: 100,
+};

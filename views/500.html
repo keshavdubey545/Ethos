@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+</head>
+<body class="page page--error">
+{{> header}}
+<main id="main">
+  <section class="section error-page">
+    <div class="container error-page__grid">
+      <svg class="error-page__lens" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+        <circle cx="80" cy="80" r="56" class="lens-fill"/>
+        <path d="M80 54v32M80 100v6" class="lens-ring"/>
+      </svg>
+      <div>
+        <p class="error-page__code">Error 500</p>
+        <h1 class="display display--page">Something went wrong on our side.</h1>
+        <p class="lead">Nothing you did caused this. Please try again in a moment.</p>
+        <div class="button-row">
+          <a class="button button--primary" href="/">Go to the home page</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

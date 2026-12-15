@@ -1,0 +1,47 @@
+/* Print and PDF always use the light theme, on A4. Report-specific rules arrive in phase 4. */
+
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+
+:root,
+:root[data-theme="dark"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --sunken: #F3F5FB;
+  --text: #12163A;
+  --muted: #4D5478;
+  --border: #7A82A8;
+  --primary: #2B34D9;
+  --on-primary: #FFFFFF;
+  --risk-low: #0B6E63;
+  --risk-moderate: #8A5300;
+  --risk-high: #B23C00;
+  --risk-critical: #A8123E;
+  color-scheme: light;
+}
+
+body {
+  background: #FFFFFF;
+  font-size: 11pt;
+}
+
+.site-header,
+.skip-link,
+.menu-toggle,
+.theme-switch,
+.button-row,
+.site-footer__columns {
+  display: none !important;
+}
+
+.band {
+  background: none;
+  color: var(--text);
+  border-block: 2px solid var(--primary);
+}
+
+.band__text {
+  color: var(--muted);
+}

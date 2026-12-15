@@ -1,0 +1,81 @@
+# CLAUDE.md: rules for working on Ethos
+
+Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD_PROMPT.md`. Read it before changing anything; this file is the short version.
+
+## Ground rules (these win)
+
+**Truth**
+- Never invent libraries, endpoints, model names, package versions, legal citations, clause numbers, standards text or test results.
+- Never report a result you did not observe. If something was not run, write "NOT RUN".
+- The website claims nothing the owner cannot prove: no customer logos, testimonials, user counts, awards, "trusted by" strips, uptime figures, press quotes, invented people, or certifications (SOC 2, ISO 27001 ...).
+- Every hand-written example on the public site carries a visible "Illustrative example" label.
+- Framework facts (names, dates, statuses, links) come only from `config/frameworks.js`. Never from the model or from memory.
+- Knowledge-base passages are "Ethos summary of <title>", never quotations from NIST, the EU or anyone else.
+- Required sentence on the workspace, every report and every export: "AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel." It lives in `config/brand.js` as `brand.limitations`.
+
+**Code**
+- The owner is a first-year B.Tech student who must explain every line. Short functions, plain names.
+- One comment above each function saying what it does, plus comments where the reason is not obvious. Not every line.
+- No framework or library beyond: express@4, better-sqlite3, bcryptjs, jsonwebtoken, cookie-parser, helmet, express-rate-limit, dotenv, @google/genai, the two @fontsource-variable font packages. Dev: vitest, supertest, playwright.
+- Front end: plain HTML, CSS, JS modules. No build step, no CDN, no inline scripts (the CSP forbids them).
+- Never use `innerHTML` with user, model or knowledge-base text. Build DOM with `textContent`.
+- SQL only in `server/db/` and service files, parameterised only. Additive migrations only.
+- Brand name, tagline, contact email and legal entity live only in `config/brand.js`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm start` | Runs the server (default http://localhost:3000) |
+| `npm run dev` | Runs the server and restarts on file changes |
+| `npm test` | Runs the Vitest suite |
+| `npm run check:contrast` | Checks every text, border and focus pair in `public/css/tokens.css` in both themes |
+
+More commands arrive in later phases (`ingest`, `check:links`, `demo:check`, `leads`, `screenshots`).
+
+## Folder map
+
+```
+config/        brand.js, frameworks.js (Appendix, do not edit wording), limits.js
+server/        index.js, routes/, services/, db/, middleware/
+scripts/       command-line tools (contrast, links, ingest, demo check ...)
+knowledge/     Appendix knowledge files (copied exactly), one per source
+views/         HTML page templates; views/partials/ holds head, header, footer
+public/        css/ (tokens, base, site, app, print), js/, img/
+data/          SQLite file, git-ignored
+tests/         Vitest + Supertest
+```
+
+## Pages and partials
+
+`server/routes/pages.js` reads `views/<page>.html`, replaces `{{> head}}`, `{{> header}}`, `{{> footer}}` with the partial files, and replaces `{{brand.name}}`-style values from `config/brand.js` and `{{title}}`/`{{description}}` from the page list. Theme script `public/js/theme-init.js` loads in `<head>` before any stylesheet.
+
+## Design tokens (exact; see `public/css/tokens.css`)
+
+| Token | Light | Dark |
+|---|---|---|
+| --bg | #F3F5FB | #0E1233 |
+| --surface | #FFFFFF | #181D47 |
+| --sunken | #E6EAF6 | #090C26 |
+| --text | #12163A | #EEF1FF |
+| --muted | #4D5478 | #B1B8DE |
+| --border | #7A82A8 | #6F78B0 |
+| --primary | #2B34D9 | #A9B2FF |
+| --on-primary | #FFFFFF | #0E1233 |
+| --accent | #D8F24A | #D8F24A |
+| --on-accent | #12163A | #12163A |
+| --focus | #2B34D9 | #D8F24A |
+| --risk-low | #0B6E63 | #5FD6C4 |
+| --risk-moderate | #8A5300 | #FFC24D |
+| --risk-high | #B23C00 | #FF9466 |
+| --risk-critical | #A8123E | #FF8DA6 |
+
+Rules: citron (`--accent`) is never text, thin lines or icons on a light background, only a fill behind dark text or next to ultramarine. At most two full-width ultramarine bands (`.band`) per page; on a band the main button is citron and the focus ring citron. Risk colours mean risk only, always with a word and a shape (low circle, moderate square, high triangle, critical diamond). Radii: 6px controls, 20px stage panels. Shadows only on floating things. Archivo for Ethos's words, Source Serif 4 for human-written text. Lens circle is the only decorative motif.
+
+Banned: stock photos, emoji icons, purple-blue gradients, glass blur, glowing orbs, particles, all-caps eyebrow labels, one coloured word in a headline, arrows in button text, numbered markers on non-sequences. Banned words: revolutionary, cutting-edge, seamless, unlock, empower, leverage, next-generation.
+
+Motion: one signature moment per public page; otherwise motion only answers user action. 120 to 200ms small, 250 to 350ms panels, up to 900ms signature. One easing (`--ease`). Transform and opacity only. Reduced motion: final state, everything still works.
+
+## How to work
+
+Phases from Section 16 of the prompt. Each ends with a running app, passing tests, a git commit and an updated `PROGRESS.md`. Record decisions not in the prompt under "Assumptions" in the README; cuts under "Not completed or not verified".
