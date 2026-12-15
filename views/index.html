@@ -4,6 +4,7 @@
 {{> head}}
 <script type="module" src="/js/lens.js"></script>
 <script type="module" src="/js/home.js"></script>
+<script type="module" src="/js/follow.js"></script>
 </head>
 <body class="page page--home">
 {{> header}}
@@ -57,6 +58,48 @@
         <ul class="updates" data-framework-updates aria-live="off"></ul>
         <p>{{brand.name}} gives every team the same starting point: one case, read against the same sources, with every finding linked to where it came from.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section section--rule follow" aria-labelledby="follow-title" data-follow>
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="follow-title">Follow one case through {{brand.name}}.</h2>
+        <p class="lead">The hiring case from the top of the page, from description to plan. Scroll through the four steps; in the last one, tick the two P0 actions and watch the projected risk fall.</p>
+        <p class="tag">Illustrative example</p>
+      </div>
+      <ol class="follow__steps">
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">1</span> The description</h3>
+            <p>A person writes down what the system does, whom it affects and how. {{brand.name}} marks the phrases that will matter later.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="case"></div>
+        </li>
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">2</span> The passages found</h3>
+            <p>Before the AI model reads the case, {{brand.name}} looks up the passages in its knowledge base that are closest to it. Only passages above a set match score are used, and each keeps a link to its official source.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="passages"></div>
+        </li>
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">3</span> Five risk scores</h3>
+            <p>The model answers fixed questions with those passages in view. {{brand.name}} turns the checked answers into five scores and an overall score, and shows the highest single area beside it.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="scores"></div>
+        </li>
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">4</span> A plan that lowers the risk</h3>
+            <p>Each action has a priority, an owner and an estimated effect. Tick the actions your team commits to, and the projected residual risk updates.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="roadmap">
+            <noscript><p>Turn on JavaScript to tick actions.</p></noscript>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 

@@ -13,6 +13,7 @@ export async function loadSourcesList(container) {
   const table = block.querySelector("[data-sources-table]");
   loaded ??= apiRequest("GET", "/knowledge");
   const { ok, data } = await loaded;
+  block.querySelector("[data-sources-skeleton]")?.remove();
   if (!ok) {
     loaded = null;
     totals.textContent = "The knowledge base could not be loaded. Try again later.";

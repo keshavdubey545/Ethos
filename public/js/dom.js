@@ -163,3 +163,18 @@ export function limits() {
     return {};
   }
 }
+
+// A grey placeholder in the shape of content that is still loading. Hidden from screen
+// readers: the visible "Loading ..." text or aria-busy says the same thing in words.
+// widths: one line per entry, each a width such as "60%".
+export function skeleton(widths, className = "") {
+  return el(
+    "div",
+    { class: `skeleton ${className}`.trim(), "aria-hidden": "true" },
+    widths.map((width) => {
+      const line = el("span", { class: "skeleton__line" });
+      line.style.width = width;
+      return line;
+    }),
+  );
+}

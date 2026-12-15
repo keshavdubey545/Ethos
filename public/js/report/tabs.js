@@ -124,12 +124,12 @@ function jumpTo(id) {
 // ---------- Board brief ----------
 
 // The risks in order of likelihood x impact, worst first.
-function rankedRisks(report) {
+export function rankedRisks(report) {
   return [...report.risks].sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact);
 }
 
 // The actions in priority order.
-function rankedActions(report) {
+export function rankedActions(report) {
   return [...report.roadmap].sort((a, b) => a.priority.localeCompare(b.priority));
 }
 

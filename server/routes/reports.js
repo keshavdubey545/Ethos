@@ -1,7 +1,7 @@
 // The Case Library: list, read, save roadmap progress and delete reports.
 // Every query includes the user's id, so other users' reports answer 404.
 import express from "express";
-import { deleteReport, findReport, listReports, saveCompletedItems } from "../db/reports.js";
+import { deleteReport, findReport, listReports, portfolioSummary, saveCompletedItems } from "../db/reports.js";
 import { LAYER_NAMES } from "../services/analysisEngine.js";
 import { residualRisk } from "../services/scoring.js";
 import { DOMAINS, stripControlChars } from "../services/validators.js";
@@ -29,6 +29,11 @@ function list(req, res) {
   const level = typeof req.query.level === "string" ? req.query.level : "";
   const result = listReports(req.app.locals.db, req.user.id, { limit, offset, q, domain, level });
   res.json({ ...result, limit, offset });
+}
+
+// GET /api/reports/summary: totals by level and the weakest area, for the portfolio strip.
+function summary(req, res) {
+  res.json(portfolioSummary(req.app.locals.db, req.user.id));
 }
 
 // Reads the saved list of ticked roadmap items.
@@ -89,6 +94,7 @@ function remove(req, res) {
 export function reportsRouter() {
   const router = express.Router();
   router.get("/reports", list);
+  router.get("/reports/summary", summary); // before /reports/:id, or "summary" would be read as an id
   router.get("/reports/:id", getOne);
   router.put("/reports/:id/progress", saveProgress);
   router.delete("/reports/:id", remove);

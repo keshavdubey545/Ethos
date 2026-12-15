@@ -126,7 +126,7 @@ blockquote {
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition: transform var(--dur-small) var(--ease), background-color var(--dur-small) var(--ease);
+  transition: transform var(--dur-small) var(--ease);
 }
 
 .button:active {
@@ -457,4 +457,50 @@ blockquote {
 .explainer__lead {
   font-size: 19px;
   font-weight: 650;
+}
+
+/* ---------- Loading skeletons: the shape of content that is on its way ---------- */
+
+.skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.skeleton__line {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--border);
+  opacity: 0.32;
+  /* A slow pulse, opacity only. Reduced motion stops it (see the rule near the top). */
+  animation: skeleton-pulse 1.4s var(--ease) infinite alternate;
+}
+
+.skeleton__line:first-child {
+  height: 20px;
+}
+
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.14;
+  }
+}
+
+.skeleton--panel {
+  max-width: 720px;
+  padding: 32px clamp(16px, 4vw, 48px);
+}
+
+.skeleton--table .skeleton__line {
+  height: 18px;
+}
+
+.skeleton--table .skeleton__line:nth-child(2) { width: 85%; }
+.skeleton--table .skeleton__line:nth-child(3) { width: 92%; }
+.skeleton--table .skeleton__line:nth-child(4) { width: 70%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton__line {
+    animation: none;
+  }
 }

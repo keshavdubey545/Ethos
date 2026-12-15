@@ -100,17 +100,18 @@ export function renderPage(viewName, values) {
     "gemini.termsUrl": engineSettings.geminiPaidTier ? GEMINI_TERMS_PAID : GEMINI_TERMS_UNPAID,
     // Form limits for the workspace scripts, as JSON in a data attribute (escaped like any value).
     limitsJson: JSON.stringify(inputLimits),
+    "limits.freeTextMax": String(inputLimits.freeTextMax),
     ...values,
   };
   return withPartials.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (match, key) => escapeHtml(allValues[key] ?? ""));
 }
 
-// Header link values: "Sign in" for visitors, "Open workspace" for signed-in users.
-// Worked out on the server so the right link is there from the first paint.
+// Header values. Visitors see a "Sign in" link and a "Start an assessment" button; signed-in
+// users see only an "Open workspace" button. Worked out on the server so the right one shows from the first paint.
 function sessionValues(user) {
   return user
-    ? { sessionHref: "/app", sessionLabel: "Open workspace", userEmail: user.email }
-    : { sessionHref: "/login", sessionLabel: "Sign in", userEmail: "" };
+    ? { sessionLinkHidden: "hidden", ctaHref: "/app", ctaLabel: "Open workspace", userEmail: user.email }
+    : { sessionLinkHidden: "", ctaHref: "/login?mode=signup", ctaLabel: "Start an assessment", userEmail: "" };
 }
 
 // Sends the styled 404 or 500 page.

@@ -138,3 +138,42 @@ describe("Workspace support", () => {
     expect(response.text).toContain("export function euDatesForTier");
   });
 });
+
+describe("Portfolio strip summary", () => {
+  // Adds one finished report with the given scores straight to the database.
+  function seedScored(db, userId, id, scores) {
+    insertReport(db, { id, userId, title: id, inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: "hiring" });
+    const overall = Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 5);
+    db.prepare(
+      "UPDATE reports SET status = 'complete', overall_score = ?, score_fairness = ?, score_privacy = ?, score_transparency = ?, score_safety = ?, score_accountability = ? WHERE id = ?",
+    ).run(overall, scores.fairness, scores.privacy, scores.transparency, scores.safety, scores.accountability, id);
+  }
+
+  it("counts only the user's finished reports by level and names the area with the highest average", async () => {
+    const app = makeTestApp();
+    const owner = await signedInAgent(app, "owner@example.com");
+    const other = await signedInAgent(app, "other@example.com");
+    const db = app.locals.db;
+    const ownerId = db.prepare("SELECT id FROM users WHERE email = ?").get("owner@example.com").id;
+    const otherId = db.prepare("SELECT id FROM users WHERE email = ?").get("other@example.com").id;
+    // Overall 20 (low) and 60 (high); privacy averages (10 + 80) / 2 = 45, the highest.
+    seedScored(db, ownerId, "p-1", { fairness: 20, privacy: 10, transparency: 30, safety: 20, accountability: 20 });
+    seedScored(db, ownerId, "p-2", { fairness: 60, privacy: 80, transparency: 40, safety: 60, accountability: 60 });
+    seedScored(db, otherId, "p-3", { fairness: 90, privacy: 90, transparency: 90, safety: 90, accountability: 90 });
+    insertReport(db, { id: "p-4", userId: ownerId, title: "still running", inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: "hiring" });
+
+    const res = await owner.get("/api/reports/summary");
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(2);
+    expect(res.body.byLevel).toEqual({ low: 1, moderate: 0, high: 1, critical: 0 });
+    expect(res.body.weakestArea).toEqual({ axis: "privacy", label: "Privacy and data protection", average: 45 });
+    expect((await other.get("/api/reports/summary")).body.byLevel.critical).toBe(1);
+  });
+
+  it("is empty for a new user and needs a session", async () => {
+    const app = makeTestApp();
+    const agent = await signedInAgent(app, "new@example.com");
+    expect((await agent.get("/api/reports/summary")).body).toEqual({ total: 0, byLevel: { low: 0, moderate: 0, high: 0, critical: 0 }, weakestArea: null });
+    expect((await request(app).get("/api/reports/summary")).status).toBe(401);
+  });
+});

@@ -216,6 +216,9 @@ describe("Pages and sessions", () => {
     expect(login.headers.location).toBe("/app#new-case");
     const home = await agent.get("/");
     expect(home.text).toContain(">Open workspace<");
+    // Signed in, the header has no "Sign in" link to show and no sign-up button.
+    expect(home.text).toMatch(/<a class="site-nav__link" href="\/login" hidden>/);
+    expect(home.text).toContain('<a class="button button--primary" href="/app">Open workspace</a>');
     expect((await agent.get("/app")).status).toBe(200);
   });
 

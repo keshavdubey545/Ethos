@@ -1,6 +1,6 @@
 // The Case Library: search, filters, 20 newest with Load more, and Open, Duplicate and Delete.
 import { apiRequest } from "./api.js";
-import { announce, capitalise, clear, el, formatDate, levelBadge, sourceBadge } from "./dom.js";
+import { announce, capitalise, clear, el, formatDate, levelBadge, levelOf, levelShape, skeleton, sourceBadge } from "./dom.js";
 import { loadCaseIntoBuilder } from "./caseBuilder.js";
 import { loadQuickCheck } from "./quickCheck.js";
 
@@ -101,6 +101,7 @@ async function deleteReport(report, item) {
   offset = Math.max(0, offset - 1);
   updateCount();
   announce(`Deleted ${report.title}.`);
+  loadPortfolio();
   if (next) next.querySelector("a, button")?.focus();
   else part("filters").elements.q.focus();
   if (total === 0) showEmpty();
@@ -149,10 +150,15 @@ async function load(reset) {
   part("error").hidden = true;
   const list = part("list");
   list.setAttribute("aria-busy", "true");
-  if (reset) part("count").textContent = "Loading reports...";
+  if (reset) {
+    part("count").textContent = "Loading reports...";
+    // Placeholders only when the list is empty, so a filter change does not flash the old list away.
+    if (list.children.length === 0) list.append(...[1, 2, 3].map(() => el("li", { class: "library__skeleton", "data-skeleton": "" }, skeleton(["55%", "35%"]))));
+  }
   const { ok, status, data } = await apiRequest("GET", `/reports?${filterParams()}`);
   loading = false;
   list.removeAttribute("aria-busy");
+  list.querySelectorAll("[data-skeleton]").forEach((item) => item.remove());
   if (status === 401) return location.assign("/login");
   if (!ok) {
     part("count").textContent = "";
@@ -166,6 +172,50 @@ async function load(reset) {
   offset += data.reports.length;
   updateCount();
   if (total === 0) showEmpty();
+}
+
+// ---------- Portfolio strip ----------
+
+const LEVELS = ["low", "moderate", "high", "critical"];
+
+// Shows the level filter for one level and reloads the list. Used by the portfolio buttons.
+function filterByLevel(level) {
+  const select = part("filters").elements.level;
+  select.value = level;
+  load(true);
+  announce(`Showing ${level} reports.`);
+}
+
+// Fills the strip above the library: finished reports by level, and the weakest area.
+// Hidden until there is at least one finished report.
+async function loadPortfolio() {
+  const strip = part("portfolio");
+  const { ok, data } = await apiRequest("GET", "/reports/summary");
+  if (!ok || data.total === 0) {
+    strip.hidden = true;
+    return;
+  }
+  const levels = clear(strip.querySelector("[data-portfolio-levels]"));
+  for (const level of LEVELS) {
+    const count = data.byLevel[level];
+    const button = el(
+      "button",
+      { type: "button", class: `portfolio__level level--${level}`, "aria-label": `${count} ${level} ${count === 1 ? "report" : "reports"}. Show them.` },
+      levelShape(level),
+      el("span", { class: "portfolio__count tabular" }, String(count)),
+      el("span", { class: "portfolio__word" }, capitalise(level)),
+    );
+    button.addEventListener("click", () => filterByLevel(level));
+    levels.append(el("li", {}, button));
+  }
+  const weakest = data.weakestArea;
+  strip.querySelector("[data-portfolio-weakest]").replaceChildren(
+    `Weakest area across your ${data.total} finished ${data.total === 1 ? "report" : "reports"}: `,
+    el("strong", {}, weakest.label),
+    ", average ",
+    levelBadge(levelOf(weakest.average), weakest.average),
+  );
+  strip.hidden = false;
 }
 
 // Connects the filters and Load more once.
@@ -186,4 +236,5 @@ export function initLibrary() {
 // Runs when the view is shown: always fetch fresh, since reports finish in the background.
 export function showLibrary() {
   load(true);
+  loadPortfolio();
 }

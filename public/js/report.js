@@ -1,7 +1,8 @@
 // The report: a full-screen dialog with a header and six tabs. Esc closes it, focus stays
 // inside while it is open (showModal makes the rest of the page inert) and returns on close.
 import { apiRequest } from "./api.js";
-import { announce, el, formatDateTime, sourceBadge } from "./dom.js";
+import { announce, el, formatDateTime, skeleton, sourceBadge } from "./dom.js";
+import { openPresentation } from "./report/present.js";
 import { briefTab, risksTab, roadmapTab, standardsTab, theoriesTab } from "./report/tabs.js";
 
 const TABS = [
@@ -32,7 +33,7 @@ function groundingBadge(report) {
     : el("span", { class: "badge badge--muted" }, "No knowledge-base sources used");
 }
 
-// The dialog header: title, badges, limitations sentence, id, time and Close.
+// The dialog header: title, badges, limitations sentence, id, time, Present and Close.
 function header(data, report) {
   return el(
     "header",
@@ -46,8 +47,15 @@ function header(data, report) {
       report.notice ? el("p", { class: "report__notice" }, report.notice) : null,
       el("p", { class: "report__meta muted tabular" }, `Report ${report.reportId} · ${formatDateTime(report.createdAt)}`),
     ),
-    el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close"),
+    el("div", { class: "report__actions" }, presentButton(data), el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close")),
   );
+}
+
+// "Present": shows the report one idea per screen. Focus comes back to the button afterwards.
+function presentButton(data) {
+  const button = el("button", { type: "button", class: "button button--secondary" }, "Present");
+  button.addEventListener("click", () => openPresentation(dialog(), data, () => button.focus()));
+  return button;
 }
 
 // The Export tab: Markdown and JSON downloads, and PDF through the browser's print dialog.
@@ -146,6 +154,23 @@ function showMessage(title, text, actions = []) {
   );
 }
 
+// The loading state: the report's shape in grey, with the title saying it is loading.
+function showLoading() {
+  dialog().replaceChildren(
+    el(
+      "div",
+      { class: "report__inner", "aria-busy": "true" },
+      el(
+        "header",
+        { class: "report__header" },
+        el("div", { class: "report__heading" }, el("h2", { class: "report__title", id: "report-title", tabindex: "-1" }, "Loading report..."), skeleton(["40%", "70%"])),
+        el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close"),
+      ),
+      el("div", { class: "report__body" }, skeleton(["30%", "90%", "80%", "85%", "60%"], "skeleton--panel")),
+    ),
+  );
+}
+
 let buildAllPanels = null;
 let openedForPrint = [];
 
@@ -174,7 +199,7 @@ export async function openReport(id) {
     box.showModal();
     document.body.classList.add("has-report");
   }
-  showMessage("Loading report...", "Fetching the report from your library.");
+  showLoading();
   const { ok, status, data } = await apiRequest("GET", `/reports/${encodeURIComponent(id)}`);
   if (currentId !== id) return;
   if (status === 401) return location.assign("/login");

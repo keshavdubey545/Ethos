@@ -74,9 +74,25 @@ Home-page design plan, written before building it: the hero is a real (illustrat
 
 Verified in the browser: every public page at 1024px in dark, Trust and Solutions in light, every public page at 360px with no horizontal overflow, the pipeline playing and the grounding switch, the timeline marker placed between 2 Dec 2026 and 2 Dec 2027, the sources list (7 documents, 37 passages), and the contact form's error message and focus with an empty submit. No console errors from the new pages. Found and fixed: the footer and several 12-column grids were wider than a 360px screen, the home framework table overflowed on phones (now stacked rows), the totals date did not fit on phones, and the timeline's today line crossed the December text.
 
-## Next: Phase 6, SHOULD items
+## Phase 6: SHOULD items (done)
 
-In the order listed in Section 0 of the prompt.
+In the order of Section 0:
+- **Follow one case** (home, `follow.js`, `data/follow.js`): four steps (description, passages found, five scores, plan). On wide screens with motion allowed, each picture stays pinned beside its text; on phones and with reduced motion it is a plain sequence. Ticking the two P0 actions lowers the projected risk from 56 (High) to 34 (Moderate), using the report's own rules. Labelled "Illustrative example"; passage titles and headings are real sections of `knowledge/`.
+- **Frameworks explorer** (`/frameworks`): six themes highlight principles whose published name contains the theme, with a sentence that states the result in words. IEEE 7000 is left out; the page says matching words are not legal equivalence.
+- **Live retrieval tester** ("Try it" on `/about/technology`, `try-retrieval.js`): signed-in visitors search with `POST /api/knowledge/search` and see passages, match scores, the method and the threshold; others see a sign-in note.
+- **Presentation mode** (`report/present.js`): a "Present" button in the report header shows eight screens in large type (title, overall score, summary, top risks, risk by area, EU AI Act tier, top actions, review notice). Arrow keys, Page Up and Down, Home and End move; Esc or "Close presentation" returns to the report with focus on "Present".
+- **Portfolio strip** (Case Library): finished reports by level, each a button that filters the list, and the weakest area across them, from the new `GET /api/reports/summary`.
+- Contact form, draft autosave and sample cases: built in phases 4 and 5.
+- **Loading skeletons**: library list, report dialog and the sources table show grey placeholders while loading; the words "Loading ..." stay for screen readers; reduced motion stops the pulse.
+- **DEMO.md**: the six-minute script, the fallback plan and fifteen questions with honest answers; prices, funding and market size are marked blanks for the owner.
+- Fixes found on the way: the wordmark lens shrank to nothing in a full header; signed-in users now see one "Open workspace" button instead of a sign-up button; two background-colour transitions removed (motion rule: transform and opacity only); reduced motion now also clears transition delays.
+- Tests: summary endpoint (counts, weakest area, own reports only, empty state, needs a session), signed-in and signed-out header, phase 6 markup on its pages. Whole suite: 88 of 88 pass. Contrast: 61 of 61.
+
+Verified in the browser with generated check accounts (deleted afterwards, with their reports): Follow one case at 1024px and 360px, the explorer with "Human oversight" (ALTAI and UNESCO), Try it signed out and signed in (five passages, top one the EU AI Act high-risk employment section), presentation mode by keyboard including Esc and focus return, at 1024px and 360px, the portfolio strip with three mock reports and its level filter, skeletons with `fetch` slowed in the page, and the sources skeleton removed after loading.
+
+## Next: Phase 7, Polish and proof
+
+Screenshots, keyboard pass, reduced-motion pass, link check, `demo:check`, README, DEMO.md review.
 
 ## Unverified or open
 
@@ -93,3 +109,5 @@ In the order listed in Section 0 of the prompt.
 - Public pages: a successful contact form send was tested by `contact.test.js`, not in the browser (to keep the dev database free of test enquiries).
 - The Lens and the pipeline were checked with a mouse and keyboard on desktop; touch dragging was not tried on a real phone.
 - Reduced motion on the public pages was checked by reading the CSS and scripts, not by turning the setting on in the browser (that is part of the phase 7 reduced-motion pass).
+- Loading skeletons pulse until loading ends, with no pause button. Loading normally takes under a second; the pulse stops with reduced motion.
+- Presentation mode was checked in the dark theme on a laptop screen, not on a projector.

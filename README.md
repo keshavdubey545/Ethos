@@ -96,7 +96,12 @@ Rules:
 - Solutions cases, the Platform report sample, the home Lens text and the grounding example on `/about/technology` are written for the site and labelled "Illustrative example". The pipeline's packet values are labelled as illustrative.
 - The founder section on `/about` is a visible placeholder for the owner. The legal pages are drafts with square-bracketed gaps for counsel.
 - The Trust page says that accounts cannot yet be deleted by their owner: there is no route for it, so deletion is by request.
-- "Follow one case", the frameworks explorer and "Try it" are SHOULD items and wait for phase 6.
+
+- The frameworks explorer matches a theme as plain text inside each published principle name. "Human oversight" matches on "oversight", so that ALTAI's "Human agency and oversight" counts. NIST names functions and the EU AI Act names risk tiers, so themes rarely appear there; the page says this.
+- Follow one case uses hand-written numbers (overall 56, plan reductions 12, 10, 6 and 8) chosen to follow Ethos's own rules; the passage match scores are invented and labelled with the rest of the example.
+- The portfolio strip counts finished reports, mock and live alike, and names the area with the highest average score across them.
+- Presentation mode shows a fixed set of eight screens taken from the Board brief and the EU AI Act indication; it does not include charts.
+- Signed-in users see a single "Open workspace" button in the public header, instead of "Open workspace" plus a sign-up button.
 
 ## Not completed or not verified
 

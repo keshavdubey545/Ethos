@@ -1,6 +1,7 @@
 // SQL for reports. Every query that reads or changes one report also checks its owner,
 // so one user can never reach another user's report.
 import { riskLevel } from "../services/scoring.js";
+import { AXES } from "../services/schemas.js";
 
 // Score ranges for each level, used by the library's level filter.
 const LEVEL_RANGES = { low: [0, 24], moderate: [25, 49], high: [50, 74], critical: [75, 100] };
@@ -106,6 +107,31 @@ function summaryFromRow(row) {
     source: row.source,
     createdAt: row.created_at,
   };
+}
+
+// The portfolio strip: how many finished reports this user has at each level, and the area
+// with the highest average risk across them. Mock and live reports both count.
+export function portfolioSummary(db, userId) {
+  const rows = db
+    .prepare(
+      "SELECT overall_score, score_fairness, score_privacy, score_transparency, score_safety, score_accountability " +
+        "FROM reports WHERE user_id = ? AND status = 'complete' AND overall_score IS NOT NULL",
+    )
+    .all(userId);
+  const byLevel = { low: 0, moderate: 0, high: 0, critical: 0 };
+  for (const row of rows) byLevel[riskLevel(row.overall_score)] += 1;
+  return { total: rows.length, byLevel, weakestArea: weakestArea(rows) };
+}
+
+// The axis with the highest average score across the rows, or null when there are none.
+function weakestArea(rows) {
+  if (rows.length === 0) return null;
+  const averages = AXES.map((axis) => ({
+    axis: axis.id,
+    label: axis.label,
+    average: Math.round(rows.reduce((sum, row) => sum + row[`score_${axis.id}`], 0) / rows.length),
+  }));
+  return averages.reduce((worst, item) => (item.average > worst.average ? item : worst));
 }
 
 // Deletes one report, only if it belongs to this user. Returns true if a row was deleted.

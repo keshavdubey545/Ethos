@@ -3,6 +3,7 @@
 <head>
 {{> head}}
 <script type="module" src="/js/pipeline.js"></script>
+<script type="module" src="/js/try-retrieval.js"></script>
 </head>
 <body class="page">
 {{> header}}
@@ -160,6 +161,28 @@
           <div><dt>Last updated</dt><dd data-total="updated">...</dd></div>
         </dl>
         <p class="muted" data-kb-message>Read from the database when this page loads.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--rule" aria-labelledby="try-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="try-title">Try it.</h2>
+        <p>Ask a question and see which passages {{brand.name}} would find, with their match scores. This is the same search the engine runs before an analysis.</p>
+      </div>
+      <div class="split__body" data-try>
+        <p data-try-signed-out hidden>Sign in to try the search. It runs on your account's read limit. <a href="/login">Sign in</a> or <a href="/login?mode=signup">create an account</a>.</p>
+        <form class="form try" data-try-form novalidate hidden>
+          <div class="form__alert" role="alert" data-form-alert hidden></div>
+          <div class="field">
+            <label class="field__label" for="try-query">Question</label>
+            <input class="field__input" id="try-query" name="query" minlength="3" maxlength="{{limits.freeTextMax}}" required aria-describedby="try-query-hint try-query-error">
+            <p class="field__hint" id="try-query-hint">For example: does ranking job applicants count as high risk?</p>
+            <p class="field__error" id="try-query-error" data-error-for="query"></p>
+          </div>
+          <button type="submit" class="button button--primary">Search the library</button>
+        </form>
+        <div data-try-results aria-live="polite"></div>
       </div>
     </div>
   </section>

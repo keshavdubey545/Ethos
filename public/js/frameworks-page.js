@@ -136,6 +136,70 @@ function drawTheories(list) {
   }
 }
 
+// ---------- Explorer ----------
+
+// The themes a visitor can choose. "match" is the word looked for in each published principle name.
+const THEMES = [
+  { label: "Transparency", match: "transparency" },
+  { label: "Accountability", match: "accountability" },
+  { label: "Fairness", match: "fairness" },
+  { label: "Privacy", match: "privacy" },
+  { label: "Safety", match: "safety" },
+  { label: "Human oversight", match: "oversight" },
+];
+
+// IEEE 7000 area names are Ethos's own, not published, so the explorer leaves it out.
+const explorerFrameworks = frameworks.filter((framework) => framework.id !== "ieee-7000");
+
+// The names shown in the explorer: principle names, or tier names for the EU AI Act.
+function publishedNames(framework) {
+  return framework.id === "eu-ai-act" ? framework.principles.map((p) => TIER_LABELS[p] ?? p) : framework.principles;
+}
+
+// Draws one column per framework, with each name as a list item.
+function drawExplorerGrid(grid) {
+  for (const framework of explorerFrameworks) {
+    grid.append(
+      el(
+        "section",
+        { class: "explorer__column", "aria-label": framework.shortName },
+        el("h3", { class: "explorer__name" }, framework.shortName),
+        el("ul", { class: "explorer__list" }, publishedNames(framework).map((name) => el("li", { class: "explorer__item", "data-name": name.toLowerCase() }, name))),
+      ),
+    );
+  }
+}
+
+// Highlights the names that contain the theme and says in words where it appears.
+function showTheme(root, theme) {
+  const found = [];
+  for (const column of root.querySelectorAll(".explorer__column")) {
+    let hit = false;
+    for (const item of column.querySelectorAll(".explorer__item")) {
+      const match = item.dataset.name.includes(theme.match);
+      item.classList.toggle("is-match", match);
+      hit ||= match;
+    }
+    column.classList.toggle("has-match", hit);
+    if (hit) found.push(column.getAttribute("aria-label"));
+  }
+  for (const button of root.querySelectorAll("[data-theme-match]")) button.setAttribute("aria-pressed", String(button.dataset.themeMatch === theme.match));
+  const where = found.length ? `: ${found.join(", ")}` : "";
+  root.querySelector("[data-explorer-status]").textContent = `${theme.label} appears in the principle names of ${found.length} of ${explorerFrameworks.length} frameworks${where}.`;
+}
+
+// Builds the theme buttons and the grid, and starts on the first theme.
+function initExplorer(root) {
+  drawExplorerGrid(root.querySelector("[data-explorer-grid]"));
+  const themes = root.querySelector("[data-explorer-themes]");
+  for (const theme of THEMES) {
+    const button = el("button", { type: "button", class: "explorer__theme", "data-theme-match": theme.match, "aria-pressed": "false" }, theme.label);
+    button.addEventListener("click", () => showTheme(root, theme));
+    themes.append(button);
+  }
+  showTheme(root, THEMES[0]);
+}
+
 // Shows the today marker's line growing once, when the timeline is first seen.
 function drawWhenSeen(node) {
   const observer = new IntersectionObserver((entries) => {
@@ -149,3 +213,4 @@ function drawWhenSeen(node) {
 drawTimeline(document.querySelector("[data-timeline]"));
 frameworks.forEach((framework) => document.querySelector("[data-framework-list]").append(frameworkEntry(framework)));
 drawTheories(document.querySelector("[data-theory-list]"));
+initExplorer(document.querySelector("[data-explorer]"));

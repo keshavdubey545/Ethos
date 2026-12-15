@@ -88,6 +88,16 @@ describe("Pages", () => {
     }
   });
 
+  it("phase 6 pieces are on their pages", async () => {
+    expect((await request(app).get("/")).text).toContain("data-follow");
+    expect((await request(app).get("/frameworks")).text).toContain("data-explorer");
+    expect((await request(app).get("/about/technology")).text).toContain("data-try-form");
+    const home = await request(app).get("/");
+    // Signed out, the header shows "Sign in" (not hidden) and the sign-up button.
+    expect(home.text).toMatch(/<a class="site-nav__link" href="\/login" >Sign in<\/a>/);
+    expect(home.text).toContain('href="/login?mode=signup">Start an assessment</a>');
+  });
+
   it("the Gemini data notice matches the account tier", async () => {
     const free = await request(app).get("/trust");
     expect(free.text).toContain("on free quota");
