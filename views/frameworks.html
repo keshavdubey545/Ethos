@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/frameworks-page.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <h1 class="display display--page">What {{brand.name}} is based on.</h1>
+      <p class="lead">Six governance frameworks and three schools of ethics. Names, statuses, dates and links come from one file that {{brand.name}} keeps by hand, and each shows the date it was last checked. The AI model never supplies these facts.</p>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="timeline-title">
+    <div class="container">
+      <div class="timeline-wrap stage">
+        <div class="timeline__head">
+          <h2 class="headline headline--small" id="timeline-title">EU AI Act: when each part applies</h2>
+          <p class="muted" data-timeline-checked></p>
+        </div>
+        <div class="timeline" data-timeline>
+          <noscript><p>Turn on JavaScript to see the timeline. The dates are also on the official EU source.</p></noscript>
+        </div>
+        <p class="timeline__note muted">For high-risk systems, which date applies depends on how the system is classified: a stand-alone use listed in Annex III, or AI in a regulated product covered by Annex I. This is not legal advice.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="frameworks-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="frameworks-title">Six governance frameworks</h2>
+        <p class="lead">Where principles share a name, frameworks may still mean different things by it. {{brand.name}} does not treat them as legally equivalent.</p>
+      </div>
+      <div class="framework-list" data-framework-list></div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" aria-labelledby="theories-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="theories-title">Three schools of ethics</h2>
+        <p class="lead">Each school asks a different question of the same case. The report scores the case under all three.</p>
+      </div>
+      <dl class="readings readings--theories" data-theory-list></dl>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

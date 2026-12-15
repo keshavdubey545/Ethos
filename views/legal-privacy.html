@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="draft-label">Draft for legal review. This is not a final privacy notice.</p>
+      <h1 class="display display--page">Privacy notice</h1>
+      <p class="lead">How {{brand.legalEntity}} handles personal information in {{brand.name}}.</p>
+    </div>
+  </section>
+  <section class="section section--tight">
+    <div class="container prose legal">
+      <h2>Who is responsible</h2>
+      <p>{{brand.legalEntity}}. Contact: <a href="mailto:{{brand.contactEmail}}">{{brand.contactEmail}}</a>.</p>
+      <h2>What we collect</h2>
+      <ul>
+        <li>Account details: your name (optional), email address, default domain, and a hash of your password.</li>
+        <li>What you enter for analysis, and the reports {{brand.name}} produces.</li>
+        <li>Messages sent through the contact form: name, work email, company and message.</li>
+      </ul>
+      <p>We ask you not to enter personal or confidential information in a case.</p>
+      <h2>Why we use it</h2>
+      <p>To provide your account and Case Library, to analyse what you submit, and to reply to enquiries. [Legal basis to be confirmed by counsel.]</p>
+      <h2>Who receives it</h2>
+      <p>Case text is sent to Google's Gemini API for analysis when an AI model is configured. See the <a href="/trust#sent">Trust page</a> for what Google's terms say about this. We do not sell personal information or use it for advertising.</p>
+      <h2>How long we keep it</h2>
+      <p>Reports are kept until you delete them, and only your newest 100 are kept. Accounts and enquiries are kept until you ask us to delete them. [Retention periods to be confirmed.]</p>
+      <h2>Your rights</h2>
+      <p>You can delete reports yourself. To see, correct or delete other information, contact us at the address above. [Rights and complaint routes for each country to be confirmed by counsel.]</p>
+      <h2>Cookies</h2>
+      <p>One cookie keeps you signed in. Your theme choice, sidebar state and unsent drafts are kept in your own browser. There are no analytics or advertising cookies.</p>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

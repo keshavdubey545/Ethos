@@ -90,6 +90,14 @@ Rules:
 - On phones (720px and below) the sidebar becomes a bottom bar with Add New Case, Quick Check, Case Library and Account; the engine and sources pages move into the Account menu.
 - The Gemini paid-tier notice is not shown yet: its wording needs the current Gemini terms and is written in phase 5 with the Trust page.
 
+- The Gemini data-use notice is a summary of Google's Gemini API Additional Terms of Service (effective 23 March 2026, read 15 December 2026), linked to the matching section. Set `GEMINI_PAID_TIER=true` only when the key belongs to a Google Cloud project with billing turned on; the terms count only that as paid use. With free quota, the notice asks people not to enter company, confidential or personal information.
+- The short summary of each framework on `/frameworks` is built from fields in `config/frameworks.js` (kind, issuer, named parts), so no new framework facts are written by hand. IEEE 7000 shows Ethos's own review areas, labelled as not quoted from the standard.
+- The contact form was built in phase 5 on the existing `POST /api/contact`. The server returns the first problem it finds, so the form shows one field error at a time.
+- Solutions cases, the Platform report sample, the home Lens text and the grounding example on `/about/technology` are written for the site and labelled "Illustrative example". The pipeline's packet values are labelled as illustrative.
+- The founder section on `/about` is a visible placeholder for the owner. The legal pages are drafts with square-bracketed gaps for counsel.
+- The Trust page says that accounts cannot yet be deleted by their owner: there is no route for it, so deletion is by request.
+- "Follow one case", the frameworks explorer and "Try it" are SHOULD items and wait for phase 6.
+
 ## Not completed or not verified
 
 See `PROGRESS.md` until the final phase.

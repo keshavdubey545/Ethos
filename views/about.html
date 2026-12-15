@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/lens-draw.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div>
+        <h1 class="display display--page">Why {{brand.name}} exists.</h1>
+        <p class="lead">Organisations are putting AI into decisions about people faster than they can explain those decisions. {{brand.name}} is a first, honest step towards closing that gap.</p>
+      </div>
+      {{> page-lens}}
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="problem-title">
+    <div class="container split">
+      <div class="split__lead"><h2 class="headline" id="problem-title">The problem.</h2></div>
+      <div class="split__body prose">
+        <p>Ethics reviews of AI systems are slow and depend on who happens to be in the room. Governance frameworks are long, they overlap, and they change. Teams that want to do the right thing often do not know where to start, and the people who sign off on a system rarely see the reasoning behind it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" aria-labelledby="principles-title">
+    <div class="container">
+      <h2 class="headline" id="principles-title">Principles.</h2>
+      <dl class="audience">
+        <div class="audience__row"><dt>Show the source</dt><dd>Every finding that relies on a framework links to the passage behind it, and every passage links to the official text.</dd></div>
+        <div class="audience__row"><dt>Indicate, do not decide</dt><dd>{{brand.name}} gives an indication for people to review. It does not give legal opinions or verdicts.</dd></div>
+        <div class="audience__row"><dt>Say what is missing</dt><dd>A case that is silent on a point is marked "not stated", not assumed to be fine. The Trust page lists what the product does not have yet.</dd></div>
+        <div class="audience__row"><dt>Keep facts out of the model</dt><dd>Framework names, statuses and dates come from a file checked by hand, never from the AI model's memory.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="method-title">
+    <div class="container split">
+      <div class="split__lead"><h2 class="headline" id="method-title">The method.</h2></div>
+      <div class="split__body prose">
+        <p>{{brand.name}} looks up passages from its knowledge base before the AI model reads a case. The model then works in four steps: ethical theories, operational standards, governance principles, and a synthesis. {{brand.name}} checks every answer against a schema, removes citations it cannot trace, and works out the scores itself.</p>
+        <p><a href="/about/technology">See how the engine works, stage by stage</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="founder-title">
+    <div class="container split">
+      <div class="split__lead"><h2 class="headline" id="founder-title">The founder.</h2></div>
+      <div class="split__body">
+        <div class="placeholder-box">
+          <p class="tag">Placeholder for the owner to fill in</p>
+          <p>Name, background, and why you started {{brand.name}}. Write it in your own words, and include only what you can show.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="ahead-title">
+    <div class="container band__split">
+      <h2 class="headline" id="ahead-title">The road ahead.</h2>
+      <div class="band__body">
+        <p class="band__text">What we would work on next, in the order pilots ask for it:</p>
+        <ul class="band__list">
+          <li>Team workspaces and single sign-on.</li>
+          <li>More sources: national laws and sector rules.</li>
+          <li>Testing the scores against reviews by human experts.</li>
+          <li>An independent security audit.</li>
+        </ul>
+      </div>
+      <a class="button button--accent" href="/contact">Talk to us about a pilot</a>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

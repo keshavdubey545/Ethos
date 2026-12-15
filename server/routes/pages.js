@@ -6,25 +6,24 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { brand } from "../../config/brand.js";
-import { inputLimits, ragSettings } from "../../config/limits.js";
+import { engineSettings, inputLimits, ragSettings } from "../../config/limits.js";
 import { readSessionUser } from "../middleware/requireAuth.js";
 
 const viewsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../views");
 
 // Every public page: its address, template, title and description.
-// Pages not built yet use the "placeholder" template, which says so plainly.
 export const pages = [
   { route: "/", view: "index", title: `${brand.name}: AI ethics and governance assessment`, description: "Describe an AI system and get a scored, cited report on its ethical and governance risk." },
-  { route: "/platform", view: "placeholder", title: `Platform | ${brand.name}`, description: "What Ethos does: the four-layer analysis, the report, and what a human still decides." },
-  { route: "/solutions", view: "placeholder", title: `Solutions | ${brand.name}`, description: "How Ethos helps risk, product, leadership and ethics teams across sectors." },
-  { route: "/frameworks", view: "placeholder", title: `Frameworks | ${brand.name}`, description: "The six governance frameworks and three schools of ethics Ethos assesses against." },
-  { route: "/trust", view: "placeholder", title: `Trust | ${brand.name}`, description: "How Ethos handles your information, its security controls and its known limits." },
-  { route: "/about", view: "placeholder", title: `About | ${brand.name}`, description: "Why Ethos exists, its principles and its method." },
-  { route: "/about/technology", view: "placeholder", title: `How the engine works | ${brand.name}`, description: "How Ethos looks things up before it answers, and shows you where it looked." },
-  { route: "/about/sources", view: "placeholder", title: `Knowledge and sources | ${brand.name}`, description: "Every document in the Ethos knowledge base, with its version and official link." },
-  { route: "/contact", view: "placeholder", title: `Contact | ${brand.name}`, description: "Ask about a pilot of Ethos." },
-  { route: "/legal/privacy", view: "placeholder", title: `Privacy | ${brand.name}`, description: "Draft privacy notice for Ethos." },
-  { route: "/legal/terms", view: "placeholder", title: `Terms | ${brand.name}`, description: "Draft terms of use for Ethos." },
+  { route: "/platform", view: "platform", title: `Platform | ${brand.name}`, description: "What Ethos does: the four-layer analysis, the report, and what a human still decides." },
+  { route: "/solutions", view: "solutions", title: `Solutions | ${brand.name}`, description: "How Ethos helps risk, product, leadership and ethics teams across sectors." },
+  { route: "/frameworks", view: "frameworks", title: `Frameworks | ${brand.name}`, description: "The six governance frameworks and three schools of ethics Ethos assesses against." },
+  { route: "/trust", view: "trust", title: `Trust | ${brand.name}`, description: "How Ethos handles your information, its security controls and its known limits." },
+  { route: "/about", view: "about", title: `About | ${brand.name}`, description: "Why Ethos exists, its principles and its method." },
+  { route: "/about/technology", view: "about-technology", title: `How the engine works | ${brand.name}`, description: "How Ethos looks things up before it answers, and shows you where it looked." },
+  { route: "/about/sources", view: "about-sources", title: `Knowledge and sources | ${brand.name}`, description: "Every document in the Ethos knowledge base, with its version and official link." },
+  { route: "/contact", view: "contact", title: `Contact | ${brand.name}`, description: "Ask about a pilot of Ethos." },
+  { route: "/legal/privacy", view: "legal-privacy", title: `Privacy | ${brand.name}`, description: "Draft privacy notice for Ethos." },
+  { route: "/legal/terms", view: "legal-terms", title: `Terms | ${brand.name}`, description: "Draft terms of use for Ethos." },
   { route: "/login", view: "login", title: `Sign in | ${brand.name}`, description: "Sign in to Ethos or create an account." },
   { route: "/app", view: "app", title: `Workspace | ${brand.name}`, description: "The Ethos workspace." },
 ];
@@ -67,6 +66,17 @@ function expandPartials(html) {
   return result;
 }
 
+const GEMINI_TERMS_UNPAID = "https://aistudio.google.com/docs/terms#data-use-unpaid";
+const GEMINI_TERMS_PAID = "https://aistudio.google.com/docs/terms#data-use-paid";
+
+// The data-use notice, which depends on whether the Gemini key is on a paid account (GEMINI_PAID_TIER).
+function geminiNotice() {
+  if (engineSettings.geminiPaidTier) {
+    return "Case text is sent to Google's Gemini API on a paid account. Google's terms say it does not use text sent to paid services to improve its products, and keeps it for a limited time to detect misuse.";
+  }
+  return "Case text is sent to Google's Gemini API on free quota. Google's terms say text sent this way may be used to improve its products and may be read by human reviewers. Do not enter company, confidential or personal information.";
+}
+
 // Fills a template: first the partials, then the {{values}}. Unknown values become empty.
 export function renderPage(viewName, values) {
   const withPartials = expandPartials(readView(viewName));
@@ -84,6 +94,10 @@ export function renderPage(viewName, values) {
     "rag.topK": String(ragSettings.topK),
     "rag.vectorThreshold": String(ragSettings.vectorThreshold),
     "rag.keywordThreshold": String(ragSettings.keywordThreshold),
+    // The data-use notice on /trust and beside every submit button. Worded from the Gemini API
+    // Additional Terms of Service (effective 23 March 2026), read on 15 December 2026.
+    "gemini.notice": geminiNotice(),
+    "gemini.termsUrl": engineSettings.geminiPaidTier ? GEMINI_TERMS_PAID : GEMINI_TERMS_UNPAID,
     // Form limits for the workspace scripts, as JSON in a data attribute (escaped like any value).
     limitsJson: JSON.stringify(inputLimits),
     ...values,

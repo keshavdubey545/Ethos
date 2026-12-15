@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/lens-draw.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div>
+        <h1 class="display display--page">For the people who have to answer for AI.</h1>
+        <p class="lead">Find your role or your sector. Each has one realistic case and what {{brand.name}} would look at in it. The cases are illustrative examples written for this page.</p>
+      </div>
+      {{> page-lens}}
+    </div>
+  </section>
+
+  <nav class="section section--tight jump" aria-label="On this page">
+    <div class="container jump__grid">
+      <div>
+        <h2 class="jump__title">By role</h2>
+        <ul class="jump__list">
+          <li><a href="#risk-and-compliance">Risk and compliance</a></li>
+          <li><a href="#product-and-engineering">Product and engineering</a></li>
+          <li><a href="#leadership-and-board">Leadership and board</a></li>
+          <li><a href="#ethics-and-research">Ethics and research</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="jump__title">By sector</h2>
+        <ul class="jump__list">
+          <li><a href="#healthcare">Healthcare</a></li>
+          <li><a href="#finance">Finance</a></li>
+          <li><a href="#hiring">Hiring</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#public-services">Public services</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section section--rule" aria-labelledby="roles-title">
+    <div class="container">
+      <h2 class="headline" id="roles-title">By role</h2>
+
+      <article class="use-case" id="risk-and-compliance" aria-labelledby="uc-risk">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-risk">Risk and compliance</h3>
+          <p class="muted">Which rules apply, from when, and where the gaps are.</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A bank wants a chatbot to answer customer questions about overdrafts and suggest products, using each customer's account history."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Whether customers are told they are talking to an AI, and the EU AI Act tier this suggests.</li>
+            <li>How account history is used, and whether it is more than the task needs.</li>
+            <li>Gaps against the NIST AI RMF functions, such as no named owner or no monitoring plan.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="product-and-engineering" aria-labelledby="uc-product">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-product">Product and engineering</h3>
+          <p class="muted">What to change before launch, and in what order.</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"We are adding a feature that writes product descriptions from supplier photos. It goes live in six weeks."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Whether generated text is marked as generated, and who reviews it before it is published.</li>
+            <li>What happens when the model gets a product wrong, and how a customer reports it.</li>
+            <li>A roadmap ranked P0 to P2 that the team can put in its plan.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="leadership-and-board" aria-labelledby="uc-board">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-board">Leadership and board</h3>
+          <p class="muted">How exposed the organisation is, on one page.</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A subsidiary has started using an AI model to set shift patterns for 3,000 warehouse staff."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>One overall score, with the weakest area shown beside it.</li>
+            <li>Whether staff can question a schedule, and who is accountable for the system.</li>
+            <li>The three actions that would lower the risk most, with their owners.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="ethics-and-research" aria-labelledby="uc-ethics">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-ethics">Ethics and research</h3>
+          <p class="muted">The reasoning behind each finding, and where it came from.</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A research team wants to predict which students may leave a course, so tutors can contact them early."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Where outcomes, duties, and character and care agree, and where they pull apart.</li>
+            <li>Each finding's confidence, and the passage it relies on.</li>
+            <li>Trade-offs, such as early help against the risk of labelling a student.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--sunken" aria-labelledby="sectors-title">
+    <div class="container">
+      <h2 class="headline" id="sectors-title">By sector</h2>
+
+      <article class="use-case" id="healthcare" aria-labelledby="uc-health">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-health">Healthcare</h3>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"An emergency department wants a model to suggest the order in which waiting patients are seen."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Whether a clinician makes the final decision, and how they override the model.</li>
+            <li>How health data is handled, and whether the model was tested on patients like these.</li>
+            <li>The harm if the model is wrong, and how quickly an error would be noticed.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="finance" aria-labelledby="uc-finance">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-finance">Finance</h3>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A lender plans to use a model to set credit limits for new card customers."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Whether the use falls in a high-risk category of the EU AI Act, and the dates that would apply.</li>
+            <li>Whether results differ between groups, and whether anyone has checked.</li>
+            <li>Whether a customer gets a reason and can challenge the decision.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="hiring" aria-labelledby="uc-hiring">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-hiring">Hiring</h3>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A retailer wants to rank graduate applications and reject the lowest scores automatically."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Features that can stand in for protected traits, such as postcode or gaps in employment.</li>
+            <li>Whether applicants are told, and whether a person reviews a rejection.</li>
+            <li>Whether the training data repeats past hiring decisions.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="education" aria-labelledby="uc-education">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-education">Education</h3>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A school group wants software to flag essays that may have been written with AI."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>The cost of a false accusation for a student, against the cost of a missed case.</li>
+            <li>Whether results are tested on students who write in a second language.</li>
+            <li>Who decides what happens after a flag, and how a student responds.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="public-services" aria-labelledby="uc-public">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-public">Public services</h3>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A city council wants a model to decide which housing repair requests are handled first."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Whether some neighbourhoods or groups would always wait longer.</li>
+            <li>Whether residents can see why a request was ranked as it was.</li>
+            <li>How the council stays accountable for a decision the model shaped.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section closing" aria-labelledby="closing-title">
+    <div class="container">
+      <h2 class="headline" id="closing-title">Your case will not look like any of these.</h2>
+      <p class="lead">That is the point of describing it. Start with a sample case, or write your own.</p>
+      <div class="button-row">
+        <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
+        <a class="button button--secondary button--large" href="/contact">Ask about a pilot</a>
+      </div>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

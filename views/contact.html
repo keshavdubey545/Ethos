@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/lens-draw.js"></script>
+<script type="module" src="/js/contact.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div>
+        <h1 class="display display--page">Ask about a pilot.</h1>
+        <p class="lead">Tell us which AI system you would like to look at first and who would use the report. We reply by email.</p>
+      </div>
+      {{> page-lens}}
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container split">
+      <div class="split__lead prose">
+        <h2 class="headline headline--small">What a pilot could look like.</h2>
+        <p>A few of your AI systems, assessed by the people who own them, with the reports reviewed together. We agree the scope with you first.</p>
+        <p>Prefer email? Write to <a href="mailto:{{brand.contactEmail}}">{{brand.contactEmail}}</a>.</p>
+      </div>
+      <div class="split__body">
+        <form class="form panel-form" id="contact-form" novalidate data-contact-form>
+          <div class="form__alert" role="alert" data-form-alert hidden></div>
+          <div class="field">
+            <label class="field__label" for="contact-name">Name</label>
+            <input class="field__input" id="contact-name" name="name" autocomplete="name" maxlength="100" required aria-describedby="contact-name-error">
+            <p class="field__error" id="contact-name-error" data-error-for="name"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="contact-email">Work email</label>
+            <input class="field__input" id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="contact-email-error">
+            <p class="field__error" id="contact-email-error" data-error-for="email"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="contact-company">Company <span class="field__optional">(optional)</span></label>
+            <input class="field__input" id="contact-company" name="company" autocomplete="organization" maxlength="100" aria-describedby="contact-company-error">
+            <p class="field__error" id="contact-company-error" data-error-for="company"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="contact-message">Message</label>
+            <textarea class="field__input" id="contact-message" name="message" rows="6" minlength="10" maxlength="1000" required aria-describedby="contact-message-hint contact-message-error"></textarea>
+            <p class="field__hint" id="contact-message-hint">10 to 1,000 characters. Do not include confidential information.</p>
+            <p class="field__error" id="contact-message-error" data-error-for="message"></p>
+          </div>
+          <!-- Left empty by people. Bots that fill every field are ignored by the server. -->
+          <div class="trap" aria-hidden="true">
+            <label for="contact-website">Website</label>
+            <input id="contact-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="button button--primary button--large">Send message</button>
+          <p class="muted">Your message is stored on the {{brand.name}} server so we can reply. It is not sent to any AI service.</p>
+        </form>
+        <div class="form-done" data-contact-done hidden tabindex="-1">
+          <h2 class="headline headline--small">Thank you. Your message was received.</h2>
+          <p>We will reply to the email address you gave.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

@@ -2,34 +2,151 @@
 <html lang="en-GB">
 <head>
 {{> head}}
+<script type="module" src="/js/lens.js"></script>
+<script type="module" src="/js/home.js"></script>
 </head>
 <body class="page page--home">
 {{> header}}
 <main id="main">
-  <section class="hero">
+  <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__copy">
-        <h1 class="display">See what your AI will have to answer for.</h1>
+        <h1 class="display" id="hero-title">See what your AI will have to answer for.</h1>
         <p class="lead">Describe an AI system. {{brand.name}} checks it against six governance frameworks and three schools of ethics, then returns a scored report with its sources and a plan to lower the risk.</p>
         <div class="button-row">
           <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
           <a class="button button--secondary button--large" href="/platform">See how it works</a>
         </div>
       </div>
-      <div class="hero__stage stage" aria-hidden="true">
-        <svg class="hero__lens-placeholder" viewBox="0 0 200 200" focusable="false">
-          <circle cx="114" cy="100" r="64" class="lens-fill"/>
-          <circle cx="86" cy="100" r="64" class="lens-ring"/>
-        </svg>
+
+      <!-- The Lens (js/lens.js, text in js/data/lens.js). -->
+      <figure class="lens-stage stage" data-lens aria-labelledby="lens-caption">
+        <div class="lens-stage__top">
+          <p class="tag">Illustrative example</p>
+          <div class="lens-switch" role="group" aria-label="Read the case through" data-lens-switch></div>
+        </div>
+        <div class="lens-stage__body">
+          <div class="lens-reader" data-lens-reader>
+            <p class="lens-text human-text" data-lens-base></p>
+            <div class="lens-glass" aria-hidden="true" data-lens-glass>
+              <div class="lens-glass__inner" data-lens-inner><p class="lens-text human-text lens-text--inverted"></p></div>
+            </div>
+          </div>
+          <div class="lens-note" aria-live="polite" data-lens-note></div>
+        </div>
+        <figcaption class="lens-stage__caption" id="lens-caption">
+          <span class="muted">Move the lens over the case, drag it, or press Tab to step through the marked phrases.</span>
+          <details class="lens-all">
+            <summary data-lens-list-title>All notes</summary>
+            <ul class="lens-all__list" data-lens-list></ul>
+          </details>
+        </figcaption>
+        <noscript><p>{{brand.name}} reads an AI system's description through three schools of ethics. Turn on JavaScript to try the lens.</p></noscript>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="problem-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="problem-title">The questions arrive before the answers do.</h2>
+      </div>
+      <div class="split__body prose">
+        <p>A board asks whether the new hiring model is fair. A regulator asks which risk tier it falls in. A customer asks who checks its decisions. Most teams answer from memory, in a meeting, without the sources in front of them.</p>
+        <p>The rules also keep moving. Two of the frameworks {{brand.name}} tracks changed recently:</p>
+        <ul class="updates" data-framework-updates aria-live="off"></ul>
+        <p>{{brand.name}} gives every team the same starting point: one case, read against the same sources, with every finding linked to where it came from.</p>
       </div>
     </div>
   </section>
 
-  <section class="band">
-    <div class="container band__inner">
-      <h2 class="headline">One case, several lenses.</h2>
-      <p class="band__text">The interactive lens, the case walkthrough and the rest of this page arrive in phase 5 of the build.</p>
-      <a class="button button--accent" href="/frameworks">See the frameworks</a>
+  <section class="section section--sunken" aria-labelledby="frameworks-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="frameworks-title">Six frameworks, each with its current status.</h2>
+        <p class="lead">Status and dates come from one file that {{brand.name}} keeps up to date by hand, with the date each was last checked.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="framework-strip">
+          <caption class="visually-hidden">Frameworks {{brand.name}} assesses against</caption>
+          <thead>
+            <tr><th scope="col">Framework</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Checked</th></tr>
+          </thead>
+          <tbody data-framework-strip></tbody>
+        </table>
+      </div>
+      <a class="text-link" href="/frameworks">See every framework and the EU AI Act timeline</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="lenses-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="lenses-title">Three schools of ethics, one sentence.</h2>
+        <p class="lead">Each school asks a different question of the same facts. {{brand.name}} scores the case under all three, so a team sees where they agree and where they pull apart.</p>
+      </div>
+      <blockquote class="quote human-text">
+        <p>The model ranks every CV and rejects the lowest 60 percent automatically.</p>
+        <footer class="tag">Illustrative example</footer>
+      </blockquote>
+      <dl class="readings" data-readings></dl>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="who-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="who-title">Who reads the report, and what they look at first.</h2>
+      </div>
+      <dl class="audience">
+        <div class="audience__row">
+          <dt>Risk and compliance</dt>
+          <dd><span class="audience__question">Which rules apply, and from when?</span> The Standards tab: the EU AI Act tier with its dates, and gaps against NIST, ALTAI, UNESCO and OECD.</dd>
+        </div>
+        <div class="audience__row">
+          <dt>Product and engineering</dt>
+          <dd><span class="audience__question">What do we change before launch?</span> The Roadmap: actions ranked P0 to P2, each with an owner, an effort and the risks it lowers.</dd>
+        </div>
+        <div class="audience__row">
+          <dt>Leadership and board</dt>
+          <dd><span class="audience__question">How exposed are we, in one page?</span> The Board brief: one score, the weakest area beside it, the top three risks and actions.</dd>
+        </div>
+        <div class="audience__row">
+          <dt>Ethics and research</dt>
+          <dd><span class="audience__question">Why does it say that?</span> Every finding shows its reasoning, its confidence and the passage it relies on.</dd>
+        </div>
+      </dl>
+      <a class="text-link" href="/solutions">See examples by role and sector</a>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="limits-title">
+    <div class="container band__split">
+      <h2 class="headline" id="limits-title">What {{brand.name}} does not do.</h2>
+      <ul class="band__list">
+        <li>It does not give a legal opinion. The EU AI Act tier is an indication for your lawyers.</li>
+        <li>It can be wrong. Scores are estimates from the text you give it, so a person reviews every report.</li>
+        <li>It reads only its own knowledge base: summaries of official sources, each linked to the original.</li>
+        <li>It has no independent audit or certification yet. The Trust page lists what is missing.</li>
+      </ul>
+      <a class="button button--accent" href="/trust">Read the Trust page</a>
+    </div>
+  </section>
+
+  <section class="section closing" aria-labelledby="closing-title">
+    <div class="container closing__inner">
+      <svg class="closing__lens" viewBox="0 0 200 140" aria-hidden="true" focusable="false">
+        <circle cx="120" cy="70" r="56" class="lens-fill"/>
+        <circle cx="80" cy="70" r="56" class="lens-ring"/>
+      </svg>
+      <div>
+        <h2 class="headline" id="closing-title">Bring one AI system you are unsure about.</h2>
+        <p class="lead">Describe it in a few paragraphs, and get a report your team can question, check and act on.</p>
+        <div class="button-row">
+          <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
+          <a class="button button--secondary button--large" href="/contact">Ask about a pilot</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>

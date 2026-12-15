@@ -1,4 +1,4 @@
-// Phase 1 checks: Appendix files, pages, partials, theme script order, security headers, contrast.
+// Foundation and public site checks: Appendix files, pages, partials, theme script order, security headers, contrast.
 import fs from "node:fs";
 import { describe, it, expect } from "vitest";
 import request from "supertest";
@@ -6,8 +6,11 @@ import { makeTestApp } from "./helpers.js";
 import { pages } from "../server/routes/pages.js";
 import { checkContrast } from "../scripts/checkContrast.js";
 import { frameworks, euDatesForTier } from "../config/frameworks.js";
+import { engineSettings } from "../config/limits.js";
 
 const app = makeTestApp();
+// /app is the signed-in workspace, so a visitor is redirected; it is tested in accounts.test.js.
+const publicPages = pages.filter((p) => p.route !== "/app");
 const knowledgeFiles = [
   "nist-ai-rmf.md",
   "eu-ai-act.md",
@@ -37,8 +40,7 @@ describe("Appendix files", () => {
 describe("Pages", () => {
   it("every public page returns 200 with a unique title", async () => {
     const titles = [];
-    // /app is the signed-in workspace, so a visitor is redirected; it is tested in accounts.test.js.
-    for (const page of pages.filter((p) => p.route !== "/app")) {
+    for (const page of publicPages) {
       const res = await request(app).get(page.route);
       expect(res.status, page.route).toBe(200);
       titles.push(res.text.match(/<title>(.*?)<\/title>/)[1]);
@@ -46,12 +48,58 @@ describe("Pages", () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it("the theme script loads before any stylesheet", async () => {
-    const res = await request(app).get("/");
-    const themeAt = res.text.indexOf('src="/js/theme-init.js"');
-    const firstStylesheet = res.text.indexOf('rel="stylesheet"');
-    expect(themeAt).toBeGreaterThan(-1);
-    expect(themeAt).toBeLessThan(firstStylesheet);
+  it("the theme script loads before any stylesheet on every public page", async () => {
+    for (const page of publicPages) {
+      const res = await request(app).get(page.route);
+      const themeAt = res.text.indexOf('src="/js/theme-init.js"');
+      const firstStylesheet = res.text.indexOf('rel="stylesheet"');
+      expect(themeAt, page.route).toBeGreaterThan(-1);
+      expect(themeAt, page.route).toBeLessThan(firstStylesheet);
+    }
+  });
+
+  it("every public page is fully filled in, has one h1, and nothing the CSP would block", async () => {
+    for (const page of publicPages) {
+      const res = await request(app).get(page.route);
+      expect(res.text, page.route).not.toContain("{{");
+      expect(res.text.match(/<h1[\s>]/g), page.route).toHaveLength(1);
+      // The CSP forbids inline scripts and style attributes, so none may appear.
+      expect(res.text, page.route).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
+      expect(res.text, page.route).not.toMatch(/\sstyle="/);
+    }
+  });
+
+  it("no public page uses a banned word", async () => {
+    const banned = /\b(revolutionary|cutting-edge|seamless|unlock|empower|leverage|next-generation)/i;
+    for (const page of publicPages) {
+      const res = await request(app).get(page.route);
+      expect(res.text, page.route).not.toMatch(banned);
+    }
+  });
+
+  it("pages with hand-written examples label them, and legal pages say they are drafts", async () => {
+    for (const route of ["/", "/platform", "/solutions", "/about/technology"]) {
+      const res = await request(app).get(route);
+      expect(res.text, route).toContain("Illustrative example");
+    }
+    for (const route of ["/legal/privacy", "/legal/terms"]) {
+      const res = await request(app).get(route);
+      expect(res.text, route).toContain("Draft for legal review");
+    }
+  });
+
+  it("the Gemini data notice matches the account tier", async () => {
+    const free = await request(app).get("/trust");
+    expect(free.text).toContain("on free quota");
+    expect(free.text).toContain("#data-use-unpaid");
+    engineSettings.geminiPaidTier = true;
+    try {
+      const paid = await request(app).get("/trust");
+      expect(paid.text).toContain("on a paid account");
+      expect(paid.text).toContain("#data-use-paid");
+    } finally {
+      engineSettings.geminiPaidTier = false;
+    }
   });
 
   it("partials are filled in, including nested ones", async () => {

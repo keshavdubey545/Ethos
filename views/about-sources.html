@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/lens-draw.js"></script>
+<script type="module" src="/js/sources-page.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div>
+        <p class="breadcrumb"><a href="/about">About</a></p>
+        <h1 class="display display--page">What {{brand.name}} has read.</h1>
+        <p class="lead">Every document in the knowledge base, read from the database when this page loads. Only totals are shown here: nothing about any user or report.</p>
+      </div>
+      {{> page-lens}}
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      {{> sources-explainer}}
+      <p class="sources__more"><a href="/about/technology">How passages are found and cited</a></p>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

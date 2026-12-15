@@ -31,7 +31,8 @@ Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQ
 | 28 | Interrupted reports become failed at startup | `reports.test.js` | Pass |
 | 29 | Rate limits follow the environment; 20 sign-ups from one IP succeed with defaults | `limits.test.js` | Pass |
 | 30 | Queue respects the RPM limit, per-minute 429 retried after its delay, daily 429 gives a labelled mock (stub) | `limits.test.js` | Pass |
-| 31 | Public pages, unique titles, theme script before stylesheets | `foundation.test.js` | Partly: the pages that exist pass; the rest arrives in phase 5 |
+| 31 | Public pages, unique titles, theme script before stylesheets | `foundation.test.js` | Pass |
+| - | Every public page: no unfilled values, one h1, no inline scripts or style attributes, no banned words; example and draft labels; Gemini notice for both tiers | `foundation.test.js` | Pass |
 | - | Contact form stores, trap field drops, limits checked | `contact.test.js` | Pass |
 | - | Report response includes the submitted case; `/config/frameworks.js` is served as JavaScript | `reports.test.js` | Pass |
 | - | Flagged phrases ending inside a word highlight the whole word | `scoring.test.js` | Pass |
@@ -40,4 +41,4 @@ Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQ
 
 - Live Gemini generation and embedding calls: NOT RUN (no API key on this machine).
 - Visual screenshots (`npm run screenshots`): NOT RUN, arrives in phase 7.
-- Workspace in a browser: checked by hand in phase 4 (see `PROGRESS.md`), no automated browser tests yet.
+- Workspace and public pages in a browser: checked by hand in phases 4 and 5 (see `PROGRESS.md`), no automated browser tests yet.

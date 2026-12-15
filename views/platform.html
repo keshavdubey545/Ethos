@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/lens-draw.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div>
+        <h1 class="display display--page">One case in. One report you can check.</h1>
+        <p class="lead">You describe an AI system or paste a piece of text. {{brand.name}} reads it in four steps against its sources, scores the risk, and gives you a plan. A person still makes the decision.</p>
+      </div>
+      {{> page-lens}}
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="layers-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="layers-title">Four steps, each with its own sources.</h2>
+        <p class="lead">Each step reads only the sources it needs. The last step brings the first three together. {{brand.name}} works out every score itself from the checked answers; the AI model never sets a number directly.</p>
+      </div>
+      <ol class="layers">
+        <li class="layers__item">
+          <h3 class="layers__title">Ethical theories</h3>
+          <p>The case is read through outcomes, duties, and character and care. Each school gives a verdict, a score and its reasons.</p>
+          <p class="layers__sources">Sources: Utilitarian, Deontological, and Virtue and care ethics</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Operational standards</h3>
+          <p>How well the case shows risk being governed, mapped, measured and managed, and how values become design requirements.</p>
+          <p class="layers__sources">Sources: NIST AI RMF 1.0, IEEE 7000 review areas</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Governance principles</h3>
+          <p>An indication of the EU AI Act risk tier, and alignment with the principles of ALTAI, UNESCO and the OECD.</p>
+          <p class="layers__sources">Sources: EU AI Act, ALTAI, UNESCO Recommendation, OECD AI Principles</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Synthesis</h3>
+          <p>Five risk scores, the main risks with likelihood and impact, the trade-offs, a summary, and a plan ranked P0 to P2.</p>
+          <p class="layers__sources">Sources: all of the above, and the results of steps one to three</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--sunken" aria-labelledby="report-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="report-title">A guided look at the report.</h2>
+        <p class="lead">Six tabs, from a one-page brief for the board to the detail behind every score.</p>
+      </div>
+      <div class="report-tour">
+        <figure class="report-sample stage" aria-labelledby="sample-caption">
+          <p class="tag">Illustrative example</p>
+          <p class="report-sample__title">AI resume screener for graduate hiring</p>
+          <div class="report-sample__row">
+            <div>
+              <p class="report-sample__label">Overall risk</p>
+              <p class="report-sample__score tabular">43 <span class="level level--moderate"><svg class="shape" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10"/></svg>Moderate</span></p>
+            </div>
+            <div>
+              <p class="report-sample__label">Highest single area</p>
+              <p class="report-sample__area">Fairness and non-discrimination <span class="level level--high"><svg class="shape" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1 11 11H1Z"/></svg>High 60</span></p>
+            </div>
+          </div>
+          <p class="report-sample__summary">The main concern is unfair results for some groups. The case gives no test results by group, and applicants cannot ask a person to look again.</p>
+          <p class="report-sample__action"><span class="priority-chip">P0</span> Test results separately for each affected group before launch.</p>
+          <figcaption id="sample-caption" class="muted">Part of a Board brief. The numbers are invented for this example.</figcaption>
+        </figure>
+        <dl class="tab-list">
+          <div><dt>Board brief</dt><dd>One score, the weakest area beside it (an average can hide one severe problem), the top risks and actions, and the original text with flagged phrases.</dd></div>
+          <div><dt>Theories</dt><dd>What each school of ethics concludes, and why.</dd></div>
+          <div><dt>Standards</dt><dd>NIST coverage, IEEE 7000 review areas, the EU AI Act tier with the dates that apply to it, and ALTAI, UNESCO and OECD alignment.</dd></div>
+          <div><dt>Risks and trade-offs</dt><dd>A likelihood and impact map of each risk, and the tensions between options.</dd></div>
+          <div><dt>Roadmap</dt><dd>Actions with an owner and an effort. Tick one and the projected residual risk updates.</dd></div>
+          <div><dt>Export</dt><dd>Markdown, JSON or PDF, each with the same limitations sentence.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="inputs-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="inputs-title">Two ways to start.</h2>
+      </div>
+      <div class="two-up">
+        <div class="two-up__item">
+          <h3 class="two-up__title">The case builder</h3>
+          <p>Four short steps for a system you are planning or running: what it does, the model and its data, the people affected and the scale, then a review. Drafts save in your browser as you type, and three sample cases show what a complete one looks like.</p>
+        </div>
+        <div class="two-up__item">
+          <h3 class="two-up__title">Quick Check</h3>
+          <p>Paste any text: an answer from an AI tool, a project idea, an article or a policy. {{brand.name}} reads it the same way and returns the same kind of report.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="type-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="type-title">You can always tell whose words you are reading.</h2>
+      </div>
+      <div class="split__body prose">
+        <p>Everything a person wrote, such as a case description or a quoted passage, is set in a serif typeface. Everything {{brand.name}} wrote is set in the sans-serif you are reading now.</p>
+        <p class="type-sample human-text">"Applicants below a cut-off score are rejected automatically."</p>
+        <p>Flagged phrases in your text are marked and linked to the finding that mentions them, and back again.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="human-title">
+    <div class="container band__split">
+      <h2 class="headline" id="human-title">What a person still decides.</h2>
+      <ul class="band__list">
+        <li>Whether the system should be built or used at all.</li>
+        <li>Whether a finding is right for your organisation and its context.</li>
+        <li>The legal position. The EU AI Act tier is an indication for your lawyers, not a conclusion.</li>
+        <li>Which actions to take, and who owns them.</li>
+      </ul>
+      <a class="button button--accent" href="/login?mode=signup">Start an assessment</a>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

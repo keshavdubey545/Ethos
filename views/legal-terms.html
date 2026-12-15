@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="draft-label">Draft for legal review. These are not final terms.</p>
+      <h1 class="display display--page">Terms of use</h1>
+      <p class="lead">The rules for using {{brand.name}}, offered by {{brand.legalEntity}}.</p>
+    </div>
+  </section>
+  <section class="section section--tight">
+    <div class="container prose legal">
+      <h2>What {{brand.name}} is</h2>
+      <p>{{brand.limitations}} Reports are indications for human review. They are not legal advice, and an EU AI Act tier shown in a report is not a legal classification.</p>
+      <h2>Your account</h2>
+      <p>Keep your password safe. You are responsible for what is submitted from your account.</p>
+      <h2>What you may submit</h2>
+      <p>Only text you are allowed to share. Do not submit personal or confidential information. Do not try to break, overload or misuse the service.</p>
+      <h2>AI output</h2>
+      <p>Reports are produced with an AI model or, when one is not available, a rule-based fallback labelled as a mock analysis. Either can be wrong. Check important findings against the linked sources before acting on them.</p>
+      <h2>Availability</h2>
+      <p>{{brand.name}} is an early product. It may change, be unavailable, or lose data. [Service levels to be confirmed.]</p>
+      <h2>Liability</h2>
+      <p>[Limitation of liability to be drafted by counsel.]</p>
+      <h2>Contact</h2>
+      <p><a href="mailto:{{brand.contactEmail}}">{{brand.contactEmail}}</a></p>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

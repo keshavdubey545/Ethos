@@ -60,9 +60,23 @@ Verified on the running server: signed up a check account, submitted a full case
 
 Verified in the browser with a generated check account: loaded the hiring sample, analysed it, read every report tab at 1024px in dark and the Board brief in light, moved between tabs with the arrow keys, opened a risk from the map, ticked a roadmap action (residual 43 to 33, saved on the server), closed with Esc (focus back on Open, address back to `#library`), Duplicate (opened Add New Case with " (copy)"), the delete confirmation, a Quick Check, Profile save, and the progress not-found state. At 360px, every view and every report tab fits the screen width. Found and fixed during the check: data-driven styles were blocked by the CSP, Load more showed when hidden, a sources table widened the phone page, and a missing child printed "null". The check account and its reports were deleted afterwards.
 
-## Next: Phase 5, Public website
+## Phase 5: Public website (done)
 
-Home with the Lens first, then `/about/technology`, then the remaining pages, then test 31. Before starting, write a one-paragraph home-page design plan and ask whether it could belong to any other software company.
+Home-page design plan, written before building it: the hero is a real (illustrative) piece of human-written text about a hiring model, read through a lens that shows what each school of ethics notices in it. Below it come dated facts rather than claims: the two framework changes Ethos tracks, and a strip of all six frameworks with their status and check date from `config/frameworks.js`. Then one sentence read three ways, the four roles framed by which part of the report each reads first, one ultramarine band saying what Ethos does not do, and a short closing section. Could it belong to another software company? The lens over a case and the dated framework strip could not; the "who it is for" section was the generic risk, so it is framed around parts of the report instead of personas.
+
+- Home (`index.html`, `lens.js`, `data/lens.js`, `home.js`): the Lens over an illustrative case, with three lenses (Outcomes, Duties, Character and care), a margin note for the phrase under the lens, pointer follow, touch drag, Tab through the marked phrases, a text list of every note, and a final state for reduced motion. Updates list and framework strip built from `config/frameworks.js`.
+- `/about/technology` (`about-technology.html`, `pipeline.js`): the seven-stage pipeline as tabs with arrow keys, Home and End, Play and Pause (pauses off screen and in hidden tabs), a packet showing illustrative values, technical details from `config/limits.js`; the grounding switch (with and without sources); live knowledge-base totals.
+- `/platform`, `/solutions` (four roles and five sectors, each with an anchor and an illustrative case), `/frameworks` (EU AI Act timeline with a today marker, six frameworks and three schools, all from `config/frameworks.js`), `/trust` (stored data, the Gemini notice, security controls, accessibility, limits, what we do not have yet), `/about` (founder as a marked placeholder), `/about/sources`, `/contact` (form to `POST /api/contact`), `/legal/privacy` and `/legal/terms` (labelled "Draft for legal review").
+- The Gemini data-use notice (`partials/data-notice.html`) on the Trust page and below both workspace inputs; wording depends on `GEMINI_PAID_TIER`.
+- One signature moment per inner page: three lens rings that draw once (`lens-draw.js`); the timeline's today line on `/frameworks`; the pipeline on `/about/technology`; the Lens on home.
+- Shared styles moved to `base.css` so both sides can use them: risk levels, tables, explainers, small buttons. Every 12-column grid becomes one column below 960px (the footer was wider than a phone before this).
+- Tests: test 31 now covers every public page (200, unique title, theme script first), plus filled placeholders, one h1, no inline scripts or style attributes, no banned words, the "Illustrative example" and draft labels, and the notice for both tiers. Whole suite: 85 of 85 pass. Contrast: 61 of 61.
+
+Verified in the browser: every public page at 1024px in dark, Trust and Solutions in light, every public page at 360px with no horizontal overflow, the pipeline playing and the grounding switch, the timeline marker placed between 2 Dec 2026 and 2 Dec 2027, the sources list (7 documents, 37 passages), and the contact form's error message and focus with an empty submit. No console errors from the new pages. Found and fixed: the footer and several 12-column grids were wider than a 360px screen, the home framework table overflowed on phones (now stacked rows), the totals date did not fit on phones, and the timeline's today line crossed the December text.
+
+## Next: Phase 6, SHOULD items
+
+In the order listed in Section 0 of the prompt.
 
 ## Unverified or open
 
@@ -76,3 +90,6 @@ Home with the Lens first, then `/about/technology`, then the remaining pages, th
 - The cross-origin check relies on the browser's Origin header; requests without one (non-browser clients) are allowed, which is normal.
 - The View Transitions circle reveal was not visually inspected frame by frame; the theme change itself was checked.
 - `better-sqlite3` loaded from its bundled prebuilt binary; `npm rebuild better-sqlite3` from source failed because this machine has no C++ build tools. Not a problem unless the prebuilt binary is missing on another machine.
+- Public pages: a successful contact form send was tested by `contact.test.js`, not in the browser (to keep the dev database free of test enquiries).
+- The Lens and the pipeline were checked with a mouse and keyboard on desktop; touch dragging was not tried on a real phone.
+- Reduced motion on the public pages was checked by reading the CSS and scripts, not by turning the setting on in the browser (that is part of the phase 7 reduced-motion pass).

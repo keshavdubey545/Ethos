@@ -169,6 +169,12 @@ blockquote {
   background: color-mix(in srgb, var(--accent) 88%, #FFFFFF);
 }
 
+.button--small {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
 .button-row {
   display: flex;
   flex-wrap: wrap;
@@ -202,6 +208,8 @@ blockquote {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -330,4 +338,123 @@ blockquote {
   text-decoration: underline;
   text-underline-offset: 0.18em;
   cursor: pointer;
+}
+
+/* Where case text goes (views/partials/data-notice.html). */
+.data-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.data-notice__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ---------- Risk levels: always a word and a shape, never colour alone ---------- */
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.level__score {
+  color: var(--text);
+}
+
+.shape {
+  flex: none;
+}
+
+.shape--low,
+.level--low {
+  color: var(--risk-low);
+  fill: var(--risk-low);
+}
+
+.shape--moderate,
+.level--moderate {
+  color: var(--risk-moderate);
+  fill: var(--risk-moderate);
+}
+
+.shape--high,
+.level--high {
+  color: var(--risk-high);
+  fill: var(--risk-high);
+}
+
+.shape--critical,
+.level--critical {
+  color: var(--risk-critical);
+  fill: var(--risk-critical);
+}
+
+/* ---------- Tables (workspace and public pages) ---------- */
+
+.table-wrap {
+  /* position: relative keeps visually hidden text inside the scroll area, so it cannot widen the page. */
+  position: relative;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.data-table thead th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.data-table tbody th {
+  font-weight: 650;
+}
+
+.data-table .num {
+  text-align: right;
+}
+
+.sources__totals {
+  font-weight: 650;
+}
+
+/* ---------- Explainers (workspace and /about/sources) ---------- */
+
+.explainer {
+  display: grid;
+  /* minmax(0, 1fr) lets wide tables scroll inside .table-wrap instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 72ch;
+}
+
+.explainer__lead {
+  font-size: 19px;
+  font-weight: 650;
 }

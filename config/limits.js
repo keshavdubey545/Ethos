@@ -66,5 +66,7 @@ export const engineSettings = {
   pollMaxMs: 180_000,
   geminiMaxRpm: intFromEnv("GEMINI_MAX_RPM", 5),
   geminiDailyLimit: intFromEnv("GEMINI_DAILY_LIMIT", 20),
+  // true when the Gemini key belongs to a Cloud project with billing. Changes the data-use notice.
+  geminiPaidTier: process.env.GEMINI_PAID_TIER === "true",
   reportsKeptPerUser: 100,
 };

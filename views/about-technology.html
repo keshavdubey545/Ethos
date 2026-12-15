@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/pipeline.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="/about">About</a></p>
+      <h1 class="display display--page">How the engine works</h1>
+      <p class="lead lead--strong">{{brand.name}} looks things up before it answers, and shows you where it looked.</p>
+      <p class="lead">This is called retrieval-augmented generation, or RAG. Choose a stage to see what happens there, why it matters, and the settings {{brand.name}} uses today.</p>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="pipeline-title">
+    <div class="container">
+      <h2 class="visually-hidden" id="pipeline-title">The seven stages</h2>
+      <div class="pipeline stage" data-pipeline>
+        <div class="pipeline__controls" data-pipeline-controls hidden>
+          <button type="button" class="button button--secondary button--small" data-pipeline-prev>Previous stage</button>
+          <button type="button" class="button button--primary button--small" data-pipeline-play aria-pressed="false">Play</button>
+          <button type="button" class="button button--secondary button--small" data-pipeline-next>Next stage</button>
+          <span class="tag">Packet values are illustrative</span>
+        </div>
+
+        <div class="pipeline__track">
+          <div class="pipeline__packet" aria-hidden="true" data-pipeline-packet><span data-pipeline-packet-text></span></div>
+          <ol class="pipeline__stages" role="tablist" aria-label="Stages" data-pipeline-tabs>
+            <li role="presentation"><button type="button" role="tab" id="stage-tab-1" aria-controls="stage-1" data-packet="EU AI Act, official text"><span class="pipeline__dot" aria-hidden="true"></span><span class="pipeline__num">1</span> Collect</button></li>
+            <li role="presentation"><button type="button" role="tab" id="stage-tab-2" aria-controls="stage-2" data-packet="Passage: High-risk uses"><span class="pipeline__dot" aria-hidden="true"></span><span class="pipeline__num">2</span> Split</button></li>
+            <li role="presentation"><button type="button" role="tab" id="stage-tab-3" aria-controls="stage-3" data-packet="[0.021, -0.137, 0.044 ...]"><span class="pipeline__dot" aria-hidden="true"></span><span class="pipeline__num">3</span> Embed</button></li>
+            <li role="presentation"><button type="button" role="tab" id="stage-tab-4" aria-controls="stage-4" data-packet="kb_chunks, row 18"><span class="pipeline__dot" aria-hidden="true"></span><span class="pipeline__num">4</span> Store</button></li>
+            <li role="presentation"><button type="button" role="tab" id="stage-tab-5" aria-controls="stage-5" data-packet="Match 0.71"><span class="pipeline__dot" aria-hidden="true"></span><span class="pipeline__num">5</span> Retrieve</button></li>
+            <li role="presentation"><button type="button" role="tab" id="stage-tab-6" aria-controls="stage-6" data-packet="Fairness: high"><span class="pipeline__dot" aria-hidden="true"></span><span class="pipeline__num">6</span> Analyse</button></li>
+            <li role="presentation"><button type="button" role="tab" id="stage-tab-7" aria-controls="stage-7" data-packet="Cited as K18"><span class="pipeline__dot" aria-hidden="true"></span><span class="pipeline__num">7</span> Cite</button></li>
+          </ol>
+        </div>
+
+        <div class="pipeline__panels">
+          <section class="pipeline__panel" role="tabpanel" id="stage-1" aria-labelledby="stage-tab-1" tabindex="0">
+            <h3 class="pipeline__title">Collect official sources</h3>
+            <div class="pipeline__cols">
+              <div><h4>What happens</h4><p>{{brand.name}} keeps a small library: six governance frameworks and three schools of ethics. Each is an {{brand.name}} summary in plain words, linked to the official text.</p></div>
+              <div><h4>Why it matters</h4><p>Findings rest on named sources a reader can check, not on whatever the AI model remembers, which may be out of date.</p></div>
+            </div>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>One Markdown file per source in <code>knowledge/</code>, each with its title, version, official link and the date it was read. <code>npm run ingest</code> loads them, and the server loads them on start if the database has none.</p></details>
+          </section>
+          <section class="pipeline__panel" role="tabpanel" id="stage-2" aria-labelledby="stage-tab-2" tabindex="0">
+            <h3 class="pipeline__title">Split them into short passages</h3>
+            <div class="pipeline__cols">
+              <div><h4>What happens</h4><p>Each source is cut into passages, one per topic, each keeping its source title and heading.</p></div>
+              <div><h4>Why it matters</h4><p>Short passages let {{brand.name}} point to the exact part of a framework behind a finding, not to a whole document.</p></div>
+            </div>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>One passage per <code>##</code> heading. A topic longer than {{rag.maxPassageWords}} words is split, with {{rag.overlapWords}} words repeated across the cut. Two topics are never joined. Sections marked TODO are skipped.</p></details>
+          </section>
+          <section class="pipeline__panel" role="tabpanel" id="stage-3" aria-labelledby="stage-tab-3" tabindex="0">
+            <h3 class="pipeline__title">Embed each passage as numbers</h3>
+            <div class="pipeline__cols">
+              <div><h4>What happens</h4><p>Each passage is turned into a long list of numbers that captures its meaning. Passages about the same idea get similar numbers, even when they use different words.</p></div>
+              <div><h4>Why it matters</h4><p>A case about screening CVs can then find a passage about employment, without sharing a single keyword.</p></div>
+            </div>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>A Gemini embedding model, named in <code>EMBEDDING_MODEL</code>. Passages are embedded as documents and cases as queries, 50 passages per request. Without an API key and model, {{brand.name}} skips this step and matches by keywords, where rarer words count for more.</p></details>
+          </section>
+          <section class="pipeline__panel" role="tabpanel" id="stage-4" aria-labelledby="stage-tab-4" tabindex="0">
+            <h3 class="pipeline__title">Store passages and numbers</h3>
+            <div class="pipeline__cols">
+              <div><h4>What happens</h4><p>Passages and their numbers are saved in {{brand.name}}'s database, with the name of the model that made the numbers.</p></div>
+              <div><h4>Why it matters</h4><p>Numbers from different models cannot be compared, so when the model changes, every passage is redone. Unchanged files are left alone.</p></div>
+            </div>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>SQLite, table <code>kb_chunks</code>: text, heading, source link, the numbers, the model name and the number of dimensions. Each file's hash is stored, so a second ingest redoes only what changed.</p></details>
+          </section>
+          <section class="pipeline__panel" role="tabpanel" id="stage-5" aria-labelledby="stage-tab-5" tabindex="0">
+            <h3 class="pipeline__title">Retrieve the passages closest to the case</h3>
+            <div class="pipeline__cols">
+              <div><h4>What happens</h4><p>For each step of the analysis, {{brand.name}} turns the case into numbers the same way and finds the passages closest to it.</p></div>
+              <div><h4>Why it matters</h4><p>Each step reads only the sources it needs, and every relevant source gets its best passage in, so one long document cannot crowd out the rest.</p></div>
+            </div>
+            <details class="pipeline__tech">
+              <summary>Technical detail</summary>
+              <p>Cosine similarity, with a threshold of {{rag.vectorThreshold}}. With keyword matching the threshold is {{rag.keywordThreshold}}. Up to {{rag.topK}} passages per step, after each source's best passage that passes.</p>
+              <p>Step 1 reads the ethical theories. Step 2 reads NIST AI RMF and IEEE 7000. Step 3 reads the EU AI Act, ALTAI, UNESCO and OECD. Step 4 reads all of them.</p>
+            </details>
+          </section>
+          <section class="pipeline__panel" role="tabpanel" id="stage-6" aria-labelledby="stage-tab-6" tabindex="0">
+            <h3 class="pipeline__title">Analyse the case with those passages in view</h3>
+            <div class="pipeline__cols">
+              <div><h4>What happens</h4><p>The AI model reads the case with the passages beside it, in four steps: ethical theories, operational standards, governance principles, then a synthesis.</p></div>
+              <div><h4>Why it matters</h4><p>The model is told to treat the case and passages as data, to say "not stated" when the case is silent, and never to state legal dates. {{brand.name}} works out every score itself, from the model's checked answers.</p></div>
+            </div>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>A Gemini model, named in <code>GEMINI_MODEL</code>. Each step returns JSON that is checked against a schema, with a 40-second limit and one retry. The whole report has 150 seconds. If any step still fails, the whole report comes from a rule-based fallback and is labelled as a mock analysis. Live and mock results are never mixed.</p></details>
+          </section>
+          <section class="pipeline__panel" role="tabpanel" id="stage-7" aria-labelledby="stage-tab-7" tabindex="0">
+            <h3 class="pipeline__title">Cite every claim that relies on a passage</h3>
+            <div class="pipeline__cols">
+              <div><h4>What happens</h4><p>A finding that relies on a passage carries its ID. The report shows the passage, its source and the official link.</p></div>
+              <div><h4>Why it matters</h4><p>Anyone can check a finding against its source. If the model cites a passage it was not given, the citation is removed and the finding is marked unsourced.</p></div>
+            </div>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>After each step, citation IDs that were not in that step's retrieved set are dropped. The report lists every passage that was sent and marks which ones were cited.</p></details>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="grounding-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="grounding-title">With and without sources.</h2>
+        <p class="lead">The same claim, written two ways.</p>
+      </div>
+      <div class="split__body">
+        <div class="grounding" data-grounding>
+          <div class="lens-switch" role="group" aria-label="Show the claim">
+            <button type="button" class="lens-switch__option" aria-pressed="true" data-grounding-mode="without">Without sources</button>
+            <button type="button" class="lens-switch__option" aria-pressed="false" data-grounding-mode="with">With sources</button>
+          </div>
+          <div class="grounding__card" data-grounding-card="without">
+            <p class="grounding__claim">This hiring tool is high risk under the EU AI Act.</p>
+            <p class="muted">Where does that come from? The reader cannot tell, and cannot check it.</p>
+          </div>
+          <div class="grounding__card" data-grounding-card="with" hidden>
+            <p class="grounding__claim">The case describes ranking job applicants. The Act lists hiring among its high-risk uses, so the tier indicated is high. <span class="cite-chip">K18</span></p>
+            <div class="grounding__source">
+              <p class="grounding__label">Ethos summary of EU Artificial Intelligence Act</p>
+              <p class="muted">Section: High-risk uses: employment, education and essential services</p>
+              <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" rel="noopener" target="_blank">Official source<span class="visually-hidden"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+          <p class="tag">Illustrative example</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="not-fix-title">
+    <div class="container band__split">
+      <h2 class="headline" id="not-fix-title">What RAG does not fix.</h2>
+      <ul class="band__list">
+        <li>Out-of-date sources. A summary is only as current as the day it was written. Each shows the date it was read.</li>
+        <li>Missing sources. If a rule is not in the library, {{brand.name}} cannot cite it. National laws and sector rules are not in it yet.</li>
+        <li>Misreading. The model can still misread a passage it was given. That is why every citation links to the passage, and a person reviews every report.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="library-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="library-title">What is in the library today.</h2>
+        <a class="text-link" href="/about/sources">See every document</a>
+      </div>
+      <div class="split__body">
+        <dl class="totals" data-kb-totals aria-live="polite">
+          <div><dt>Documents</dt><dd data-total="documents">...</dd></div>
+          <div><dt>Passages</dt><dd data-total="passages">...</dd></div>
+          <div><dt>Last updated</dt><dd data-total="updated">...</dd></div>
+        </dl>
+        <p class="muted" data-kb-message>Read from the database when this page loads.</p>
+      </div>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

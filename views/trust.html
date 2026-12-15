@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/lens-draw.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero__grid">
+      <div>
+        <h1 class="display display--page">What happens to your information.</h1>
+        <p class="lead">This page describes what the software does today, and nothing more. Where something is missing, it says so.</p>
+      </div>
+      {{> page-lens}}
+    </div>
+  </section>
+
+  <nav class="section section--tight jump" aria-label="On this page">
+    <div class="container">
+      <ul class="jump__list jump__list--row">
+        <li><a href="#stored">What is stored</a></li>
+        <li><a href="#sent">Where case text is sent</a></li>
+        <li><a href="#security">Security controls</a></li>
+        <li><a href="#accessibility">Accessibility</a></li>
+        <li><a href="#limits">Known limits</a></li>
+        <li><a href="#not-yet">What we do not have yet</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="section section--rule" id="stored" aria-labelledby="stored-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="stored-title">What is stored, where, and how to delete it.</h2>
+      </div>
+      <div class="split__body prose">
+        <p>Everything is kept in one SQLite database file on the server that runs {{brand.name}}.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption class="visually-hidden">Information {{brand.name}} stores</caption>
+            <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How to remove it</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Your account: name, email, default domain, and a bcrypt hash of your password</th><td>To sign you in</td><td>No self-service deletion yet. Ask through the contact page.</td></tr>
+              <tr><th scope="row">Your reports: the case or text you entered, and the results</th><td>Your Case Library</td><td>Delete a report in the Case Library. Only the newest 100 reports per account are kept.</td></tr>
+              <tr><th scope="row">Contact form messages: name, work email, company, message</th><td>To reply about a pilot</td><td>Ask through the contact page.</td></tr>
+              <tr><th scope="row">A daily count of AI calls, with no content</th><td>To stay within the AI provider's limits</td><td>Not personal data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A deleted report is removed from the database. Copies of the database made before a software upgrade may still hold it until those copies are removed.</p>
+        <p>Your browser keeps a few things on your own device: your theme choice, whether the workspace sidebar is collapsed, and an unsent case draft until you submit it. Signing in sets one cookie, <code>ethos_session</code>, which only the server can read. There are no analytics or advertising cookies.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="sent" aria-labelledby="sent-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="sent-title">Where case text is sent.</h2>
+      </div>
+      <div class="split__body prose">
+        <p>When an AI model is set up, the text of each case is sent to Google's Gemini API for analysis, and to turn it into numbers for searching the knowledge base. Nothing else is sent: not your name, not your email.</p>
+        {{> data-notice}}
+        <p>When no AI model is set up, or the daily AI limit is reached, nothing is sent. The report then comes from {{brand.name}}'s rule-based fallback on this server and is labelled as a mock analysis everywhere it appears.</p>
+        <p class="muted">The notice above was written from Google's Gemini API Additional Terms of Service (effective 23 March 2026), read on 15 December 2026. Google's terms decide how Google handles the text; check them before you rely on this summary.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="security" aria-labelledby="security-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="security-title">Security controls in the code today.</h2>
+      </div>
+      <div class="split__body prose">
+        <ul>
+          <li>Passwords are stored only as bcrypt hashes. A wrong email and a wrong password give the same answer, so the sign-in form does not reveal who has an account.</li>
+          <li>The session is a signed token in a cookie that page scripts cannot read, sent only to this site, and over HTTPS only in production. It lasts one day, or 30 days with "Remember me".</li>
+          <li>Every report is checked against its owner. One account cannot read, change, export or delete another's reports.</li>
+          <li>Every input is checked on the server with the same limits as the forms. Requests that change data must be JSON, from this site, and under 50 KB.</li>
+          <li>A content security policy lets pages run scripts only from this site. Text you enter, model answers and knowledge-base passages are always shown as text, never run as code.</li>
+          <li>Rate limits on sign-in failures, sign-ups, analyses, reads and the contact form. Addresses are held in memory for each limit's time window, not saved to the database.</li>
+          <li>Case text is passed to the model inside a block marked as data, and the model is told to ignore any instruction inside it. This lowers the risk of hidden instructions; it cannot rule it out. Citations to passages the model was not given are removed.</li>
+          <li>Errors never show internal details. Analyses cut off by a restart are marked as failed.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="accessibility" aria-labelledby="a11y-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="a11y-title">Accessibility.</h2>
+      </div>
+      <div class="split__body prose">
+        <p>Pages are built to be used by keyboard, with a visible focus ring. A script in the code checks every colour pair for text, borders and focus in both themes: at least 4.5 to 1 for text and 3 to 1 for borders and focus rings, the WCAG AA levels. Risk levels always come with a word and a shape, never colour alone. Every chart and interactive piece has a text version, and with reduced motion turned on everything appears in its final state.</p>
+        <p>This has not been checked by an independent accessibility audit, or tested with a full range of assistive technology.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="limits" aria-labelledby="limits-title">
+    <div class="container split">
+      <div class="split__lead">
+        <h2 class="headline" id="limits-title">Known limits.</h2>
+      </div>
+      <div class="split__body prose">
+        <ul>
+          <li>The AI model can be wrong, and can misread a passage it was given.</li>
+          <li>Scores are estimates from the text you provide. A case that leaves things out gets a less reliable report.</li>
+          <li>The knowledge base holds {{brand.name}} summaries of seven sources. It does not include national laws, sector rules or court decisions.</li>
+          <li>The EU AI Act tier is an indication for legal review, not a legal conclusion.</li>
+          <li>{{brand.limitations}}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="not-yet" aria-labelledby="not-yet-title">
+    <div class="container band__split">
+      <h2 class="headline" id="not-yet-title">What we do not have yet.</h2>
+      <ul class="band__list">
+        <li>An independent security audit.</li>
+        <li>Any formal certification.</li>
+        <li>Single sign-on.</li>
+        <li>Team workspaces. Every report belongs to one account.</li>
+        <li>A choice of where data is stored.</li>
+        <li>External validation of the scores.</li>
+        <li>Self-service account deletion and password reset.</li>
+      </ul>
+      <a class="button button--accent" href="/contact">Ask us about any of these</a>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>
