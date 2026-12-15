@@ -7,8 +7,13 @@ import express from "express";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { inputLimits } from "../config/limits.js";
+import { openDatabase } from "./db/database.js";
 import { pagesRouter, sendErrorPage } from "./routes/pages.js";
+import { authRouter } from "./routes/auth.js";
 import { apiNotFound, errorHandler } from "./middleware/errorHandler.js";
+import { assertSafeJwtSecret, requireAuth } from "./middleware/requireAuth.js";
+import { requireJsonBody, sameOriginOnly } from "./middleware/validate.js";
+import { createRateLimiters } from "./middleware/rateLimits.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -42,25 +47,60 @@ function serveFonts(app) {
   app.use("/fonts/source-serif-4", express.static(fontDir("source-serif-4"), options));
 }
 
+// Many free hosts wipe local files on restart, which would delete every account and report.
+function warnAboutStorage() {
+  if (process.env.NODE_ENV === "production" && process.env.PERSISTENT_STORAGE !== "true") {
+    console.warn(
+      "WARNING: PERSISTENT_STORAGE is not \"true\". If this host erases local files on restart, " +
+        "all accounts and reports in the SQLite file will be lost.",
+    );
+  }
+}
+
+// Applies the per-user read limit to GET requests only.
+function limitReads(limiter) {
+  return (req, res, next) => (req.method === "GET" ? limiter(req, res, next) : next());
+}
+
+// Adds every /api route. Anything not listed as public needs a session.
+function mountApi(app, limiters) {
+  app.use("/api", sameOriginOnly, requireJsonBody);
+
+  // Public routes.
+  app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+  app.use("/api/auth", authRouter(limiters));
+
+  // Everything below needs a signed-in user. Unknown routes also answer 401 to strangers,
+  // so the API does not reveal which routes exist.
+  app.use("/api", requireAuth, limitReads(limiters.reads));
+  app.use("/api", apiNotFound);
+}
+
 // Creates the Express app without starting it.
-export function createApp() {
+// options.databasePath lets tests use a temporary database.
+export function createApp(options = {}) {
+  assertSafeJwtSecret();
+  warnAboutStorage();
+
   const app = express();
   app.disable("x-powered-by");
   // TRUST_PROXY tells Express how many proxies sit in front, so req.ip is the real visitor.
   app.set("trust proxy", Number.parseInt(process.env.TRUST_PROXY || "0", 10));
+  app.locals.db = openDatabase(options.databasePath ?? process.env.DATABASE_PATH ?? path.join(rootDir, "data", "ethos.sqlite"));
 
   app.use(securityHeaders());
   app.use(cookieParser());
   app.use(express.json({ limit: inputLimits.bodyLimit }));
 
   serveFonts(app);
-  app.use(express.static(path.join(rootDir, "public"), { maxAge: "1h" }));
+  // Cache for an hour in production; never in development, so edits show on the next reload.
+  const staticMaxAge = process.env.NODE_ENV === "production" ? "1h" : 0;
+  app.use(express.static(path.join(rootDir, "public"), { maxAge: staticMaxAge }));
 
-  app.get("/api/health", (req, res) => res.json({ status: "ok" }));
-  app.use("/api", apiNotFound);
+  mountApi(app, createRateLimiters());
 
   app.use(pagesRouter);
-  app.use((req, res) => sendErrorPage(res, 404));
+  app.use((req, res) => sendErrorPage(res, 404, req));
   app.use(errorHandler);
   return app;
 }

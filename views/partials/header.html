@@ -27,7 +27,7 @@
       </ul>
       <div class="site-nav__actions">
         {{> theme-switch}}
-        <a class="site-nav__link" href="/login" data-session-link>Sign in</a>
+        <a class="site-nav__link" href="{{sessionHref}}" data-session-link>{{sessionLabel}}</a>
         <a class="button button--primary" href="/login?mode=signup">Start an assessment</a>
       </div>
     </nav>

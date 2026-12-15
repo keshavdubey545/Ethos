@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="page">
+{{> header}}
+<main id="main">
+  <section class="section">
+    <div class="container narrow">
+      <h1 class="display display--page">Workspace</h1>
+      <p class="lead">You are signed in as {{userEmail}}.</p>
+      <p class="muted">The workspace (new case, Quick Check, Case Library and reports) is built in a later phase.</p>
+      <button type="button" class="button button--secondary" data-sign-out>Sign out</button>
+    </div>
+  </section>
+</main>
+{{> footer}}
+</body>
+</html>

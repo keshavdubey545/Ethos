@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { brand } from "../../config/brand.js";
+import { readSessionUser } from "../middleware/requireAuth.js";
 
 const viewsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../views");
 
@@ -23,8 +24,8 @@ export const pages = [
   { route: "/contact", view: "placeholder", title: `Contact | ${brand.name}`, description: "Ask about a pilot of Ethos." },
   { route: "/legal/privacy", view: "placeholder", title: `Privacy | ${brand.name}`, description: "Draft privacy notice for Ethos." },
   { route: "/legal/terms", view: "placeholder", title: `Terms | ${brand.name}`, description: "Draft terms of use for Ethos." },
-  { route: "/login", view: "placeholder", title: `Sign in | ${brand.name}`, description: "Sign in to Ethos or create an account." },
-  { route: "/app", view: "placeholder", title: `Workspace | ${brand.name}`, description: "The Ethos workspace." },
+  { route: "/login", view: "login", title: `Sign in | ${brand.name}`, description: "Sign in to Ethos or create an account." },
+  { route: "/app", view: "app", title: `Workspace | ${brand.name}`, description: "The Ethos workspace." },
 ];
 
 const errorPages = {
@@ -80,19 +81,45 @@ export function renderPage(viewName, values) {
   return withPartials.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (match, key) => escapeHtml(allValues[key] ?? ""));
 }
 
+// Header link values: "Sign in" for visitors, "Open workspace" for signed-in users.
+// Worked out on the server so the right link is there from the first paint.
+function sessionValues(user) {
+  return user
+    ? { sessionHref: "/app", sessionLabel: "Open workspace", userEmail: user.email }
+    : { sessionHref: "/login", sessionLabel: "Sign in", userEmail: "" };
+}
+
 // Sends the styled 404 or 500 page.
-export function sendErrorPage(res, status) {
+export function sendErrorPage(res, status, req) {
   const page = errorPages[status] ?? errorPages[500];
-  res.status(status).type("html").send(renderPage(page.view, { title: page.title, description: page.description, path: "" }));
+  let user = null;
+  try {
+    user = req ? readSessionUser(req) : null;
+  } catch {
+    // The 500 page must still render even if the database is the thing that failed.
+  }
+  const values = { title: page.title, description: page.description, path: "", ...sessionValues(user) };
+  res.status(status).type("html").send(renderPage(page.view, values));
 }
 
 export const pagesRouter = express.Router();
 
+// Where a page sends people instead of showing itself, or null to show it.
+// Signed-in visitors skip the sign-in page; signed-out visitors cannot open the workspace.
+function redirectFor(route, user) {
+  if (route === "/login" && user) return "/app#new-case";
+  if (route === "/app" && !user) return "/login";
+  return null;
+}
+
 // One GET route per page in the list above.
 for (const page of pages) {
   pagesRouter.get(page.route, (req, res) => {
+    const user = readSessionUser(req);
+    const redirect = redirectFor(page.route, user);
+    if (redirect) return res.redirect(303, redirect);
     const heading = page.title.split(" | ")[0];
-    const html = renderPage(page.view, { title: page.title, heading, description: page.description, path: page.route });
-    res.type("html").send(html);
+    const values = { title: page.title, heading, description: page.description, path: page.route, ...sessionValues(user) };
+    res.type("html").send(renderPage(page.view, values));
   });
 }

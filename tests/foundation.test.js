@@ -2,12 +2,12 @@
 import fs from "node:fs";
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import { createApp } from "../server/index.js";
+import { makeTestApp } from "./helpers.js";
 import { pages } from "../server/routes/pages.js";
 import { checkContrast } from "../scripts/checkContrast.js";
 import { frameworks, euDatesForTier } from "../config/frameworks.js";
 
-const app = createApp();
+const app = makeTestApp();
 const knowledgeFiles = [
   "nist-ai-rmf.md",
   "eu-ai-act.md",
@@ -37,7 +37,8 @@ describe("Appendix files", () => {
 describe("Pages", () => {
   it("every public page returns 200 with a unique title", async () => {
     const titles = [];
-    for (const page of pages) {
+    // /app is the signed-in workspace, so a visitor is redirected; it is tested in accounts.test.js.
+    for (const page of pages.filter((p) => p.route !== "/app")) {
       const res = await request(app).get(page.route);
       expect(res.status, page.route).toBe(200);
       titles.push(res.text.match(/<title>(.*?)<\/title>/)[1]);
@@ -62,13 +63,17 @@ describe("Pages", () => {
     expect(res.text).toContain("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
   });
 
-  it("unknown pages get the styled 404 page and unknown API routes get JSON", async () => {
+  it("unknown pages get the styled 404 page; unknown API routes get JSON (401 signed out, 404 signed in)", async () => {
     const page = await request(app).get("/no-such-page");
     expect(page.status).toBe(404);
     expect(page.text).toContain("We could not find that page.");
-    const api = await request(app).get("/api/no-such-route");
-    expect(api.status).toBe(404);
-    expect(api.body.error).toBe("not_found");
+    const stranger = await request(app).get("/api/no-such-route");
+    expect(stranger.status).toBe(401);
+    const agent = request.agent(app);
+    await agent.post("/api/auth/register").send({ email: "nf@example.com", password: "long enough password" });
+    const signedIn = await agent.get("/api/no-such-route");
+    expect(signedIn.status).toBe(404);
+    expect(signedIn.body.error).toBe("not_found");
   });
 
   it("health check answers ok", async () => {

@@ -24,6 +24,13 @@ This README is filled in fully in the last build phase. See `PROGRESS.md` for th
 - Pages not yet built show a plain placeholder that says so, so the navigation works from the first phase.
 - The theme switch is three small buttons (Light, System, Dark) with lens icons, rather than a drop-down, so it works with one click and is the same control in the header, footer and workspace.
 - Text on the ultramarine band uses white and a pale blue (`#DDE1FF`) for secondary text. The pale blue is not in the token table; it passes 4.5:1 on the band (6.27:1).
+- In development, if `JWT_SECRET` is missing or a placeholder, the server makes a random secret for that run, so everyone is signed out when it restarts. Production refuses to start instead. A secret shorter than 32 characters counts as a placeholder.
+- All `/api` routes need a session unless they are listed as public. Unknown API routes therefore answer 401 to signed-out visitors and 404 to signed-in ones, so the API does not reveal which routes exist.
+- State-changing requests that a browser marks as coming from another site (Origin header) are refused with 403, on top of the JSON-only rule.
+- A profile update with an `email` field is refused with 400 ("Email cannot be changed.") rather than silently ignored.
+- Report ids are random text rather than numbers, so report addresses cannot be guessed.
+- Static files are cached for one hour in production and not at all in development.
+- `better-sqlite3` runs from its bundled prebuilt binary on Windows; building it from source needs C++ build tools.
 
 ## Not completed or not verified
 

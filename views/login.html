@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+{{> head}}
+<script type="module" src="/js/login.js"></script>
+</head>
+<body class="page page--login">
+{{> header}}
+<main id="main" class="auth">
+  <div class="container auth__grid">
+    <section class="auth__intro" aria-labelledby="auth-intro-heading">
+      <svg class="auth__lens" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <circle cx="120" cy="100" r="62" class="lens-fill"/>
+        <circle cx="80" cy="100" r="62" class="lens-ring lens-ring--on-band"/>
+      </svg>
+      <h1 id="auth-intro-heading" class="headline">Your assessments, in one private library.</h1>
+      <ul class="auth__facts">
+        <li>Describe a system, or paste any text an AI produced.</li>
+        <li>Get a scored report with its sources and a plan to lower the risk.</li>
+        <li>Only you can see your reports. Delete any of them at any time.</li>
+      </ul>
+    </section>
+
+    <section class="auth__panel stage" aria-label="Sign in or create an account">
+      <div class="auth__modes" role="group" aria-label="Choose">
+        <button type="button" class="auth__mode" data-mode-button="signin" aria-pressed="true">Sign in</button>
+        <button type="button" class="auth__mode" data-mode-button="signup" aria-pressed="false">Create account</button>
+      </div>
+
+      <form class="form" id="signin-form" data-mode="signin" novalidate>
+        <h2 class="form__title">Sign in to {{brand.name}}</h2>
+        <div class="form__alert" role="alert" data-form-alert hidden></div>
+        <div class="field">
+          <label class="field__label" for="signin-email">Email</label>
+          <input class="field__input" id="signin-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="signin-email-error">
+          <p class="field__error" id="signin-email-error" data-error-for="email"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="signin-password">Password</label>
+          <div class="field__password">
+            <input class="field__input" id="signin-password" name="password" type="password" autocomplete="current-password" required aria-describedby="signin-password-error">
+            <button type="button" class="field__reveal" data-reveal="signin-password" aria-pressed="false">Show</button>
+          </div>
+          <p class="field__error" id="signin-password-error" data-error-for="password"></p>
+        </div>
+        <label class="checkbox">
+          <input type="checkbox" name="remember">
+          <span>Remember me for 30 days</span>
+        </label>
+        <button class="button button--primary button--large form__submit" type="submit">Sign in</button>
+      </form>
+
+      <form class="form" id="signup-form" data-mode="signup" novalidate hidden>
+        <h2 class="form__title">Create your {{brand.name}} account</h2>
+        <div class="form__alert" role="alert" data-form-alert hidden></div>
+        <div class="field">
+          <label class="field__label" for="signup-name">Name <span class="field__optional">(optional)</span></label>
+          <input class="field__input" id="signup-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="signup-name-error">
+          <p class="field__error" id="signup-name-error" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="signup-email">Work email</label>
+          <input class="field__input" id="signup-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="signup-email-error">
+          <p class="field__error" id="signup-email-error" data-error-for="email"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="signup-password">Password</label>
+          <div class="field__password">
+            <input class="field__input" id="signup-password" name="password" type="password" autocomplete="new-password" required aria-describedby="signup-password-hint signup-password-error">
+            <button type="button" class="field__reveal" data-reveal="signup-password" aria-pressed="false">Show</button>
+          </div>
+          <p class="field__hint" id="signup-password-hint">At least 8 characters.</p>
+          <p class="field__error" id="signup-password-error" data-error-for="password"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="signup-confirm">Confirm password</label>
+          <div class="field__password">
+            <input class="field__input" id="signup-confirm" name="confirm" type="password" autocomplete="new-password" required aria-describedby="signup-confirm-error">
+            <button type="button" class="field__reveal" data-reveal="signup-confirm" aria-pressed="false">Show</button>
+          </div>
+          <p class="field__error" id="signup-confirm-error" data-error-for="confirm"></p>
+        </div>
+        <button class="button button--primary button--large form__submit" type="submit">Create account</button>
+      </form>
+    </section>
+  </div>
+</main>
+{{> footer}}
+</body>
+</html>

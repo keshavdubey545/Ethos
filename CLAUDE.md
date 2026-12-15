@@ -37,7 +37,7 @@ More commands arrive in later phases (`ingest`, `check:links`, `demo:check`, `le
 
 ```
 config/        brand.js, frameworks.js (Appendix, do not edit wording), limits.js
-server/        index.js, routes/, services/, db/, middleware/
+server/        index.js (createApp({ databasePath })), routes/, services/, db/ (schema.sql, database.js, users.js), middleware/
 scripts/       command-line tools (contrast, links, ingest, demo check ...)
 knowledge/     Appendix knowledge files (copied exactly), one per source
 views/         HTML page templates; views/partials/ holds head, header, footer
@@ -45,6 +45,12 @@ public/        css/ (tokens, base, site, app, print), js/, img/
 data/          SQLite file, git-ignored
 tests/         Vitest + Supertest
 ```
+
+## Accounts and API
+
+- The database is opened in `createApp` and lives on `app.locals.db`; routes use `req.app.locals.db`. Tests call `makeTestApp()` from `tests/helpers.js` for a fresh temporary database.
+- Every `/api` route needs a session unless it is mounted before `app.use("/api", requireAuth)` in `server/index.js`.
+- Rate limiters are built per app by `createRateLimiters()` and passed into routers.
 
 ## Pages and partials
 

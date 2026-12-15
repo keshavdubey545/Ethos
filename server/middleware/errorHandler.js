@@ -23,5 +23,5 @@ export function errorHandler(err, req, res, next) {
   if (req.path.startsWith("/api")) {
     return res.status(500).json({ error: "server_error", message: "Something went wrong on our side." });
   }
-  return sendErrorPage(res, 500);
+  return sendErrorPage(res, 500, req);
 }

@@ -6,5 +6,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.js"],
     fileParallelism: false,
+    // bcrypt at cost 12 is deliberately slow, so account tests need more than the 5 second default.
+    testTimeout: 30_000,
   },
 });

@@ -33,15 +33,18 @@ export const inputLimits = {
   bodyLimit: "50kb",
 };
 
-// Rate limits. Defaults suit 20 people signing up from one venue network.
-export const rateLimits = {
-  loginFailures: intFromEnv("RATE_LOGIN_FAILURES", 10),
-  loginWindowMinutes: intFromEnv("RATE_LOGIN_WINDOW_MIN", 15),
-  signupsPerHour: intFromEnv("RATE_SIGNUPS_PER_HOUR", 60),
-  analysesPerHour: intFromEnv("RATE_ANALYSES_PER_HOUR", 10),
-  readsPerMinute: intFromEnv("RATE_READS_PER_MIN", 120),
-  contactPerHour: intFromEnv("RATE_CONTACT_PER_HOUR", 5),
-};
+// Rate limits, read when the app is built so tests can change them.
+// Defaults suit 20 people signing up from one venue network, all sharing one IP address.
+export function readRateLimits() {
+  return {
+    loginFailures: intFromEnv("RATE_LOGIN_FAILURES", 10),
+    loginWindowMinutes: intFromEnv("RATE_LOGIN_WINDOW_MIN", 15),
+    signupsPerHour: intFromEnv("RATE_SIGNUPS_PER_HOUR", 60),
+    analysesPerHour: intFromEnv("RATE_ANALYSES_PER_HOUR", 10),
+    readsPerMinute: intFromEnv("RATE_READS_PER_MIN", 120),
+    contactPerHour: intFromEnv("RATE_CONTACT_PER_HOUR", 5),
+  };
+}
 
 // Knowledge base and retrieval settings, shown on /about/technology.
 export const ragSettings = {

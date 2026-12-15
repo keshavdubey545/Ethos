@@ -17,11 +17,29 @@ Build plan: Section 16 of `ETHOS_BUILD_PROMPT.md`. Last updated 15 Dec 2026.
 
 Verified by looking at the running app in a browser: home page at 1280px in dark and light, About panel open, band and footer, mobile menu at 360px. No console errors.
 
-## Next: Phase 2, Accounts and data
+## Phase 2: Accounts and data (done)
 
-Database (`server/db/schema.sql`, `database.js`), register, login, logout, me, profile, security rules from Section 9, rate limits, `/login` page, "Sign in" becomes "Open workspace" when a session exists, tests 1 to 10.
+- `server/db/schema.sql`: all six tables (users, reports, kb_documents, kb_chunks, contact_requests, ai_usage), `IF NOT EXISTS` only. `database.js`: WAL, foreign keys, additive migration list with `VACUUM INTO data/backup-<timestamp>.sqlite` before any change, interrupted reports marked failed at startup. User SQL in `server/db/users.js`.
+- `server/services/validators.js`: one `normalizeEmail` (NFKC, trim, lowercase) for register and login, email 254 max, password 8 characters min and 72 bytes max, name 100, domain from list, control characters stripped.
+- `server/routes/auth.js`: register (201, signed in), login (dummy bcrypt comparison for unknown emails), logout, me, profile (email cannot change). bcryptjs cost 12. 409 `email_taken` from both the query and the UNIQUE constraint.
+- Sessions: JWT with only the user id, httpOnly SameSite=Lax cookie, Secure in production, 1 day or 30 days with Remember me. Production refuses to start with a missing, placeholder or short (< 32 characters) `JWT_SECRET`.
+- `/api` is protected by default: only health, register, login, logout are public so far (`GET /knowledge` and contact join in later phases). JSON-only bodies on state-changing requests (415), other-origin requests refused (403), 50kb body limit (413).
+- Rate limits from environment variables: failed sign-ins per IP+email (successful ones do not count), sign-ups per IP, analyses and reads per user, contact per IP. `TRUST_PROXY` setting.
+- `PERSISTENT_STORAGE` warning in production.
+- `/login` page with Sign in and Create account, show/hide, Remember me, correct autocomplete values, field errors, duplicate-email link that switches mode and keeps the email. Signed-in visitors skip `/login`; signed-out visitors are sent from `/app` to `/login`. Header shows "Open workspace" when signed in, decided on the server.
+- `/app` is a temporary page (email and Sign out) until phase 4.
+- Static files are no longer cached outside production, so CSS edits show on reload.
+- Tests: `tests/accounts.test.js` covers tests 1 to 10 plus page redirects and sign out. Whole suite: 31 of 31 pass. Contrast: 61 of 61.
+
+Verified in the browser at 1280px light and 360px dark: password mismatch message, successful sign-up to `/app#new-case`, "Open workspace" in the header, sign out, duplicate email in capitals shows the 409 message, and "Sign in instead." switches mode keeping the email with focus on the password. The test account used was deleted from the local database afterwards.
+
+## Next: Phase 3, Engine
+
+Knowledge ingest, retrieval, the four-layer analysis through Gemini with the shared queue, scoring, mock analyzer, exports, report routes, `GET /knowledge` and `POST /knowledge/search`, tests 11 to 30.
 
 ## Unverified or open
 
+- Rate limits were tested only through the env-reading code path and the failed-login key; the full test 29 (20 sign-ups from one IP) runs in phase 3.
+- The cross-origin check relies on the browser's Origin header; requests without one (non-browser clients) are allowed, which is normal.
 - The View Transitions circle reveal was not visually inspected frame by frame; the theme change itself was checked.
 - `better-sqlite3` loaded from its bundled prebuilt binary; `npm rebuild better-sqlite3` from source failed because this machine has no C++ build tools. Not a problem unless the prebuilt binary is missing on another machine.
