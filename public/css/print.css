@@ -1,4 +1,4 @@
-/* Print and PDF always use the light theme, on A4. Report-specific rules arrive in phase 4. */
+/* Print and PDF always use the light theme, on A4. The report prints every tab, one after another. */
 
 @page {
   size: A4;
@@ -44,4 +44,98 @@ body {
 
 .band__text {
   color: var(--muted);
+}
+
+/* ---------- Workspace and report ---------- */
+
+.sidebar,
+.tabs,
+.report__close,
+.export,
+.skip-link {
+  display: none !important;
+}
+
+/* With a report open, print only the report. */
+body.has-report .shell {
+  display: none !important;
+}
+
+.report {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  background: #FFFFFF;
+  animation: none;
+}
+
+.report::backdrop {
+  display: none;
+}
+
+.report__header {
+  padding: 0 0 8pt;
+  border-bottom: 2px solid var(--primary);
+}
+
+.report__body {
+  padding: 0;
+}
+
+/* Every tab prints, each starting on a new page with its name as a heading.
+   This selector is more specific than [hidden] in base.css, so it wins. */
+.report__panel[hidden] {
+  display: block !important;
+}
+
+.report__panel {
+  break-before: page;
+}
+
+.report__panel:first-child {
+  break-before: auto;
+}
+
+.report__panel::before {
+  content: attr(data-print-title);
+  display: block;
+  margin: 12pt 0 8pt;
+  font-size: 16pt;
+  font-weight: 800;
+}
+
+.panel,
+.roadmap__item,
+.risk-detail,
+.residual {
+  break-inside: avoid;
+  box-shadow: none;
+}
+
+/* Charts print in their finished state. */
+.gauge__value,
+.radar__shape {
+  transition: none;
+}
+
+.gauge .gauge__value {
+  stroke-dashoffset: calc((var(--length) - var(--filled)) * 1px);
+}
+
+.radar__shape {
+  stroke-dashoffset: 0;
+  fill-opacity: 1;
+}
+
+.risk-detail {
+  display: none;
+}
+
+a[href^="http"]::after {
+  content: " (" attr(href) ")";
+  font-size: 8pt;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }

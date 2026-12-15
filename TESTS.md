@@ -33,8 +33,11 @@ Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQ
 | 30 | Queue respects the RPM limit, per-minute 429 retried after its delay, daily 429 gives a labelled mock (stub) | `limits.test.js` | Pass |
 | 31 | Public pages, unique titles, theme script before stylesheets | `foundation.test.js` | Partly: the pages that exist pass; the rest arrives in phase 5 |
 | - | Contact form stores, trap field drops, limits checked | `contact.test.js` | Pass |
+| - | Report response includes the submitted case; `/config/frameworks.js` is served as JavaScript | `reports.test.js` | Pass |
+| - | Flagged phrases ending inside a word highlight the whole word | `scoring.test.js` | Pass |
 
 ## Not run
 
 - Live Gemini generation and embedding calls: NOT RUN (no API key on this machine).
 - Visual screenshots (`npm run screenshots`): NOT RUN, arrives in phase 7.
+- Workspace in a browser: checked by hand in phase 4 (see `PROGRESS.md`), no automated browser tests yet.

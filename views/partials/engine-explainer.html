@@ -1,0 +1,40 @@
+<!-- How the engine works: shared by the workspace and /about/technology. Settings come from config/limits.js. -->
+<div class="explainer">
+  <p class="explainer__lead">{{brand.name}} looks things up before it answers, and shows you where it looked.</p>
+  <ol class="explainer__stages">
+    <li>
+      <h3>Collect</h3>
+      <p>{{brand.name}} keeps a small library of summaries of official sources: six governance frameworks and three schools of ethics. Each summary links to the official text.</p>
+    </li>
+    <li>
+      <h3>Split</h3>
+      <p>Each source is cut into short passages, one per topic. A topic longer than {{rag.maxPassageWords}} words is split, with {{rag.overlapWords}} words repeated across the cut so no idea is lost.</p>
+    </li>
+    <li>
+      <h3>Embed</h3>
+      <p>Each passage is turned into a list of numbers that captures its meaning, so passages about the same idea sit close together even when they use different words.</p>
+    </li>
+    <li>
+      <h3>Store</h3>
+      <p>Passages and their numbers are kept in the {{brand.name}} database, with the name of the model that made the numbers.</p>
+    </li>
+    <li>
+      <h3>Retrieve</h3>
+      <p>For each case, {{brand.name}} finds the passages closest to it, up to {{rag.topK}} for each step, and makes sure every relevant source gets its best passage in. Passages below the similarity threshold ({{rag.vectorThreshold}} by meaning, {{rag.keywordThreshold}} by keywords when no numbers are available) are left out.</p>
+    </li>
+    <li>
+      <h3>Analyse</h3>
+      <p>The AI model reads the case with those passages beside it, in four steps: ethical theories, operational standards, governance principles, then a synthesis. {{brand.name}} checks every answer and computes every score itself.</p>
+    </li>
+    <li>
+      <h3>Cite</h3>
+      <p>Every claim that relies on a passage carries its reference. A reference to anything that was not retrieved is removed, and the claim is marked as unsourced.</p>
+    </li>
+  </ol>
+  <h3 class="explainer__subhead">What this does not fix</h3>
+  <ul class="explainer__limits">
+    <li>A source can go out of date. {{brand.name}} records when each one was last checked.</li>
+    <li>A relevant source may be missing from the library.</li>
+    <li>The model can still misread a passage. That is why a person should review every report.</li>
+  </ul>
+</div>

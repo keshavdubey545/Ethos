@@ -55,7 +55,7 @@ export const ragSettings = {
   overlapWords: 40,
   topK: 5,
   vectorThreshold: floatFromEnv("RAG_VECTOR_THRESHOLD", 0.35),
-  keywordThreshold: floatFromEnv("RAG_KEYWORD_THRESHOLD", 0.05),
+  keywordThreshold: floatFromEnv("RAG_KEYWORD_THRESHOLD", 0.04),
 };
 
 // Analysis engine timing and the free-tier Gemini allowance.

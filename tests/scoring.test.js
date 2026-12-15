@@ -99,6 +99,11 @@ describe("20. Flagged phrases (unit)", () => {
       { text: "cut-off.", reason: "c", start: 46, end: 54 },
     ]);
   });
+
+  it("highlights whole words when a phrase ends inside a word", () => {
+    const [found] = locateFlaggedPhrases("Applicants are automatically rejected by score.", [{ text: "automatically reject", reason: "a" }]);
+    expect(found.text).toBe("automatically rejected");
+  });
 });
 
 describe("21. Citations (unit)", () => {

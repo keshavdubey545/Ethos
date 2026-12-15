@@ -129,6 +129,8 @@ export function createApp(options = {}) {
   app.use(express.json({ limit: inputLimits.bodyLimit }));
 
   serveFonts(app);
+  // The browser reads framework facts from the same file as the server, so they live in one place.
+  app.get("/config/frameworks.js", (req, res) => res.type("text/javascript").sendFile(path.join(rootDir, "config", "frameworks.js")));
   // Cache for an hour in production; never in development, so edits show on the next reload.
   const staticMaxAge = process.env.NODE_ENV === "production" ? "1h" : 0;
   app.use(express.static(path.join(rootDir, "public"), { maxAge: staticMaxAge }));

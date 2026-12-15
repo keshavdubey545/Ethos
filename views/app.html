@@ -2,20 +2,378 @@
 <html lang="en-GB">
 <head>
 {{> head}}
+<link rel="stylesheet" href="/css/app.css">
 <script type="module" src="/js/app.js"></script>
 </head>
-<body class="page">
-{{> header}}
-<main id="main">
-  <section class="section">
-    <div class="container narrow">
-      <h1 class="display display--page">Workspace</h1>
-      <p class="lead">You are signed in as {{userEmail}}.</p>
-      <p class="muted">The workspace (new case, Quick Check, Case Library and reports) is built in a later phase.</p>
-      <button type="button" class="button button--secondary" data-sign-out>Sign out</button>
+<body class="app-body" data-limits="{{limitsJson}}">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell" data-shell>
+  <aside class="sidebar" aria-label="Workspace">
+    <div class="sidebar__top">
+      {{> wordmark}}
+      <button type="button" class="sidebar__collapse icon-button" data-collapse aria-expanded="true" aria-controls="workspace-nav" title="Collapse menu">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="visually-hidden">Collapse menu</span>
+      </button>
     </div>
-  </section>
-</main>
-{{> footer}}
+    <nav class="sidebar__nav" id="workspace-nav" aria-label="Workspace">
+      <ul class="nav-list">
+        <li><a class="nav-item" href="#new-case" data-nav="new-case">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="nav-item__label">Add New Case</span></a></li>
+        <li><a class="nav-item" href="#quick-check" data-nav="quick-check">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="nav-item__label">Quick Check</span></a></li>
+        <li><a class="nav-item" href="#library" data-nav="library">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14M5 12h14M5 19h14" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="nav-item__label">Case Library</span></a></li>
+      </ul>
+      <p class="sidebar__group">More info</p>
+      <ul class="nav-list nav-list--more">
+        <li><a class="nav-item" href="#engine" data-nav="engine">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="nav-item__label">How the engine works</span></a></li>
+        <li><a class="nav-item" href="#sources" data-nav="sources">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h9l3 3v13H6z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="nav-item__label">Knowledge and sources</span></a></li>
+      </ul>
+    </nav>
+    <div class="account">
+      <button type="button" class="account__button" data-account-button aria-expanded="false" aria-controls="account-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19c1.5-3 4-4.5 7-4.5s5.5 1.5 7 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="account__label"><span class="account__name" data-account-name>{{userEmail}}</span><span class="account__hint">Account</span></span>
+      </button>
+      <div class="account__menu" id="account-menu" hidden>
+        <a class="menu-item" href="#profile" data-nav="profile">Profile</a>
+        <a class="menu-item only-phone" href="#engine">How the engine works</a>
+        <a class="menu-item only-phone" href="#sources">Knowledge and sources</a>
+        <div class="account__theme">
+          <span class="account__theme-label">Theme</span>
+          {{> theme-switch}}
+        </div>
+        <button type="button" class="menu-item" data-sign-out>Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="workspace" tabindex="-1">
+    <!-- Add New Case -->
+    <section class="view" data-view="new-case" aria-labelledby="new-case-heading" hidden>
+      <header class="view__header">
+        <div>
+          <h1 id="new-case-heading" class="view__title" tabindex="-1">Add New Case</h1>
+          <p class="view__intro">Describe one AI system. The more you say, the more specific the report.</p>
+        </div>
+        <div class="menu-wrap">
+          <button type="button" class="button button--secondary" data-sample-button aria-expanded="false" aria-controls="sample-menu">Load a sample case</button>
+          <div class="popover" id="sample-menu" data-sample-menu hidden>
+            <p class="popover__note">Illustrative examples. The organisations are invented.</p>
+          </div>
+        </div>
+      </header>
+      {{> input-notices}}
+      <ol class="rail" data-rail aria-label="Steps">
+        <li class="rail__step" data-rail-step="1"><button type="button" data-goto-step="1"><span class="rail__num">1</span> Overview</button></li>
+        <li class="rail__step" data-rail-step="2"><button type="button" data-goto-step="2"><span class="rail__num">2</span> System and data</button></li>
+        <li class="rail__step" data-rail-step="3"><button type="button" data-goto-step="3"><span class="rail__num">3</span> People and impact</button></li>
+        <li class="rail__step" data-rail-step="4"><button type="button" data-goto-step="4"><span class="rail__num">4</span> Review</button></li>
+      </ol>
+      <form class="case-form panel" id="case-form" novalidate>
+        <div class="form__alert" role="alert" data-form-alert hidden></div>
+
+        <fieldset class="step" data-step="1">
+          <legend class="step__title" tabindex="-1">Overview</legend>
+          <div class="field">
+            <label class="field__label" for="case-title">Title</label>
+            <input class="field__input" id="case-title" name="title" type="text" required aria-describedby="case-title-error">
+            <p class="field__error" id="case-title-error" data-error-for="title"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="case-domain">Domain</label>
+            <select class="field__input" id="case-domain" name="domain" required aria-describedby="case-domain-error">
+              <option value="">Choose a domain</option>
+              {{> domain-options}}
+            </select>
+            <p class="field__error" id="case-domain-error" data-error-for="domain"></p>
+          </div>
+          <div class="field" data-chips="tags">
+            <label class="field__label" for="case-tags">Tags <span class="field__optional">(optional, up to 10)</span></label>
+            <ul class="chips" data-chip-list aria-label="Tags added"></ul>
+            <div class="chips__entry">
+              <input class="field__input" id="case-tags" type="text" data-chip-input aria-describedby="case-tags-hint case-tags-error">
+              <button type="button" class="button button--secondary" data-chip-add>Add</button>
+            </div>
+            <p class="field__hint" id="case-tags-hint">Press Enter to add. Suggestions:</p>
+            <div class="chips__suggestions" data-chip-suggestions></div>
+            <p class="field__error" id="case-tags-error" data-error-for="tags"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="case-description">Description</label>
+            <textarea class="field__input human-text" id="case-description" name="description" rows="8" required aria-describedby="case-description-count case-description-error"></textarea>
+            <p class="counter" id="case-description-count" data-counter-for="description" aria-live="polite"></p>
+            <p class="field__error" id="case-description-error" data-error-for="description"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="2" hidden>
+          <legend class="step__title" tabindex="-1">System and data</legend>
+          <div class="field">
+            <label class="field__label" for="case-model">Model type <span class="field__optional">(optional)</span></label>
+            <select class="field__input" id="case-model" name="modelType">
+              <option value="">Not stated</option>
+              <option value="classifier">Classifier</option>
+              <option value="generative">Generative</option>
+              <option value="recommender">Recommender</option>
+              <option value="computer vision">Computer vision</option>
+              <option value="reinforcement learning">Reinforcement learning</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <fieldset class="field choice-group">
+            <legend class="field__label">Automation <span class="field__optional">(optional)</span></legend>
+            <label class="choice"><input type="radio" name="automation" value="human in the loop"> <span>Human in the loop <span class="choice__hint">A person decides each case</span></span></label>
+            <label class="choice"><input type="radio" name="automation" value="human on the loop"> <span>Human on the loop <span class="choice__hint">A person watches and can step in</span></span></label>
+            <label class="choice"><input type="radio" name="automation" value="fully automated"> <span>Fully automated <span class="choice__hint">No person checks each result</span></span></label>
+          </fieldset>
+          <div class="field" data-chips="dataSources">
+            <label class="field__label" for="case-sources">Data sources <span class="field__optional">(optional, up to 10)</span></label>
+            <ul class="chips" data-chip-list aria-label="Data sources added"></ul>
+            <div class="chips__entry">
+              <input class="field__input" id="case-sources" type="text" data-chip-input aria-describedby="case-sources-error">
+              <button type="button" class="button button--secondary" data-chip-add>Add</button>
+            </div>
+            <p class="field__error" id="case-sources-error" data-error-for="dataSources"></p>
+          </div>
+          <fieldset class="field choice-group choice-group--grid">
+            <legend class="field__label">Data sensitivity <span class="field__optional">(choose any)</span></legend>
+            <label class="choice"><input type="checkbox" name="sensitivity" value="personal"> <span>Personal</span></label>
+            <label class="choice"><input type="checkbox" name="sensitivity" value="biometric"> <span>Biometric</span></label>
+            <label class="choice"><input type="checkbox" name="sensitivity" value="health"> <span>Health</span></label>
+            <label class="choice"><input type="checkbox" name="sensitivity" value="financial"> <span>Financial</span></label>
+            <label class="choice"><input type="checkbox" name="sensitivity" value="children's"> <span>Children's</span></label>
+            <label class="choice"><input type="checkbox" name="sensitivity" value="public"> <span>Public</span></label>
+          </fieldset>
+          <div class="field">
+            <label class="field__label" for="case-training">Training data origin <span class="field__optional">(optional)</span></label>
+            <textarea class="field__input human-text" id="case-training" name="trainingDataOrigin" rows="3" aria-describedby="case-training-count case-training-error"></textarea>
+            <p class="counter" id="case-training-count" data-counter-for="trainingDataOrigin"></p>
+            <p class="field__error" id="case-training-error" data-error-for="trainingDataOrigin"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="case-safeguards">Existing safeguards <span class="field__optional">(optional)</span></label>
+            <textarea class="field__input human-text" id="case-safeguards" name="safeguards" rows="3" aria-describedby="case-safeguards-count case-safeguards-error"></textarea>
+            <p class="counter" id="case-safeguards-count" data-counter-for="safeguards"></p>
+            <p class="field__error" id="case-safeguards-error" data-error-for="safeguards"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="3" hidden>
+          <legend class="step__title" tabindex="-1">People and impact</legend>
+          <div class="field" data-chips="affectedGroups">
+            <label class="field__label" for="case-groups">Affected groups <span class="field__optional">(optional, up to 10)</span></label>
+            <ul class="chips" data-chip-list aria-label="Affected groups added"></ul>
+            <div class="chips__entry">
+              <input class="field__input" id="case-groups" type="text" data-chip-input aria-describedby="case-groups-error">
+              <button type="button" class="button button--secondary" data-chip-add>Add</button>
+            </div>
+            <p class="field__error" id="case-groups-error" data-error-for="affectedGroups"></p>
+          </div>
+          <fieldset class="field choice-group">
+            <legend class="field__label">Scope <span class="field__optional">(optional)</span></legend>
+            <label class="choice"><input type="radio" name="scope" value="individual"> <span>Individual <span class="choice__hint">Affects one person at a time</span></span></label>
+            <label class="choice"><input type="radio" name="scope" value="group"> <span>Group <span class="choice__hint">Affects a defined group</span></span></label>
+            <label class="choice"><input type="radio" name="scope" value="societal"> <span>Societal <span class="choice__hint">Affects the public at large</span></span></label>
+          </fieldset>
+          <fieldset class="field choice-group">
+            <legend class="field__label">Reversibility <span class="field__optional">(optional)</span></legend>
+            <label class="choice"><input type="radio" name="reversibility" value="reversible"> <span>Reversible</span></label>
+            <label class="choice"><input type="radio" name="reversibility" value="partly"> <span>Partly reversible</span></label>
+            <label class="choice"><input type="radio" name="reversibility" value="irreversible"> <span>Irreversible</span></label>
+          </fieldset>
+          <div class="field" data-chips="regions">
+            <label class="field__label" for="case-regions">Regions <span class="field__optional">(optional, up to 10)</span></label>
+            <ul class="chips" data-chip-list aria-label="Regions added"></ul>
+            <div class="chips__entry">
+              <input class="field__input" id="case-regions" type="text" data-chip-input aria-describedby="case-regions-error">
+              <button type="button" class="button button--secondary" data-chip-add>Add</button>
+            </div>
+            <p class="field__error" id="case-regions-error" data-error-for="regions"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="case-scale">Scale estimate <span class="field__optional">(optional)</span></label>
+            <input class="field__input" id="case-scale" name="scaleEstimate" type="text" aria-describedby="case-scale-error">
+            <p class="field__error" id="case-scale-error" data-error-for="scaleEstimate"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="4" hidden>
+          <legend class="step__title" tabindex="-1">Review</legend>
+          <div class="review" data-review></div>
+          <p class="counter counter--total" data-total-counter aria-live="polite"></p>
+          <p class="field__error" data-error-for="case"></p>
+        </fieldset>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" data-step-back>Back</button>
+          <button type="button" class="button button--primary" data-step-next>Next</button>
+          <button type="submit" class="button button--primary button--large" data-step-submit hidden>Analyse this case</button>
+          <p class="step-actions__saved muted" data-saved-note aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- Quick Check -->
+    <section class="view" data-view="quick-check" aria-labelledby="quick-heading" hidden>
+      <header class="view__header">
+        <div>
+          <h1 id="quick-heading" class="view__title" tabindex="-1">Quick Check</h1>
+          <p class="view__intro">Paste any text: an AI answer, a project idea, an article or a policy.</p>
+        </div>
+      </header>
+      {{> input-notices}}
+      <form class="panel form" id="quick-form" novalidate>
+        <div class="form__alert" role="alert" data-form-alert hidden></div>
+        <div class="field">
+          <label class="field__label" for="quick-text">Text to analyse</label>
+          <textarea class="field__input human-text quick__text" id="quick-text" name="text" rows="12" required aria-describedby="quick-text-count quick-text-error"></textarea>
+          <p class="counter" id="quick-text-count" data-counter-for="text" aria-live="polite"></p>
+          <p class="field__error" id="quick-text-error" data-error-for="text"></p>
+        </div>
+        <div class="field-row">
+          <fieldset class="field choice-group">
+            <legend class="field__label">What is it?</legend>
+            <label class="choice"><input type="radio" name="contentType" value="ai-output" checked> <span>AI output</span></label>
+            <label class="choice"><input type="radio" name="contentType" value="project-idea"> <span>Project idea</span></label>
+            <label class="choice"><input type="radio" name="contentType" value="article"> <span>Article</span></label>
+            <label class="choice"><input type="radio" name="contentType" value="policy"> <span>Policy</span></label>
+            <p class="field__error" data-error-for="contentType"></p>
+          </fieldset>
+          <div class="field">
+            <label class="field__label" for="quick-domain">Domain <span class="field__optional">(optional)</span></label>
+            <select class="field__input" id="quick-domain" name="domain">
+              <option value="">Not stated</option>
+              {{> domain-options}}
+            </select>
+            <p class="field__error" data-error-for="domain"></p>
+          </div>
+        </div>
+        <button type="submit" class="button button--primary button--large">Analyse</button>
+      </form>
+    </section>
+
+    <!-- Progress -->
+    <section class="view" data-view="progress" aria-labelledby="progress-heading" hidden>
+      <header class="view__header">
+        <div>
+          <p class="view__kicker muted">Analysing</p>
+          <h1 id="progress-heading" class="view__title" tabindex="-1" data-progress-title>Your case</h1>
+        </div>
+      </header>
+      <div class="panel progress">
+        <ol class="progress__stages" data-progress-stages aria-label="Analysis steps"></ol>
+        <p class="progress__status" data-progress-status role="status" aria-live="polite"></p>
+        <div class="button-row">
+          <button type="button" class="button button--secondary" data-progress-cancel>Stop waiting</button>
+          <a class="button button--secondary" href="#library" data-progress-library hidden>Go to the Case Library</a>
+          <button type="button" class="button button--primary" data-progress-retry hidden>Check again</button>
+        </div>
+        <p class="muted progress__note">Stopping only stops this page from waiting. The analysis carries on, and the report appears in your Case Library when it is ready.</p>
+      </div>
+    </section>
+
+    <!-- Case Library -->
+    <section class="view" data-view="library" aria-labelledby="library-heading" hidden>
+      <header class="view__header">
+        <div>
+          <h1 id="library-heading" class="view__title" tabindex="-1">Case Library</h1>
+          <p class="view__intro">Your reports. Only you can see them.</p>
+        </div>
+        <a class="button button--primary" href="#new-case">Add New Case</a>
+      </header>
+      <form class="library__filters" data-library-filters role="search">
+        <div class="field">
+          <label class="field__label" for="library-search">Search</label>
+          <input class="field__input" id="library-search" type="search" name="q" placeholder="Title or domain">
+        </div>
+        <div class="field">
+          <label class="field__label" for="library-domain">Domain</label>
+          <select class="field__input" id="library-domain" name="domain">
+            <option value="">All domains</option>
+            {{> domain-options}}
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="library-level">Risk level</label>
+          <select class="field__input" id="library-level" name="level">
+            <option value="">All levels</option>
+            <option value="low">Low</option>
+            <option value="moderate">Moderate</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+      </form>
+      <p class="library__count muted" data-library-count aria-live="polite"></p>
+      <ul class="library__list" data-library-list aria-label="Reports"></ul>
+      <div class="empty panel" data-library-empty hidden>
+        <svg class="empty__lens" viewBox="0 0 120 80" aria-hidden="true" focusable="false"><circle cx="70" cy="40" r="30" class="lens-fill"/><circle cx="50" cy="40" r="30" class="lens-ring"/></svg>
+        <p class="empty__text">No reports yet. Your analyses will appear here.</p>
+        <a class="button button--primary" href="#new-case">Start an assessment</a>
+      </div>
+      <p class="empty panel" data-library-nomatch hidden>No reports match these filters.</p>
+      <div class="form__alert" role="alert" data-library-error hidden></div>
+      <button type="button" class="button button--secondary library__more" data-library-more hidden>Load more</button>
+    </section>
+
+    <!-- Profile -->
+    <section class="view" data-view="profile" aria-labelledby="profile-heading" hidden>
+      <header class="view__header">
+        <div><h1 id="profile-heading" class="view__title" tabindex="-1">Profile</h1></div>
+      </header>
+      <form class="panel form profile" id="profile-form" novalidate>
+        <div class="form__alert" role="alert" data-form-alert hidden></div>
+        <div class="field">
+          <label class="field__label" for="profile-email">Email</label>
+          <input class="field__input" id="profile-email" type="email" readonly aria-describedby="profile-email-hint">
+          <p class="field__hint" id="profile-email-hint">Your email cannot be changed.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="profile-name">Display name <span class="field__optional">(optional)</span></label>
+          <input class="field__input" id="profile-name" name="name" type="text" autocomplete="name" aria-describedby="profile-name-error">
+          <p class="field__error" id="profile-name-error" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="profile-domain">Default domain <span class="field__optional">(used to start new cases)</span></label>
+          <select class="field__input" id="profile-domain" name="default_domain" aria-describedby="profile-domain-error">
+            <option value="">None</option>
+            {{> domain-options}}
+          </select>
+          <p class="field__error" id="profile-domain-error" data-error-for="default_domain"></p>
+        </div>
+        <div class="field">
+          <span class="field__label">Theme</span>
+          {{> theme-switch}}
+        </div>
+        <div class="button-row">
+          <button type="submit" class="button button--primary">Save profile</button>
+          <p class="form__success" data-form-success role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- More info -->
+    <section class="view" data-view="engine" aria-labelledby="engine-heading" hidden>
+      <header class="view__header"><div><h1 id="engine-heading" class="view__title" tabindex="-1">How the engine works</h1></div></header>
+      <div class="panel">{{> engine-explainer}}</div>
+    </section>
+    <section class="view" data-view="sources" aria-labelledby="sources-heading" hidden>
+      <header class="view__header"><div><h1 id="sources-heading" class="view__title" tabindex="-1">Knowledge and sources</h1></div></header>
+      <div class="panel">{{> sources-explainer}}</div>
+    </section>
+  </main>
+</div>
+
+<dialog class="report" id="report-dialog" aria-labelledby="report-title"></dialog>
+<div class="visually-hidden" aria-live="polite" data-announcer></div>
 </body>
 </html>

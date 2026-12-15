@@ -52,6 +52,8 @@ function getOne(req, res) {
     layerName: LAYER_NAMES[row.current_layer] ?? null,
     waiting: row.waiting_for_slot === 1,
     createdAt: row.created_at,
+    // The case as entered, so the workspace can duplicate it.
+    case: row.case_json ? JSON.parse(row.case_json) : null,
   };
   if (row.status === "failed") return res.json({ ...base, error: row.error_message });
   if (row.status !== "complete") return res.json(base);

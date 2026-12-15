@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { brand } from "../../config/brand.js";
+import { inputLimits, ragSettings } from "../../config/limits.js";
 import { readSessionUser } from "../middleware/requireAuth.js";
 
 const viewsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../views");
@@ -75,7 +76,16 @@ export function renderPage(viewName, values) {
     "brand.contactEmail": brand.contactEmail,
     "brand.legalEntity": brand.legalEntity,
     "brand.limitations": brand.limitations,
+    "brand.privacyNote": brand.privacyNote,
     year: String(new Date().getFullYear()),
+    // RAG settings shown in "How the engine works", read from config/limits.js.
+    "rag.maxPassageWords": String(ragSettings.maxPassageWords),
+    "rag.overlapWords": String(ragSettings.overlapWords),
+    "rag.topK": String(ragSettings.topK),
+    "rag.vectorThreshold": String(ragSettings.vectorThreshold),
+    "rag.keywordThreshold": String(ragSettings.keywordThreshold),
+    // Form limits for the workspace scripts, as JSON in a data attribute (escaped like any value).
+    limitsJson: JSON.stringify(inputLimits),
     ...values,
   };
   return withPartials.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (match, key) => escapeHtml(allValues[key] ?? ""));

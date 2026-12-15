@@ -75,6 +75,20 @@ Rules:
 - The contact form allows a message of 10 to 1,000 characters, and its hidden trap field is `website`.
 - The knowledge search counts against the per-user read limit.
 - The Case Library API already accepts `q`, `domain` and `level` for search and filters.
+- The server serves `config/frameworks.js` at `/config/frameworks.js`, so the workspace imports framework names, dates, statuses and links from the one file instead of copying them.
+- `GET /api/reports/:id` also returns the submitted `case`, so Duplicate can refill Add New Case or Quick Check. A duplicated full case gets " (copy)" after its title.
+- The three sample cases are illustrative: the organisations are invented. The sample menu says so.
+- Loading a sample fills every field and opens the Review step, so it can be analysed with one click or edited first.
+- Flagged phrases are highlighted as whole words: if a phrase ends inside a word ("reject" in "rejected"), the highlight runs to the end of that word.
+- The keyword retrieval threshold is 0.04 (it was 0.05). Measured on the three samples and two unrelated texts (a recipe, a football report) with no embeddings: unrelated texts scored 0.029 or less on every passage except one at 0.057; passages relevant to the samples scored mostly 0.04 to 0.12. At 0.05, relevant passages such as the EU employment passage for the hiring sample (0.045) were dropped. Theory passages score low (0.01 to 0.06) because cases rarely use the theories' words, so layer 1 often gets no passages from keywords. The vector threshold (0.35) is still untuned: there are no embeddings without a key.
+- Charts are drawn by hand as SVG built with DOM calls. Every chart has a text equivalent: the radar has the axis bars, the risk map has the risk table, the gauge has its number and level word.
+- NIST coverage is "higher is better", unlike every risk score, so it is drawn as striped bars in ultramarine labelled "Coverage" and never in risk colours.
+- Positions and sizes that depend on data (bar lengths, risk markers) are set through `element.style`, because the Content Security Policy blocks `style` attributes.
+- Deleting a report asks inside the library entry ("Delete this report? This cannot be undone.") rather than in a browser pop-up.
+- The report opens in a full-screen `<dialog>`; its address is `#report-<id>`, so it can be bookmarked and Back closes it. The six tabs are built the first time they are shown; printing builds all of them and opens every "Why this score?" and source disclosure.
+- PDF export is the browser's print dialog with a print stylesheet (light theme, A4, each tab on a new page with its name as a heading, link addresses printed).
+- On phones (720px and below) the sidebar becomes a bottom bar with Add New Case, Quick Check, Case Library and Account; the engine and sources pages move into the Account menu.
+- The Gemini paid-tier notice is not shown yet: its wording needs the current Gemini terms and is written in phase 5 with the Trust page.
 
 ## Not completed or not verified
 

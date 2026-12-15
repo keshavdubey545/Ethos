@@ -1,0 +1,189 @@
+// The Case Library: search, filters, 20 newest with Load more, and Open, Duplicate and Delete.
+import { apiRequest } from "./api.js";
+import { announce, capitalise, clear, el, formatDate, levelBadge, sourceBadge } from "./dom.js";
+import { loadCaseIntoBuilder } from "./caseBuilder.js";
+import { loadQuickCheck } from "./quickCheck.js";
+
+const PAGE_SIZE = 20;
+const view = () => document.querySelector('[data-view="library"]');
+const part = (name) => view().querySelector(`[data-library-${name}]`);
+
+let offset = 0;
+let total = 0;
+let searchTimer = null;
+let loading = false;
+
+// Reads the search box and filters as query parameters.
+function filterParams() {
+  const form = part("filters");
+  const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
+  for (const name of ["q", "domain", "level"]) {
+    const value = form.elements[name].value.trim();
+    if (value) params.set(name, value);
+  }
+  return params;
+}
+
+// Says whether any search or filter is in use.
+function filtersInUse() {
+  const form = part("filters");
+  return ["q", "domain", "level"].some((name) => form.elements[name].value.trim() !== "");
+}
+
+// The line under the title of an entry: domain, date and type.
+function entryMeta(report) {
+  const bits = [report.domain ? capitalise(report.domain) : "No domain", formatDate(report.createdAt)];
+  bits.push(report.mode === "quick" ? "Quick Check" : "Full case");
+  return bits.join(" · ");
+}
+
+// The score area of an entry: level badge for finished reports, or the status.
+function entryStatus(report) {
+  if (report.status === "complete" && report.level) return levelBadge(report.level, report.overallScore);
+  if (report.status === "failed") return el("span", { class: "status status--failed" }, "Failed");
+  return el("span", { class: "status" }, "Analysing");
+}
+
+// Builds the Open, Duplicate and Delete actions for one entry.
+function entryActions(report, item) {
+  const actions = el("div", { class: "entry__actions" });
+  if (report.status === "complete") actions.append(el("a", { class: "button button--secondary button--small", href: `#report-${report.id}`, "aria-label": `Open ${report.title}` }, "Open"));
+  else if (report.status !== "failed") actions.append(el("a", { class: "button button--secondary button--small", href: `#progress-${report.id}`, "aria-label": `Follow progress of ${report.title}` }, "Follow"));
+  actions.append(
+    el("button", { type: "button", class: "button button--secondary button--small", "aria-label": `Duplicate ${report.title}`, onclick: () => duplicate(report.id) }, "Duplicate"),
+    el("button", { type: "button", class: "button button--secondary button--small", "aria-label": `Delete ${report.title}`, onclick: () => askDelete(report, item) }, "Delete"),
+  );
+  return actions;
+}
+
+// Builds one library entry.
+function entry(report) {
+  const item = el("li", { class: "entry", "data-report-id": report.id });
+  item.append(
+    el(
+      "div",
+      { class: "entry__main" },
+      el("h2", { class: "entry__title" }, report.title),
+      el("p", { class: "entry__meta muted" }, entryMeta(report)),
+      report.tags?.length ? el("ul", { class: "entry__tags", "aria-label": "Tags" }, report.tags.map((tag) => el("li", {}, tag))) : null,
+    ),
+    el("div", { class: "entry__score" }, entryStatus(report), sourceBadge(report.source)),
+    entryActions(report, item),
+  );
+  return item;
+}
+
+// Replaces an entry's actions with an inline "are you sure?" question.
+function askDelete(report, item) {
+  const actions = item.querySelector(".entry__actions");
+  const keep = el("button", { type: "button", class: "button button--secondary button--small" }, "Keep it");
+  const confirm = el("button", { type: "button", class: "button button--danger button--small" }, "Delete report");
+  const question = el("div", { class: "entry__confirm", role: "group", "aria-label": "Confirm delete" }, el("p", {}, "Delete this report? This cannot be undone."), confirm, keep);
+  actions.replaceWith(question);
+  keep.addEventListener("click", () => {
+    const restored = entryActions(report, item);
+    question.replaceWith(restored);
+    restored.lastElementChild.focus(); // the Delete button
+
+  });
+  confirm.addEventListener("click", () => deleteReport(report, item));
+  confirm.focus();
+}
+
+// Deletes a report and removes it from the list.
+async function deleteReport(report, item) {
+  const { ok, status, data } = await apiRequest("DELETE", `/reports/${encodeURIComponent(report.id)}`);
+  if (status === 401) return location.assign("/login");
+  if (!ok) return showError(data.message ?? "The report could not be deleted.");
+  const next = item.nextElementSibling ?? item.previousElementSibling;
+  item.remove();
+  total -= 1;
+  offset = Math.max(0, offset - 1);
+  updateCount();
+  announce(`Deleted ${report.title}.`);
+  if (next) next.querySelector("a, button")?.focus();
+  else part("filters").elements.q.focus();
+  if (total === 0) showEmpty();
+}
+
+// Opens a copy of a report's case in the builder or Quick Check.
+async function duplicate(id) {
+  const { ok, status, data } = await apiRequest("GET", `/reports/${encodeURIComponent(id)}`);
+  if (status === 401) return location.assign("/login");
+  if (!ok || !data.case) return showError("This case could not be copied.");
+  if (data.case.mode === "quick") {
+    location.hash = "#quick-check";
+    loadQuickCheck(data.case);
+  } else {
+    location.hash = "#new-case";
+    loadCaseIntoBuilder({ ...data.case, title: `${data.case.title} (copy)`.slice(0, 120) });
+  }
+  announce("Case copied. Edit it and analyse again.");
+}
+
+// Shows an error above the list.
+function showError(message) {
+  const box = part("error");
+  box.textContent = message;
+  box.hidden = false;
+}
+
+// Updates the "Showing x of y" line.
+function updateCount() {
+  const shown = part("list").children.length;
+  part("count").textContent = total > 0 ? `Showing ${shown} of ${total} ${total === 1 ? "report" : "reports"}` : "";
+  part("more").hidden = shown >= total;
+}
+
+// Shows the right empty message: none at all, or none matching the filters.
+function showEmpty() {
+  part("empty").hidden = filtersInUse();
+  part("nomatch").hidden = !filtersInUse();
+}
+
+// Loads a page of reports. reset starts again from the newest.
+async function load(reset) {
+  if (loading) return;
+  loading = true;
+  if (reset) offset = 0;
+  part("error").hidden = true;
+  const list = part("list");
+  list.setAttribute("aria-busy", "true");
+  if (reset) part("count").textContent = "Loading reports...";
+  const { ok, status, data } = await apiRequest("GET", `/reports?${filterParams()}`);
+  loading = false;
+  list.removeAttribute("aria-busy");
+  if (status === 401) return location.assign("/login");
+  if (!ok) {
+    part("count").textContent = "";
+    return showError(data.message ?? "Your reports could not be loaded. Try again.");
+  }
+  if (reset) clear(list);
+  part("empty").hidden = true;
+  part("nomatch").hidden = true;
+  total = data.total;
+  for (const report of data.reports) list.append(entry(report));
+  offset += data.reports.length;
+  updateCount();
+  if (total === 0) showEmpty();
+}
+
+// Connects the filters and Load more once.
+export function initLibrary() {
+  const form = part("filters");
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => load(true), 250);
+  });
+  part("more").addEventListener("click", async () => {
+    const firstNew = part("list").children.length;
+    await load(false);
+    part("list").children[firstNew]?.querySelector("a, button")?.focus();
+  });
+}
+
+// Runs when the view is shown: always fetch fresh, since reports finish in the background.
+export function showLibrary() {
+  load(true);
+}

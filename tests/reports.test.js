@@ -1,5 +1,6 @@
 // Tests 25 to 28: report ownership, the library, Markdown export and interrupted reports.
 import { describe, it, expect } from "vitest";
+import request from "supertest";
 import { openDatabase } from "../server/db/database.js";
 import { insertReport } from "../server/db/reports.js";
 import { insertUser } from "../server/db/users.js";
@@ -116,5 +117,24 @@ describe("28. Interrupted reports", () => {
     const row = reopened.prepare("SELECT status, error_message FROM reports WHERE id = 'stuck'").get();
     expect(row.status).toBe("failed");
     expect(row.error_message).toMatch(/restarted/);
+  });
+});
+
+describe("Workspace support", () => {
+  it("returns the submitted case with a report, so the workspace can duplicate it", async () => {
+    const app = makeTestApp();
+    const agent = await signedInAgent(app);
+    const report = await finishedReport(agent, fullCase());
+    expect(report.case.mode).toBe("case");
+    expect(report.case.title).toBe(fullCase().title);
+    expect(report.case.description).toBe(fullCase().description);
+  });
+
+  it("serves config/frameworks.js to the browser as JavaScript", async () => {
+    const app = makeTestApp();
+    const response = await request(app).get("/config/frameworks.js");
+    expect(response.status).toBe(200);
+    expect(response.headers["content-type"]).toMatch(/javascript/);
+    expect(response.text).toContain("export function euDatesForTier");
   });
 });

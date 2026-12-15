@@ -68,6 +68,11 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// How many letters follow a position before the word ends.
+function wordRestLength(text, position) {
+  return /^[\p{L}\p{N}]*/u.exec(text.slice(position))[0].length;
+}
+
 // Finds each flagged phrase in the original text, ignoring case, and records where it is.
 // Phrases that do not appear in the text are dropped. Returns the text exactly as written there.
 export function locateFlaggedPhrases(originalText, phrases) {
@@ -79,7 +84,8 @@ export function locateFlaggedPhrases(originalText, phrases) {
     const match = new RegExp(escapeRegExp(wanted), "i").exec(originalText);
     if (!match) continue;
     const start = match.index;
-    const end = start + match[0].length;
+    // Highlight whole words: "reject" found inside "rejected" highlights "rejected".
+    const end = start + match[0].length + wordRestLength(originalText, start + match[0].length);
     if (found.some((f) => f.start === start && f.end === end)) continue;
     found.push({ text: originalText.slice(start, end), reason: phrase.reason, start, end });
   }
