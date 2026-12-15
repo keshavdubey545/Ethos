@@ -1,0 +1,230 @@
+// Runs one analysis: retrieve passages, call the model for four layers in order, check every
+// reply, then compute the scores. If any live layer fails, the whole report comes from the
+// rule-based mock instead. Live and mock results are never mixed in one report.
+import crypto from "node:crypto";
+import { brand } from "../../config/brand.js";
+import { engineSettings } from "../../config/limits.js";
+import { recordAiCall } from "../db/knowledge.js";
+import { completeReport, failReport, insertReport, pruneReports, setLayer, setWaiting } from "../db/reports.js";
+import { DailyLimitError, createTimeBudget } from "./llm.js";
+import { mockLayers } from "./mockAnalyzer.js";
+import { SYSTEM_INSTRUCTION, layerPrompt } from "./prompts.js";
+import { retrieve } from "./retriever.js";
+import { AXES, LAYER_SCHEMAS, NAMES, SCHEMA_VERSION, validateLayer } from "./schemas.js";
+import {
+  clamp,
+  highestAxis,
+  humanReviewRecommended,
+  locateFlaggedPhrases,
+  normaliseReductions,
+  overallScore,
+  riskLevel,
+} from "./scoring.js";
+import { caseToText } from "./validators.js";
+
+export const LAYER_NAMES = ["Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Synthesis"];
+
+export const MOCK_NOTICES = {
+  noModel: "No AI model is configured, so this is a mock analysis.",
+  dailyLimit: "Today's AI limit has been reached. This is a mock analysis.",
+  liveFailed: "The live analysis could not finish, so this is a mock analysis.",
+};
+
+// A random id that cannot be guessed, such as "Xk3v9QpL2mZa".
+function newReportId() {
+  return crypto.randomBytes(9).toString("base64url");
+}
+
+// Embeds the case once (if an embedding model is set) and finds passages for each of the four layers.
+// If anything fails, the analysis carries on without sources.
+async function retrieveForAllLayers(db, embedder, caseText, log) {
+  try {
+    let queryVector = null;
+    if (embedder?.isConfigured()) {
+      try {
+        [queryVector] = await embedder.embedTexts([caseText], "query", () => recordAiCall(db, "embedding"));
+      } catch (error) {
+        if (log) console.warn(`[retrieval] case embedding failed, using keywords: ${error.message}`);
+      }
+    }
+    const byLayer = {};
+    for (const layer of [1, 2, 3, 4]) {
+      byLayer[layer] = retrieve(db, { queryText: caseText, queryVector, embeddingModel: embedder?.modelName ?? null, layer, log }).passages;
+    }
+    return byLayer;
+  } catch (error) {
+    if (log) console.warn(`[retrieval] failed, continuing without sources: ${error.message}`);
+    return { 1: [], 2: [], 3: [], 4: [] };
+  }
+}
+
+// Runs one layer: ask, check, and ask once more if the reply is unusable.
+async function runLayer(llm, layer, prompt, allowedIds, budget, hooks) {
+  let lastProblem = "";
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const raw = await llm.generate({ systemInstruction: SYSTEM_INSTRUCTION, prompt, schema: LAYER_SCHEMAS[layer] }, budget, hooks);
+      const checked = validateLayer(layer, raw, allowedIds);
+      if (checked.value) return checked.value;
+      lastProblem = checked.error;
+    } catch (error) {
+      if (error instanceof DailyLimitError) throw error;
+      lastProblem = error.message;
+    }
+  }
+  throw new Error(`Layer ${layer} failed twice: ${lastProblem}`);
+}
+
+// Runs the four live layers in order. Layer 4 receives the checked results of layers 1 to 3.
+async function runLiveLayers(db, llm, reportId, caseText, passagesByLayer) {
+  const budget = createTimeBudget();
+  const hooks = { onWaiting: (waiting) => setWaiting(db, reportId, waiting), onSend: () => recordAiCall(db, "generation") };
+  const results = {};
+  for (const layer of [1, 2, 3, 4]) {
+    setLayer(db, reportId, layer);
+    const earlier = layer === 4 ? { theories: results[1].theories, ...results[2], ...results[3] } : null;
+    const passages = passagesByLayer[layer];
+    const prompt = layerPrompt(layer, caseText, passages, earlier);
+    results[layer] = await runLayer(llm, layer, prompt, new Set(passages.map((p) => p.id)), budget, hooks);
+  }
+  return results;
+}
+
+// Puts a list in a fixed order by one of its keys, e.g. the seven ALTAI names in published order.
+function inOrder(list, key, order) {
+  return order.map((name) => list.find((item) => item[key] === name)).filter(Boolean);
+}
+
+// Rounds a score and keeps it between 0 and 100.
+const cleanScore = (value) => clamp(Math.round(value), 0, 100);
+
+// Gives risks, trade-offs and actions simple ids (R1, T1, M1) and keeps action-to-risk links valid.
+function renumber(synthesis) {
+  const riskIdMap = new Map();
+  const risks = synthesis.risks.map((risk, i) => {
+    riskIdMap.set(risk.id, `R${i + 1}`);
+    return { ...risk, id: `R${i + 1}`, likelihood: clamp(Math.round(risk.likelihood), 1, 5), impact: clamp(Math.round(risk.impact), 1, 5) };
+  });
+  const roadmap = synthesis.roadmap.map((item, i) => ({
+    ...item,
+    id: `M${i + 1}`,
+    riskIds: item.riskIds.map((id) => riskIdMap.get(id)).filter(Boolean),
+  }));
+  const tradeOffs = synthesis.tradeOffs.map((item, i) => ({ ...item, id: `T${i + 1}` }));
+  return { risks, roadmap, tradeOffs };
+}
+
+// The first 280 characters of a passage, cut at a word.
+function excerpt(textValue) {
+  if (textValue.length <= 280) return textValue;
+  return `${textValue.slice(0, 280).replace(/\s+\S*$/, "")}...`;
+}
+
+// Lists every passage that was sent to the model, marking the ones a finding cites.
+function sourcesUsed(passagesByLayer, layers) {
+  const cited = new Set(JSON.stringify(layers).match(/"K\d+"/g)?.map((id) => id.slice(1, -1)) ?? []);
+  const byId = new Map();
+  for (const passages of Object.values(passagesByLayer)) for (const p of passages) byId.set(p.id, p);
+  return [...byId.values()].map((p) => ({
+    id: p.id,
+    title: p.label,
+    heading: p.heading,
+    url: p.url,
+    excerpt: excerpt(p.text),
+    cited: cited.has(p.id),
+  }));
+}
+
+// Builds the final report from four checked layers (live or mock). Every score here is computed by Ethos.
+export function assembleReport({ reportId, input, layers, source, modelName, passagesByLayer, notice = null }) {
+  const synthesis = layers[4];
+  const axes = inOrder(synthesis.axes, "axis", AXES.map((a) => a.id)).map((a) => ({
+    ...a,
+    score: cleanScore(a.score),
+    confidence: clamp(a.confidence, 0, 1),
+  }));
+  const overall = overallScore(axes);
+  const { risks, roadmap, tradeOffs } = renumber(synthesis);
+  const sources = source === "live" ? sourcesUsed(passagesByLayer, layers) : [];
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    reportId,
+    createdAt: new Date().toISOString(),
+    source,
+    modelName: source === "live" ? modelName : null,
+    ragUsed: sources.length > 0,
+    notice,
+    limitations: brand.limitations,
+    case: input.case,
+    executiveSummary: synthesis.executiveSummary,
+    overallRiskScore: overall,
+    overallRiskLevel: riskLevel(overall),
+    highestAxis: highestAxis(axes),
+    humanReviewRecommended: humanReviewRecommended(axes, risks),
+    axes,
+    theories: inOrder(layers[1].theories, "theory", NAMES.theories).map((t) => ({ ...t, score: cleanScore(t.score) })),
+    standards: {
+      nist: inOrder(layers[2].nist, "function", NAMES.nist).map((n) => ({ ...n, coverage: cleanScore(n.coverage) })),
+      ieee7000: inOrder(layers[2].ieee7000, "area", NAMES.ieee7000),
+      euAiAct: layers[3].euAiAct,
+      altai: inOrder(layers[3].altai, "name", NAMES.altai),
+      unesco: inOrder(layers[3].unesco, "name", NAMES.unesco),
+      oecd: inOrder(layers[3].oecd, "name", NAMES.oecd),
+    },
+    risks,
+    tradeOffs,
+    roadmap: normaliseReductions(roadmap, overall),
+    flaggedPhrases: locateFlaggedPhrases(input.inputText, synthesis.flaggedPhrases),
+    assumptions: synthesis.assumptions,
+    sources,
+  };
+}
+
+// Runs the whole analysis for a report that has already been saved as running.
+// services: { llm, embedder, log }. Never throws: problems end in a mock report or a failed status.
+export async function runAnalysis(db, services, reportId, input) {
+  const { llm, embedder, log = false } = services;
+  try {
+    const caseText = caseToText(input.case);
+    setLayer(db, reportId, 0);
+    const passagesByLayer = await retrieveForAllLayers(db, embedder, caseText, log);
+    let layers = null;
+    let notice = null;
+    if (!llm?.isConfigured()) {
+      notice = MOCK_NOTICES.noModel;
+    } else {
+      try {
+        layers = await runLiveLayers(db, llm, reportId, caseText, passagesByLayer);
+      } catch (error) {
+        notice = error instanceof DailyLimitError ? MOCK_NOTICES.dailyLimit : MOCK_NOTICES.liveFailed;
+        if (log) console.warn(`[analysis] ${reportId}: live analysis failed, using mock. ${error.message}`);
+      }
+    }
+    const source = layers ? "live" : "mock";
+    const report = assembleReport({
+      reportId,
+      input,
+      layers: layers ?? mockLayers(input.case, input.inputText),
+      source,
+      modelName: llm?.modelName ?? null,
+      passagesByLayer,
+      notice,
+    });
+    completeReport(db, reportId, report);
+    return report;
+  } catch (error) {
+    if (log) console.error(`[analysis] ${reportId} failed: ${error.message}`);
+    failReport(db, reportId, "The analysis could not be completed. Try again.");
+    return null;
+  }
+}
+
+// Saves a new report as running and starts its analysis in the background.
+// Returns the id at once, and `done`, a promise that settles when the analysis ends (used by tests).
+export function startAnalysis(db, services, userId, input) {
+  const id = newReportId();
+  insertReport(db, { id, userId, title: input.title, inputText: input.inputText, case: input.case, contentType: input.contentType, domain: input.domain });
+  pruneReports(db, userId, engineSettings.reportsKeptPerUser);
+  const done = runAnalysis(db, services, id, input);
+  return { id, done };
+}

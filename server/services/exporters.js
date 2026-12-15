@@ -1,0 +1,177 @@
+// Turns a finished report into files: Markdown for reading and JSON with the full record.
+// Framework names, links and EU dates come from config/frameworks.js, never from the model.
+import { brand } from "../../config/brand.js";
+import { euDatesForTier, frameworks, getFramework } from "../../config/frameworks.js";
+import { AXES } from "./schemas.js";
+import { residualRisk, riskLevel } from "./scoring.js";
+
+// Escapes characters that Markdown would treat as formatting, so text appears exactly as written.
+export function escapeMarkdown(value) {
+  return String(value ?? "")
+    .replace(/\r?\n/g, " ")
+    .replace(/[\\`*_{}[\]()<>#!|~]/g, "\\$&")
+    // "-", "+" and "1." only start a list at the beginning of a line.
+    .replace(/^(\s*)([-+])/, "$1\\$2")
+    .replace(/^(\s*\d+)\./, "$1\\.");
+}
+
+// "Mock analysis, not from a live AI" or "Analysed by AI (model name)".
+export function sourceBadge(report) {
+  return report.source === "mock" ? "Mock analysis, not from a live AI" : `Analysed by AI (${report.modelName})`;
+}
+
+// "Grounded in N sources" or "No knowledge-base sources used".
+export function groundingBadge(report) {
+  return report.ragUsed ? `Grounded in ${report.sources.length} sources` : "No knowledge-base sources used";
+}
+
+// The EU tier as shown to users. "limited" means transparency duties.
+function tierLabel(tier) {
+  return { prohibited: "Prohibited", high: "High", limited: "Limited (transparency duties)", minimal: "Minimal" }[tier] ?? tier;
+}
+
+// A label for an axis id.
+const axisLabel = (id) => AXES.find((a) => a.id === id)?.label ?? id;
+const e = escapeMarkdown;
+
+// Writes a web address as a Markdown autolink, or as escaped text if it is not a plain https address.
+function link(url) {
+  return /^https?:\/\/[^\s<>]+$/.test(String(url ?? "")) ? `<${url}>` : e(url);
+}
+
+// Writes the citations of one claim as [K12, K3], or "unsourced" if all were removed.
+function citeText(item) {
+  if (item.citations?.length) return ` [${item.citations.map(e).join(", ")}]`;
+  return item.unsourced ? " (unsourced)" : "";
+}
+
+// The header block: title, labels, limitations sentence and ids.
+function headerSection(report, row) {
+  const lines = [
+    `# ${e(row.title)}`,
+    "",
+    `> ${e(brand.limitations)}`,
+    "",
+    `- ${e(brand.name)} report ${e(report.reportId)}, created ${e(report.createdAt)}`,
+    `- ${e(sourceBadge(report))}`,
+    `- ${e(groundingBadge(report))}`,
+  ];
+  if (report.notice) lines.push(`- ${e(report.notice)}`);
+  return lines;
+}
+
+// The board brief: overall score, highest axis, summary, top risks and top actions.
+function briefSection(report, completedIds) {
+  const lines = [
+    "",
+    "## Board brief",
+    "",
+    `Overall risk: ${report.overallRiskScore} of 100, ${report.overallRiskLevel}.`,
+    `Highest risk area: ${e(report.highestAxis.label)}, ${report.highestAxis.score} (${report.highestAxis.level}).`,
+  ];
+  if (report.axes.some((a) => riskLevel(a.score) === "critical")) lines.push("At least one area is critical, even if the average looks lower.");
+  lines.push("", e(report.executiveSummary));
+  if (report.humanReviewRecommended) lines.push("", "Human review is recommended before anyone acts on this report.");
+  lines.push("", "| Area | Score | Level |", "|---|---|---|");
+  for (const a of report.axes) lines.push(`| ${e(axisLabel(a.axis))} | ${a.score} | ${riskLevel(a.score)} |`);
+  lines.push("", `Projected residual risk (estimate, not a measurement): ${residualRisk(report.overallRiskScore, report.roadmap, completedIds)}`);
+  return lines;
+}
+
+// The three schools of ethics.
+function theoriesSection(report) {
+  const lines = ["", "## Ethical theories"];
+  for (const t of report.theories) {
+    lines.push("", `### ${e(t.theory)}: ${e(t.verdict)}, ${t.score}`, "", `${e(t.summary)}${citeText(t)}`);
+    for (const finding of t.keyFindings) lines.push(`- ${e(finding)}`);
+  }
+  return lines;
+}
+
+// NIST, IEEE 7000, the EU AI Act tier with its dates, then ALTAI, UNESCO and OECD.
+function standardsSection(report) {
+  const s = report.standards;
+  const lines = ["", "## Standards", "", `### ${e(getFramework("nist-ai-rmf").name)}`, "", "Coverage: higher is better.", ""];
+  for (const n of s.nist) lines.push(`- ${e(n.function)}: coverage ${n.coverage}${citeText(n)}${n.gaps.length ? `. Gaps: ${n.gaps.map(e).join("; ")}` : ""}`);
+  lines.push("", `### ${e(getFramework("ieee-7000").shortName)} review areas`, "");
+  for (const i of s.ieee7000) lines.push(`- ${e(i.area)}: ${e(i.status)}. ${e(i.note)}`);
+  lines.push("", `### ${e(getFramework("eu-ai-act").name)}`, "", `Indicated tier: ${e(tierLabel(s.euAiAct.tier))}${citeText(s.euAiAct)}`, "", e(s.euAiAct.reasoning));
+  for (const o of s.euAiAct.obligations) lines.push(`- ${e(o)}`);
+  const dates = euDatesForTier(s.euAiAct.tier);
+  if (dates.length) {
+    lines.push("", "Dates for this tier:");
+    for (const d of dates) lines.push(`- ${d.date}: ${e(d.label)} (${d.inEffect ? "in effect" : "not yet in effect"})`);
+    if (s.euAiAct.tier === "high") lines.push("", "Which date applies depends on how the system is classified.");
+  }
+  for (const [key, id] of [["altai", "altai"], ["unesco", "unesco"], ["oecd", "oecd"]]) {
+    lines.push("", `### ${e(getFramework(id).shortName)}`, "", "| Principle | Alignment | Note |", "|---|---|---|");
+    for (const p of s[key]) lines.push(`| ${e(p.name)} | ${e(p.alignment)} | ${e(p.note)}${citeText(p)} |`);
+  }
+  return lines;
+}
+
+// Risks, trade-offs and the roadmap with ticked items.
+function risksAndRoadmapSection(report, completedIds) {
+  const lines = ["", "## Risks", "", "| ID | Risk | Area | Likelihood | Impact |", "|---|---|---|---|---|"];
+  for (const r of report.risks) lines.push(`| ${r.id} | ${e(r.title)}${citeText(r)} | ${e(axisLabel(r.axis))} | ${r.likelihood} | ${r.impact} |`);
+  if (report.tradeOffs.length) {
+    lines.push("", "## Trade-offs", "");
+    for (const t of report.tradeOffs) lines.push(`- ${e(t.optionA)} or ${e(t.optionB)}: ${e(t.tension)} Recommendation: ${e(t.recommendation)}`);
+  }
+  lines.push("", "## Roadmap", "");
+  const done = new Set(completedIds);
+  for (const m of report.roadmap) {
+    lines.push(`- [${done.has(m.id) ? "x" : " "}] ${m.priority}: ${e(m.action)} (owner: ${e(m.owner)}, effort: ${m.effort}, about ${m.estimatedReduction} points)`);
+  }
+  return lines;
+}
+
+// Flagged phrases, assumptions, sources and framework links.
+function closingSections(report) {
+  const lines = [];
+  if (report.flaggedPhrases.length) {
+    lines.push("", "## Flagged phrases", "");
+    for (const f of report.flaggedPhrases) lines.push(`- "${e(f.text)}": ${e(f.reason)}`);
+  }
+  if (report.assumptions.length) {
+    lines.push("", "## Assumptions", "");
+    for (const a of report.assumptions) lines.push(`- ${e(a)}`);
+  }
+  lines.push("", "## Sources", "");
+  if (report.sources.length === 0) lines.push("No knowledge-base sources used.");
+  for (const s of report.sources) lines.push(`- ${s.id}: ${e(s.title)}, "${e(s.heading)}". ${link(s.url)}`);
+  lines.push("", "Passages are Ethos summaries, not official text.", "", "## Frameworks", "");
+  for (const f of frameworks) lines.push(`- ${e(f.name)}: ${e(f.status)}${/[.!?]$/.test(f.status) ? "" : "."} Checked ${f.checkedOn}. ${link(f.url)}`);
+  lines.push("", `${e(brand.limitations)}`, "");
+  return lines;
+}
+
+// The whole report as Markdown.
+export function reportToMarkdown(row, report, completedIds = []) {
+  return [
+    ...headerSection(report, row),
+    ...briefSection(report, completedIds),
+    ...theoriesSection(report),
+    ...standardsSection(report),
+    ...risksAndRoadmapSection(report, completedIds),
+    ...closingSections(report),
+  ].join("\n");
+}
+
+// The full record as JSON, including what the user ticked and the residual risk.
+export function reportToJson(row, report, completedIds = []) {
+  return JSON.stringify(
+    {
+      product: brand.name,
+      limitations: brand.limitations,
+      sourceLabel: sourceBadge(report),
+      groundingLabel: groundingBadge(report),
+      title: row.title,
+      completedItemIds: completedIds,
+      projectedResidualRisk: residualRisk(report.overallRiskScore, report.roadmap, completedIds),
+      report,
+    },
+    null,
+    2,
+  );
+}

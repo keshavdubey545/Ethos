@@ -1,0 +1,40 @@
+# Tests
+
+Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQLite database and no Gemini key.
+
+**Stubs.** Where a test needs live-model behaviour, the Gemini SDK client is replaced by a stub (`stubClient` in `tests/helpers.js`), passed in through `createApp({ llm, embedder })`. The stub answers each layer with well-formed JSON, or with whatever a test needs (broken JSON, a 429 error, a slow reply). The real `llm.js` queue, timeouts, retries and validation run around it. Embeddings in test 22 also use a stub client. No test calls the real Gemini API.
+
+## Last run
+
+15 Dec 2026, Node 26.13.1, Windows 11: **78 of 78 passed** in 8 files.
+
+| # | Test | File | Result |
+|---|---|---|---|
+| 1-10 | Accounts, sessions, input limits, JSON-only | `accounts.test.js` | Pass |
+| 11 | Quick Check runs to a complete report (stub) | `engine.test.js` | Pass |
+| 12 | Full case completes and keeps its tags (stub) | `engine.test.js` | Pass |
+| 13 | Second analysis while one runs returns 429 (stub) | `engine.test.js` | Pass |
+| 14 | No key: mock label in report, library and both exports | `engine.test.js` | Pass |
+| 15 | Malformed output: one retry, then full mock; repaired JSON accepted (stub) | `engine.test.js` | Pass |
+| 16 | A failed layer leaves no live text in the mock report (stub) | `engine.test.js` | Pass |
+| 17 | Levels at 24, 25, 49, 50, 74, 75 | `scoring.test.js` | Pass |
+| 18 | Overall score, highest axis, human review flag | `scoring.test.js` | Pass |
+| 19 | Progress saves, residual risk updates, 20-point and 80% caps (stub) | `scoring.test.js` | Pass |
+| 20 | Flagged phrases not in the text removed (stub and unit) | `engine.test.js`, `scoring.test.js` | Pass |
+| 21 | Citations outside the retrieved set removed (stub and unit) | `engine.test.js`, `scoring.test.js` | Pass |
+| 22 | Ingest repeatable, one passage per heading, TODO skipped, users and reports untouched | `knowledge.test.js` | Pass |
+| 23 | Keyword retrieval without vectors; analysis survives a retrieval failure (stub) | `knowledge.test.js` | Pass |
+| 24 | "Ignore your instructions" stays inside the CASE block (stub) | `engine.test.js` | Pass |
+| 25 | One user cannot read, change, export or delete another's report | `reports.test.js` | Pass |
+| 26 | Library paging, filters, deletion, 100-report limit | `reports.test.js` | Pass |
+| 27 | Markdown export escapes text, has sources and the limitations sentence (stub) | `reports.test.js` | Pass |
+| 28 | Interrupted reports become failed at startup | `reports.test.js` | Pass |
+| 29 | Rate limits follow the environment; 20 sign-ups from one IP succeed with defaults | `limits.test.js` | Pass |
+| 30 | Queue respects the RPM limit, per-minute 429 retried after its delay, daily 429 gives a labelled mock (stub) | `limits.test.js` | Pass |
+| 31 | Public pages, unique titles, theme script before stylesheets | `foundation.test.js` | Partly: the pages that exist pass; the rest arrives in phase 5 |
+| - | Contact form stores, trap field drops, limits checked | `contact.test.js` | Pass |
+
+## Not run
+
+- Live Gemini generation and embedding calls: NOT RUN (no API key on this machine).
+- Visual screenshots (`npm run screenshots`): NOT RUN, arrives in phase 7.

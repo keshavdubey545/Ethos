@@ -93,3 +93,186 @@ export function validateProfile(body) {
   }
   return { value };
 }
+
+// --- Analysis input: Quick Check and the full case builder ---
+
+export const CONTENT_TYPES = { "ai-output": "AI output", "project-idea": "Project idea", article: "Article", policy: "Policy" };
+export const CASE_CHOICES = {
+  modelType: ["classifier", "generative", "recommender", "computer vision", "reinforcement learning", "other"],
+  automation: ["human in the loop", "human on the loop", "fully automated"],
+  sensitivity: ["personal", "biometric", "health", "financial", "children's", "public"],
+  scope: ["individual", "group", "societal"],
+  reversibility: ["reversible", "partly", "irreversible"],
+};
+
+// Cleans a required or optional piece of text with a length range. Returns { value } or { error }.
+function cleanText(raw, label, { min = 0, max = inputLimits.freeTextMax, required = false } = {}) {
+  if (raw === undefined || raw === null || raw === "") {
+    return required ? { error: `Enter ${label}.` } : { value: "" };
+  }
+  if (typeof raw !== "string") return { error: `${capitalise(label)} must be text.` };
+  const value = stripControlChars(raw).trim();
+  if (required && value.length === 0) return { error: `Enter ${label}.` };
+  if (value.length > 0 && value.length < min) return { error: `${capitalise(label)} must be at least ${min} characters.` };
+  if (value.length > max) return { error: `${capitalise(label)} must be ${max} characters or fewer.` };
+  return { value };
+}
+
+// Capitalises the first letter, for error messages.
+function capitalise(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// Cleans a list of short texts: at most 10 items of 100 characters, no blanks or repeats.
+function cleanList(raw, label, maxItems = inputLimits.listItems) {
+  if (raw === undefined || raw === null) return { value: [] };
+  if (!Array.isArray(raw)) return { error: `${capitalise(label)} must be a list.` };
+  if (raw.length > maxItems) return { error: `${capitalise(label)} can have at most ${maxItems} items.` };
+  const value = [];
+  for (const item of raw) {
+    if (typeof item !== "string") return { error: `Each item in ${label} must be text.` };
+    const clean = stripControlChars(item).trim();
+    if (clean.length > inputLimits.listItemMax) return { error: `Each item in ${label} must be ${inputLimits.listItemMax} characters or fewer.` };
+    if (clean && !value.includes(clean)) value.push(clean);
+  }
+  return { value };
+}
+
+// Checks an optional single choice against its allowed values.
+function cleanChoice(raw, label, allowed) {
+  if (raw === undefined || raw === null || raw === "") return { value: "" };
+  if (!allowed.includes(raw)) return { error: `Choose ${label} from the list.` };
+  return { value: raw };
+}
+
+// Validates a Quick Check. Returns { value } or { error: { field, message } }.
+function validateQuickCheck(body) {
+  const text = cleanText(body.text, "the text to analyse", { min: inputLimits.descriptionMin, max: inputLimits.quickCheckMax, required: true });
+  if (text.error) return { error: { field: "text", message: text.error } };
+  if (!(body.contentType in CONTENT_TYPES)) return { error: { field: "contentType", message: "Choose a content type from the list." } };
+  const domain = cleanDomain(body.domain);
+  if (domain.error) return { error: { field: "domain", message: domain.error } };
+  const firstLine = text.value.split("\n")[0];
+  const title = firstLine.length > 60 ? `${firstLine.slice(0, 57).trimEnd()}...` : firstLine;
+  const caseData = { mode: "quick", contentType: body.contentType, domain: domain.value, text: text.value };
+  return {
+    value: {
+      mode: "quick",
+      title: title.length >= inputLimits.titleMin ? title : `Quick Check: ${CONTENT_TYPES[body.contentType]}`,
+      domain: domain.value,
+      contentType: body.contentType,
+      inputText: text.value,
+      case: caseData,
+    },
+  };
+}
+
+// The fields of the full case, in the order they appear in the case builder.
+const CASE_TEXT_FIELDS = [
+  ["title", "a title", { min: inputLimits.titleMin, max: inputLimits.titleMax, required: true }],
+  ["description", "a description", { min: inputLimits.descriptionMin, max: inputLimits.descriptionMax, required: true }],
+  ["trainingDataOrigin", "the training data origin", {}],
+  ["safeguards", "the existing safeguards", {}],
+  ["scaleEstimate", "the scale estimate", {}],
+];
+const CASE_LIST_FIELDS = [["tags", "tags"], ["dataSources", "data sources"], ["affectedGroups", "affected groups"], ["regions", "regions"]];
+const CASE_CHOICE_FIELDS = [["modelType", "a model type"], ["automation", "a level of automation"], ["scope", "a scope"], ["reversibility", "reversibility"]];
+
+// Counts every character the user typed in a case, for the 5,000 character combined limit.
+function combinedLength(caseData) {
+  return Object.values(caseData)
+    .flat()
+    .filter((v) => typeof v === "string")
+    .reduce((sum, v) => sum + v.length, 0);
+}
+
+// Validates a full case from the case builder. Returns { value } or { error: { field, message } }.
+function validateFullCase(body) {
+  const caseData = { mode: "case" };
+  for (const [field, label, options] of CASE_TEXT_FIELDS) {
+    const result = cleanText(body[field], label, options);
+    if (result.error) return { error: { field, message: result.error } };
+    caseData[field] = result.value;
+  }
+  if (!body.domain) return { error: { field: "domain", message: "Choose a domain." } };
+  const domain = cleanDomain(body.domain);
+  if (domain.error) return { error: { field: "domain", message: domain.error } };
+  caseData.domain = domain.value;
+  for (const [field, label] of CASE_LIST_FIELDS) {
+    const result = cleanList(body[field], label, field === "tags" ? inputLimits.tagsMax : inputLimits.listItems);
+    if (result.error) return { error: { field, message: result.error } };
+    caseData[field] = result.value;
+  }
+  for (const [field, label] of CASE_CHOICE_FIELDS) {
+    const result = cleanChoice(body[field], label, CASE_CHOICES[field]);
+    if (result.error) return { error: { field, message: result.error } };
+    caseData[field] = result.value;
+  }
+  const sensitivity = cleanList(body.sensitivity, "data sensitivity");
+  if (sensitivity.error) return { error: { field: "sensitivity", message: sensitivity.error } };
+  if (sensitivity.value.some((s) => !CASE_CHOICES.sensitivity.includes(s))) {
+    return { error: { field: "sensitivity", message: "Choose data sensitivity from the list." } };
+  }
+  caseData.sensitivity = sensitivity.value;
+  if (combinedLength(caseData) > inputLimits.combinedCaseMax) {
+    return { error: { field: "case", message: `The whole case must be ${inputLimits.combinedCaseMax} characters or fewer.` } };
+  }
+  return {
+    value: { mode: "case", title: caseData.title, domain: caseData.domain, contentType: null, inputText: caseData.description, case: caseData },
+  };
+}
+
+// Validates the body of POST /api/analyze: either a Quick Check or a full case.
+export function validateAnalysisInput(body) {
+  if (body?.mode === "quick") return validateQuickCheck(body);
+  if (body?.mode === "case") return validateFullCase(body);
+  return { error: { field: "mode", message: "Send mode \"quick\" or \"case\"." } };
+}
+
+// Writes a case as plain labelled text for the CASE block. Empty fields are left out.
+export function caseToText(caseData) {
+  if (caseData.mode === "quick") {
+    const lines = [`Content type: ${CONTENT_TYPES[caseData.contentType]}`];
+    if (caseData.domain) lines.push(`Domain: ${caseData.domain}`);
+    return `${lines.join("\n")}\n\nText:\n${caseData.text}`;
+  }
+  const rows = [
+    ["Title", caseData.title],
+    ["Domain", caseData.domain],
+    ["Tags", caseData.tags.join(", ")],
+    ["Model type", caseData.modelType],
+    ["Automation", caseData.automation],
+    ["Data sources", caseData.dataSources.join(", ")],
+    ["Data sensitivity", caseData.sensitivity.join(", ")],
+    ["Training data origin", caseData.trainingDataOrigin],
+    ["Existing safeguards", caseData.safeguards],
+    ["Affected groups", caseData.affectedGroups.join(", ")],
+    ["Scope", caseData.scope],
+    ["Reversibility", caseData.reversibility],
+    ["Regions", caseData.regions.join(", ")],
+    ["Scale estimate", caseData.scaleEstimate],
+  ];
+  const lines = rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
+  return `${lines.join("\n")}\n\nDescription:\n${caseData.description}`;
+}
+
+// Validates the contact form. Returns { value } or { error: { field, message } }.
+export function validateContact(body) {
+  const name = cleanText(body.name, "your name", { max: inputLimits.nameMax, required: true });
+  if (name.error) return { error: { field: "name", message: name.error } };
+  const email = normalizeEmail(body.email);
+  const badEmail = emailError(email);
+  if (badEmail) return { error: { field: "email", message: badEmail } };
+  const company = cleanText(body.company, "the company name", { max: inputLimits.nameMax });
+  if (company.error) return { error: { field: "company", message: company.error } };
+  const message = cleanText(body.message, "a message", { min: inputLimits.contactMessageMin, max: inputLimits.contactMessageMax, required: true });
+  if (message.error) return { error: { field: "message", message: message.error } };
+  return { value: { name: name.value, email, company: company.value, message: message.value } };
+}
+
+// Validates a knowledge search question. Returns { value } or { error: { field, message } }.
+export function validateSearchQuery(body) {
+  const query = cleanText(body.query, "a question", { min: inputLimits.searchQueryMin, max: inputLimits.freeTextMax, required: true });
+  if (query.error) return { error: { field: "query", message: query.error } };
+  return { value: query.value };
+}

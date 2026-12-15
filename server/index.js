@@ -14,6 +14,15 @@ import { apiNotFound, errorHandler } from "./middleware/errorHandler.js";
 import { assertSafeJwtSecret, requireAuth } from "./middleware/requireAuth.js";
 import { requireJsonBody, sameOriginOnly } from "./middleware/validate.js";
 import { createRateLimiters } from "./middleware/rateLimits.js";
+import { analyzeRouter } from "./routes/analyze.js";
+import { reportsRouter } from "./routes/reports.js";
+import { exportRouter } from "./routes/export.js";
+import { knowledgeRouter } from "./routes/knowledge.js";
+import { contactRouter } from "./routes/contact.js";
+import { countChunks } from "./db/knowledge.js";
+import { embedMissingPassages, syncKnowledgeFiles } from "./services/ingest.js";
+import { createLlm } from "./services/llm.js";
+import { createEmbedder } from "./services/embedder.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -69,15 +78,35 @@ function mountApi(app, limiters) {
   // Public routes.
   app.get("/api/health", (req, res) => res.json({ status: "ok" }));
   app.use("/api/auth", authRouter(limiters));
+  app.use("/api", knowledgeRouter(limiters)); // GET /knowledge is public; its search route checks the session itself
+  app.use("/api", contactRouter(limiters));
 
   // Everything below needs a signed-in user. Unknown routes also answer 401 to strangers,
   // so the API does not reveal which routes exist.
   app.use("/api", requireAuth, limitReads(limiters.reads));
+  app.use("/api", analyzeRouter(limiters));
+  app.use("/api", reportsRouter());
+  app.use("/api", exportRouter());
   app.use("/api", apiNotFound);
 }
 
+// Loads the knowledge base on first start (when there are no passages), then embeds
+// passages in the background if an embedding model and key are set.
+function prepareKnowledgeBase(db, embedder, log) {
+  if (countChunks(db) === 0) {
+    const summary = syncKnowledgeFiles(db);
+    if (log) console.log(`Knowledge base loaded: ${summary.added} passages from ${summary.files} files.`);
+  }
+  if (embedder.isConfigured()) {
+    embedMissingPassages(db, embedder)
+      .then((result) => log && result.embedded > 0 && console.log(`Embedded ${result.embedded} passages.`))
+      .catch((error) => console.warn(`Embedding passages failed; keyword search will be used: ${error.message}`));
+  }
+}
+
 // Creates the Express app without starting it.
-// options.databasePath lets tests use a temporary database.
+// options.databasePath lets tests use a temporary database; options.llm and options.embedder
+// let tests replace the Gemini services with stubs.
 export function createApp(options = {}) {
   assertSafeJwtSecret();
   warnAboutStorage();
@@ -87,6 +116,13 @@ export function createApp(options = {}) {
   // TRUST_PROXY tells Express how many proxies sit in front, so req.ip is the real visitor.
   app.set("trust proxy", Number.parseInt(process.env.TRUST_PROXY || "0", 10));
   app.locals.db = openDatabase(options.databasePath ?? process.env.DATABASE_PATH ?? path.join(rootDir, "data", "ethos.sqlite"));
+  // One llm per app, so every analysis shares one Gemini queue.
+  app.locals.services = {
+    llm: options.llm ?? createLlm(),
+    embedder: options.embedder ?? createEmbedder(),
+    log: process.env.NODE_ENV !== "test",
+  };
+  prepareKnowledgeBase(app.locals.db, app.locals.services.embedder, app.locals.services.log);
 
   app.use(securityHeaders());
   app.use(cookieParser());

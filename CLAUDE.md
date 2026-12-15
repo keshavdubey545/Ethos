@@ -30,8 +30,16 @@ Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD
 | `npm run dev` | Runs the server and restarts on file changes |
 | `npm test` | Runs the Vitest suite |
 | `npm run check:contrast` | Checks every text, border and focus pair in `public/css/tokens.css` in both themes |
+| `npm run ingest` | Loads `knowledge/` into the database and embeds passages if a key and embedding model are set |
+| `npm run leads` | Prints contact-form enquiries |
 
-More commands arrive in later phases (`ingest`, `check:links`, `demo:check`, `leads`, `screenshots`).
+More commands arrive in later phases (`check:links`, `demo:check`, `screenshots`).
+
+## Engine
+
+- Gemini calls only in `server/services/llm.js` (generation, shared RPM queue) and `embedder.js`. Tests pass stub clients through `createApp({ llm, embedder })`; see `tests/helpers.js`.
+- Scores are computed in `scoring.js`, never by the model. Schemas live once in `schemas.js`, used for the model and for checking replies.
+- A failed live layer means the whole report is mock (`source: "mock"`). Never mix them.
 
 ## Folder map
 

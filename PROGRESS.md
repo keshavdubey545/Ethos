@@ -1,6 +1,6 @@
 # Progress
 
-Build plan: Section 16 of `ETHOS_BUILD_PROMPT.md`. Last updated 15 Dec 2026.
+Build plan: Section 16 of `ETHOS_BUILD_PROMPT.md`. Last updated 15 Dec 2026 (after phase 3).
 
 ## Phase 1: Foundation (done)
 
@@ -33,13 +33,28 @@ Verified by looking at the running app in a browser: home page at 1280px in dark
 
 Verified in the browser at 1280px light and 360px dark: password mismatch message, successful sign-up to `/app#new-case`, "Open workspace" in the header, sign out, duplicate email in capitals shows the 409 message, and "Sign in instead." switches mode keeping the email with focus on the password. The test account used was deleted from the local database afterwards.
 
-## Next: Phase 3, Engine
+## Phase 3: Engine (done)
 
-Knowledge ingest, retrieval, the four-layer analysis through Gemini with the shared queue, scoring, mock analyzer, exports, report routes, `GET /knowledge` and `POST /knowledge/search`, tests 11 to 30.
+- Knowledge base: `chunker.js` (one passage per `##` heading, title and heading kept, `Source:` line stored as the link, split only above 400 words with 40 words overlap, TODO sections skipped), `ingest.js` service and `npm run ingest` (file hashes, only changed passages redone, removed sections deleted, embedding when a key and model are set, re-embedding when `EMBEDDING_MODEL` changes). The server loads the knowledge base on start when it has no passages. 37 passages from 7 files.
+- `embedder.js` and `llm.js` hold everything Gemini-specific. Calls were written against the installed `@google/genai` 3.9.0 type definitions (`models.generateContent` with `responseJsonSchema`, `models.embedContent` with a list of texts, `ApiError.status`).
+- `llm.js`: one shared queue under `GEMINI_MAX_RPM`, "waiting for a free slot" reported to the report row, 40 second call timeout, 150 second report budget that starts at the first call, per-minute 429 retried once after the suggested delay, daily 429 ends in a labelled mock, `GEMINI_TEMPERATURE` sent only when set, daily call counts in `ai_usage`.
+- `retriever.js`: cosine similarity on embeddings, TF-IDF keyword fallback, per-layer sources, best passage per source then top 5, scores logged outside tests.
+- `prompts.js` (system instruction as written, CASE and SOURCES blocks with their markers neutralised), `schemas.js` (JSDoc report shape, one JSON schema per layer, checker, JSON repair, citation filter), `scoring.js`, `mockAnalyzer.js` (rule-based, same shape as live), `analysisEngine.js` (four layers, one retry each, all-or-nothing mock), `exporters.js` (Markdown with escaping, sources, framework facts and EU dates from `config/frameworks.js`; JSON with the full record).
+- Routes: `POST /api/analyze` (202, 429 while one is running, hourly limit), `GET /api/reports` (paging, search, domain and level filters), `GET /api/reports/:id`, `PUT /api/reports/:id/progress`, `DELETE /api/reports/:id`, `GET /api/reports/:id/export?format=md|json`, public `GET /api/knowledge`, signed-in `POST /api/knowledge/search`, public `POST /api/contact` (trap field, strict limits). `npm run leads`.
+- Newest 100 reports kept per user. Migration added `reports.waiting_for_slot`; the local database was backed up first.
+- Tests 11 to 30 with stub Gemini clients (see `TESTS.md`). Whole suite: 78 of 78 pass.
+
+Verified on the running server: signed up a check account, submitted a full case, polled it to a complete mock report, exported Markdown, read `/api/knowledge` (7 documents, 37 passages). The check account and its report were deleted afterwards.
+
+## Next: Phase 4, Workspace
+
+Every view in Section 8: shell, Add New Case with autosave and the three samples, Quick Check, progress view, Case Library, Profile, then the full report dialog with its tabs.
 
 ## Unverified or open
 
-- Rate limits were tested only through the env-reading code path and the failed-login key; the full test 29 (20 sign-ups from one IP) runs in phase 3.
+- No real Gemini call has been made: there is no key on this machine. The live path is tested only with stub clients. `demo:check` (phase 7) will make one real generation and one real embedding call.
+- How a real 429 body names its quota and retry delay is assumed from Google's documented error format, not observed.
+- Retrieval thresholds are not tuned yet. On a hiring test case, the best keyword score for the ethical-theory passages was 0.015, below the 0.05 threshold, so layer 1 got no passages. Tune both thresholds on the three sample cases in phase 4 and with real embeddings.
 - The cross-origin check relies on the browser's Origin header; requests without one (non-browser clients) are allowed, which is normal.
 - The View Transitions circle reveal was not visually inspected frame by frame; the theme change itself was checked.
 - `better-sqlite3` loaded from its bundled prebuilt binary; `npm rebuild better-sqlite3` from source failed because this machine has no C++ build tools. Not a problem unless the prebuilt binary is missing on another machine.

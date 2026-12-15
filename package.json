@@ -11,7 +11,9 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "vitest run",
-    "check:contrast": "node scripts/checkContrast.js"
+    "check:contrast": "node scripts/checkContrast.js",
+    "ingest": "node scripts/ingest.js",
+    "leads": "node scripts/leads.js"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

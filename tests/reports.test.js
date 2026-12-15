@@ -1,0 +1,120 @@
+// Tests 25 to 28: report ownership, the library, Markdown export and interrupted reports.
+import { describe, it, expect } from "vitest";
+import { openDatabase } from "../server/db/database.js";
+import { insertReport } from "../server/db/reports.js";
+import { insertUser } from "../server/db/users.js";
+import { escapeMarkdown } from "../server/services/exporters.js";
+import { fullCase, makeLiveApp, makeTestApp, quickCheck, signedInAgent, tempDatabasePath, waitForReport } from "./helpers.js";
+
+// Starts an analysis and waits for it.
+async function finishedReport(agent, body = quickCheck()) {
+  const start = await agent.post("/api/analyze").send(body);
+  return waitForReport(agent, start.body.id);
+}
+
+describe("25. Ownership", () => {
+  it("stops one user reading, changing, exporting or deleting another user's report", async () => {
+    const app = makeTestApp();
+    const owner = await signedInAgent(app, "owner@example.com");
+    const other = await signedInAgent(app, "other@example.com");
+    const { id } = await finishedReport(owner);
+    expect((await other.get(`/api/reports/${id}`)).status).toBe(404);
+    expect((await other.put(`/api/reports/${id}/progress`).send({ completed_item_ids: [] })).status).toBe(404);
+    expect((await other.get(`/api/reports/${id}/export?format=md`)).status).toBe(404);
+    expect((await other.get(`/api/reports/${id}/export?format=json`)).status).toBe(404);
+    expect((await other.delete(`/api/reports/${id}`)).status).toBe(404);
+    expect((await other.get("/api/reports")).body.total).toBe(0);
+    expect((await owner.get(`/api/reports/${id}`)).body.status).toBe("complete");
+  });
+});
+
+// Adds finished reports straight to the database, oldest first, for library tests.
+function seedReports(db, userId, total) {
+  for (let i = 1; i <= total; i += 1) {
+    insertReport(db, { id: `seed-${i}`, userId, title: `Seeded case ${i}`, inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: i % 2 ? "finance" : "hiring" });
+    const createdAt = new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString();
+    db.prepare("UPDATE reports SET status = 'failed', overall_score = ?, created_at = ? WHERE id = ?").run(i % 100, createdAt, `seed-${i}`);
+  }
+}
+
+describe("26. Case Library", () => {
+  it("pages newest first, filters, and deletes", async () => {
+    const app = makeTestApp();
+    const agent = await signedInAgent(app);
+    const userId = app.locals.db.prepare("SELECT id FROM users").get().id;
+    seedReports(app.locals.db, userId, 25);
+
+    const first = await agent.get("/api/reports");
+    expect(first.body).toMatchObject({ total: 25, limit: 20, offset: 0 });
+    expect(first.body.reports).toHaveLength(20);
+    expect(first.body.reports[0].title).toBe("Seeded case 25");
+    const second = await agent.get("/api/reports?limit=20&offset=20");
+    expect(second.body.reports.map((r) => r.title)).toEqual(["Seeded case 5", "Seeded case 4", "Seeded case 3", "Seeded case 2", "Seeded case 1"]);
+    expect((await agent.get("/api/reports?limit=500")).body.limit).toBe(50);
+    expect((await agent.get("/api/reports?domain=hiring")).body.total).toBe(12);
+    expect((await agent.get("/api/reports?q=case%2017")).body.reports.map((r) => r.title)).toEqual(["Seeded case 17"]);
+    expect((await agent.get("/api/reports?level=low")).body.total).toBe(24); // scores 1 to 24 are low
+
+    const del = await agent.delete("/api/reports/seed-25");
+    expect(del.body).toEqual({ deleted: true });
+    expect((await agent.get("/api/reports")).body.total).toBe(24);
+    expect((await agent.get("/api/reports/seed-25")).status).toBe(404);
+  });
+
+  it("keeps only the newest 100 reports per user", async () => {
+    const app = makeTestApp();
+    const agent = await signedInAgent(app);
+    const userId = app.locals.db.prepare("SELECT id FROM users").get().id;
+    seedReports(app.locals.db, userId, 100);
+    const done = await finishedReport(agent);
+    const list = await agent.get("/api/reports?limit=50");
+    expect(list.body.total).toBe(100);
+    expect(list.body.reports[0].id).toBe(done.id);
+    expect((await agent.get("/api/reports/seed-1")).status).toBe(404);
+    expect((await agent.get("/api/reports/seed-2")).status).toBe(200);
+  });
+});
+
+describe("27. Markdown export", () => {
+  it("escapes special characters and includes sources and the limitations sentence", async () => {
+    const { app } = makeLiveApp();
+    const agent = await signedInAgent(app);
+    const done = await finishedReport(agent, fullCase({ title: "Screener *v2* [beta](x) <b>#1</b> | test_case" }));
+    const res = await agent.get(`/api/reports/${done.id}/export?format=md`);
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toMatch(/text\/markdown/);
+    expect(res.headers["content-disposition"]).toBe(`attachment; filename="ethos-report-${done.id}.md"`);
+    expect(res.text).toContain("# Screener \\*v2\\* \\[beta\\]\\(x\\) \\<b\\>\\#1\\</b\\> \\| test\\_case");
+    expect(res.text).toContain("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
+    expect(res.text).toContain("## Sources");
+    expect(res.text).toContain("Ethos summary of");
+    expect(res.text).toContain("Analysed by AI \\(stub-model\\)");
+  });
+
+  it("escapes list markers only at the start", () => {
+    expect(escapeMarkdown("- not a list")).toBe("\\- not a list");
+    expect(escapeMarkdown("1. not a list")).toBe("1\\. not a list");
+    expect(escapeMarkdown("well-known")).toBe("well-known");
+  });
+
+  it("refuses unknown formats", async () => {
+    const app = makeTestApp();
+    const agent = await signedInAgent(app);
+    const done = await finishedReport(agent);
+    expect((await agent.get(`/api/reports/${done.id}/export?format=pdf`)).status).toBe(400);
+  });
+});
+
+describe("28. Interrupted reports", () => {
+  it("become failed at startup", () => {
+    const file = tempDatabasePath();
+    const db = openDatabase(file);
+    const userId = insertUser(db, { name: null, email: "a@example.com", passwordHash: "x" }).id;
+    insertReport(db, { id: "stuck", userId, title: "Stuck", inputText: "text", case: {}, contentType: null, domain: null });
+    db.close();
+    const reopened = openDatabase(file);
+    const row = reopened.prepare("SELECT status, error_message FROM reports WHERE id = 'stuck'").get();
+    expect(row.status).toBe("failed");
+    expect(row.error_message).toMatch(/restarted/);
+  });
+});

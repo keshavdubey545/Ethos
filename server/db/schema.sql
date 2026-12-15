@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS reports (
   version             INTEGER NOT NULL DEFAULT 1,
   status              TEXT NOT NULL DEFAULT 'queued',  -- queued, running, complete, failed
   current_layer       INTEGER NOT NULL DEFAULT 0,
+  waiting_for_slot    INTEGER NOT NULL DEFAULT 0,  -- 1 while the report waits for a free Gemini slot
   error_message       TEXT,
   title               TEXT NOT NULL,
   input_text          TEXT NOT NULL,

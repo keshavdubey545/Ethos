@@ -9,7 +9,10 @@ const schemaPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "sche
 
 // Columns added after the first release. Each one is added only if it is missing.
 // Example entry: { table: "users", column: "job_title", definition: "TEXT" }
-const migrations = [];
+const migrations = [
+  // Phase 3: shows "Waiting for a free slot" while the shared Gemini queue is full.
+  { table: "reports", column: "waiting_for_slot", definition: "INTEGER NOT NULL DEFAULT 0" },
+];
 
 // Copies the database to data/backup-<timestamp>.sqlite before it is changed.
 export function backupDatabase(db, databasePath) {
@@ -39,7 +42,8 @@ function runMigrations(db, databasePath) {
 export function markInterruptedReports(db) {
   return db
     .prepare(
-      "UPDATE reports SET status = 'failed', error_message = 'The server restarted before this analysis finished.' " +
+      "UPDATE reports SET status = 'failed', waiting_for_slot = 0, " +
+        "error_message = 'The server restarted before this analysis finished.' " +
         "WHERE status IN ('queued', 'running')",
     )
     .run().changes;
