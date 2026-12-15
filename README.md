@@ -182,7 +182,7 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 - State-changing requests that a browser marks as coming from another site (Origin header) are refused with 403, on top of the JSON-only rule.
 - A profile update with an `email` field is refused with 400 ("Email cannot be changed.") rather than silently ignored.
 - Report ids are random text rather than numbers, so report addresses cannot be guessed.
-- Static files are cached for one hour in production and not at all in development.
+- Static files are sent with `max-age=0` and an ETag: browsers keep a copy but check it on every visit (a cheap 304 reply when unchanged), so a new deploy shows at once on every device.
 - `better-sqlite3` runs from its bundled prebuilt binary on Windows; building it from source needs C++ build tools.
 - `GEMINI_MODEL` and `EMBEDDING_MODEL` ship empty. A live analysis needs a key and a model name; embeddings need a key and an embedding model name. Otherwise Ethos uses the mock analyzer and keyword search.
 - A column `waiting_for_slot` was added to `reports` through the migration list, so the workspace can show "Waiting for a free slot". Existing databases are backed up before it is added.

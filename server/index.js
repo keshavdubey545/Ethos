@@ -131,9 +131,9 @@ export function createApp(options = {}) {
   serveFonts(app);
   // The browser reads framework facts from the same file as the server, so they live in one place.
   app.get("/config/frameworks.js", (req, res) => res.type("text/javascript").sendFile(path.join(rootDir, "config", "frameworks.js")));
-  // Cache for an hour in production; never in development, so edits show on the next reload.
-  const staticMaxAge = process.env.NODE_ENV === "production" ? "1h" : 0;
-  app.use(express.static(path.join(rootDir, "public"), { maxAge: staticMaxAge }));
+  // Browsers keep a copy but ask every time whether it changed (the ETag answers "not modified"),
+  // so a new deploy shows at once on every device instead of after a cache hour runs out.
+  app.use(express.static(path.join(rootDir, "public"), { maxAge: 0, etag: true }));
 
   mountApi(app, createRateLimiters());
 
