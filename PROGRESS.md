@@ -1,6 +1,6 @@
 # Progress
 
-Build plan: Section 16 of `ETHOS_BUILD_PROMPT.md`. Last updated 15 Dec 2026 (after phase 4).
+Build plan: Section 16 of `ETHOS_BUILD_PROMPT.md`. Last updated 15 Dec 2026 (after phase 7).
 
 ## Phase 1: Foundation (done)
 
@@ -90,16 +90,22 @@ In the order of Section 0:
 
 Verified in the browser with generated check accounts (deleted afterwards, with their reports): Follow one case at 1024px and 360px, the explorer with "Human oversight" (ALTAI and UNESCO), Try it signed out and signed in (five passages, top one the EU AI Act high-risk employment section), presentation mode by keyboard including Esc and focus return, at 1024px and 360px, the portfolio strip with three mock reports and its level filter, skeletons with `fetch` slowed in the page, and the sources skeleton removed after loading.
 
-## Next: Phase 7, Polish and proof
+## Phase 7: Polish and proof (done)
 
-Screenshots, keyboard pass, reduced-motion pass, link check, `demo:check`, README, DEMO.md review.
+- **`npm run check:links`** (`scripts/checkLinks.js`): starts the app on a temporary database, collects every link from every public page plus the links scripts draw (frameworks, theories, knowledge files), checks internal links and their `#anchors`, and requests each external address once (HEAD, then GET). 404 and 410 are broken; other errors, timeouts and no answer are "check by hand". Final run: 0 broken, 0 by hand, 286 ok.
+- **`npm run demo:check`** (`scripts/demoCheck.js`): PASS, WARN or FAIL with a fix for environment, `JWT_SECRET`, database writable, passages embedded with the current model, one timed generation and one timed embedding call, rate limits for a shared network, `TRUST_PROXY` in production, `PERSISTENT_STORAGE`, framework dates older than 90 days, and today's AI usage with the reports it still covers. On this machine: 5 failed (no key, no secret, both AI calls NOT RUN, storage), 1 warning (no embeddings), 4 passed.
+- **`npm run screenshots`** (`scripts/screenshots.js`): Playwright with the installed Edge, temporary database, throwaway account and one mock report; 114 images in `screenshots/` (git-ignored).
+- Fixed from the screenshots: a hairline seam where the page lens circles close (dash length 101 instead of 100); workspace views captured at window size, because fixed parts drifted in full-page captures; the explorer no longer highlights the EU AI Act's tier labels (they are Ethos's labels, not principle names), and its note says so.
+- Keyboard and reduced-motion passes run with a one-off Playwright script in Edge (results in `TESTS.md`). No problems found.
+- README written in full (architecture, setup, environment, RAG, layers, scoring, frameworks, tables, security, hosting, limits, 16 questions and answers). DEMO.md, CLAUDE.md and TESTS.md updated.
+- Final run: `npm install`, `npm run ingest` (7 documents, 37 passages, 0 embeddings), `npm test` 88 of 88, `npm run check:contrast` 61 of 61, link check as above, server running at http://localhost:3000.
 
 ## Unverified or open
 
-- No real Gemini call has been made: there is no key on this machine. The live path is tested only with stub clients. `demo:check` (phase 7) will make one real generation and one real embedding call.
+- No real Gemini call has been made: there is no key on this machine. The live path is tested only with stub clients. `npm run demo:check` makes one real generation and one real embedding call once a key is set.
 - How a real 429 body names its quota and retry delay is assumed from Google's documented error format, not observed.
 - The keyword threshold was tuned on keyword scores only (0.04). The vector threshold (0.35) is untuned because there are no embeddings without a key. Layer 1 (ethical theories) often gets no passages from keywords.
-- The PDF export was checked by applying the print stylesheet on screen, not by printing: the browser print dialog cannot be driven here, and Playwright's browser is not installed.
+- The PDF export was checked by applying the print stylesheet on screen, not by printing: the browser print dialog cannot be driven here.
 - The report was checked at 360px for width only (no overflow in any view or tab); phone screenshots were too small to judge spacing in detail.
 - The progress view's running and "Waiting for a free slot" states were not seen in the browser: mock reports finish in under a second. Their logic is covered by the server tests for `waiting`.
 - Screen reader behaviour (announcements, dialog, tabs) was checked through the accessibility tree and focus, not with a real screen reader.
@@ -108,6 +114,5 @@ Screenshots, keyboard pass, reduced-motion pass, link check, `demo:check`, READM
 - `better-sqlite3` loaded from its bundled prebuilt binary; `npm rebuild better-sqlite3` from source failed because this machine has no C++ build tools. Not a problem unless the prebuilt binary is missing on another machine.
 - Public pages: a successful contact form send was tested by `contact.test.js`, not in the browser (to keep the dev database free of test enquiries).
 - The Lens and the pipeline were checked with a mouse and keyboard on desktop; touch dragging was not tried on a real phone.
-- Reduced motion on the public pages was checked by reading the CSS and scripts, not by turning the setting on in the browser (that is part of the phase 7 reduced-motion pass).
 - Loading skeletons pulse until loading ends, with no pause button. Loading normally takes under a second; the pulse stops with reduced motion.
 - Presentation mode was checked in the dark theme on a laptop screen, not on a projector.

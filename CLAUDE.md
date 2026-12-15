@@ -32,8 +32,9 @@ Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD
 | `npm run check:contrast` | Checks every text, border and focus pair in `public/css/tokens.css` in both themes |
 | `npm run ingest` | Loads `knowledge/` into the database and embeds passages if a key and embedding model are set |
 | `npm run leads` | Prints contact-form enquiries |
-
-More commands arrive in later phases (`check:links`, `demo:check`, `screenshots`).
+| `npm run check:links` | Requests every link on the public site; blocked sites are "check by hand" |
+| `npm run demo:check` | Pass, warn or fail for each demo-readiness item, with one real AI call of each kind |
+| `npm run screenshots` | Captures pages and workspace views at 360/1280/1920 in both themes into `screenshots/` |
 
 ## Engine
 

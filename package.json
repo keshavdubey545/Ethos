@@ -13,7 +13,10 @@
     "test": "vitest run",
     "check:contrast": "node scripts/checkContrast.js",
     "ingest": "node scripts/ingest.js",
-    "leads": "node scripts/leads.js"
+    "leads": "node scripts/leads.js",
+    "check:links": "node scripts/checkLinks.js",
+    "demo:check": "node scripts/demoCheck.js",
+    "screenshots": "node scripts/screenshots.js"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

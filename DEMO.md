@@ -4,7 +4,7 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 
 ## Before the room
 
-- Run `npm run demo:check` (arrives in phase 7). Every line should say pass. Fix anything that fails, using the hint on its line.
+- Run `npm run demo:check` on the demo machine and network. Every line should say PASS. Fix anything that fails using the "Fix:" line under it. It makes one real generation and one real embedding call, so it uses two of today's AI requests, and it tells you how many reports today's allowance still covers.
 - Sign in to the account you will present with. Set the theme you want (dark reads well on most projectors; check yours).
 - Open these tabs in order: the home page, `/app#new-case`, `/about/technology`, `/trust`.
 - Set the browser zoom so the home page headline fills the projected width without a horizontal scroll bar.

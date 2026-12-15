@@ -164,7 +164,9 @@ function drawExplorerGrid(grid) {
         "section",
         { class: "explorer__column", "aria-label": framework.shortName },
         el("h3", { class: "explorer__name" }, framework.shortName),
-        el("ul", { class: "explorer__list" }, publishedNames(framework).map((name) => el("li", { class: "explorer__item", "data-name": name.toLowerCase() }, name))),
+        // The EU AI Act's entries are Ethos's labels for its risk tiers, not published principle
+        // names, so they are shown but never matched.
+        el("ul", { class: "explorer__list" }, publishedNames(framework).map((name) => el("li", { class: "explorer__item", "data-name": framework.id === "eu-ai-act" ? "" : name.toLowerCase() }, name))),
       ),
     );
   }

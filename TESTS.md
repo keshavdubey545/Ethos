@@ -43,5 +43,11 @@ Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQ
 ## Not run
 
 - Live Gemini generation and embedding calls: NOT RUN (no API key on this machine).
-- Visual screenshots (`npm run screenshots`): NOT RUN, arrives in phase 7.
-- Workspace and public pages in a browser: checked by hand in phases 4, 5 and 6 (see `PROGRESS.md`), no automated browser tests yet.
+- `npm run demo:check`: run on this machine; the generation and embedding calls report NOT RUN (no key). Database, rate limits, framework dates and AI usage passed.
+
+## Browser checks (scripts, not part of `npm test`)
+
+- `npm run screenshots`: 114 images (12 public pages incl. sign-in, 6 workspace views and one report, at 360, 1280 and 1920px, light and dark) captured with the installed Microsoft Edge. Looked at: home 1920 light, platform 1280 light, frameworks 360 light, home 360 dark, workspace new case 360 dark, library 1280 light, report 1920 dark.
+- `npm run check:links`: 0 broken, 0 to check by hand, 286 ok on the final run.
+- Keyboard pass (one-off Playwright script, Edge): every Tab stop on 12 public pages at 1280 and 360px shows a focus ring; every workspace view the same; report tabs follow arrow keys and End; Escape closes the report and returns focus to its Open link.
+- Reduced-motion pass (same script, `reducedMotion: reduce`): no transition or animation longer than 0.02s on any element of the 12 public pages or an open report.
