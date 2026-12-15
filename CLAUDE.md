@@ -65,27 +65,27 @@ tests/         Vitest + Supertest
 
 `server/routes/pages.js` reads `views/<page>.html`, replaces `{{> head}}`, `{{> header}}`, `{{> footer}}` with the partial files, and replaces `{{brand.name}}`-style values from `config/brand.js` and `{{title}}`/`{{description}}` from the page list. Theme script `public/js/theme-init.js` loads in `<head>` before any stylesheet.
 
-## Design tokens (exact; see `public/css/tokens.css`)
+## Design tokens (peach and plum palette, chosen by the owner on 15 Dec 2026; see `public/css/tokens.css`)
 
 | Token | Light | Dark |
 |---|---|---|
-| --bg | #F3F5FB | #0E1233 |
-| --surface | #FFFFFF | #181D47 |
-| --sunken | #E6EAF6 | #090C26 |
-| --text | #12163A | #EEF1FF |
-| --muted | #4D5478 | #B1B8DE |
-| --border | #7A82A8 | #6F78B0 |
-| --primary | #2B34D9 | #A9B2FF |
-| --on-primary | #FFFFFF | #0E1233 |
-| --accent | #D8F24A | #D8F24A |
-| --on-accent | #12163A | #12163A |
-| --focus | #2B34D9 | #D8F24A |
+| --bg | #FFF5EF | #221820 |
+| --surface | #FFFFFF | #2E2129 |
+| --sunken | #FCEBE2 | #170F15 |
+| --text | #2E1F2B | #FBEFE9 |
+| --muted | #6A4F5F | #D7BFC9 |
+| --border | #957585 | #957A88 |
+| --primary | #8C3B5E | #F4A9C6 |
+| --on-primary | #FFFFFF | #221820 |
+| --accent | #FFB38A | #FFB38A |
+| --on-accent | #2E1F2B | #2E1F2B |
+| --focus | #8C3B5E | #FFB38A |
 | --risk-low | #0B6E63 | #5FD6C4 |
-| --risk-moderate | #8A5300 | #FFC24D |
-| --risk-high | #B23C00 | #FF9466 |
-| --risk-critical | #A8123E | #FF8DA6 |
+| --risk-moderate | #875100 | #FFC24D |
+| --risk-high | #AE3A00 | #FF9466 |
+| --risk-critical | #A0103B | #FF8DA6 |
 
-Rules: citron (`--accent`) is never text, thin lines or icons on a light background, only a fill behind dark text or next to ultramarine. At most two full-width ultramarine bands (`.band`) per page; on a band the main button is citron and the focus ring citron. Risk colours mean risk only, always with a word and a shape (low circle, moderate square, high triangle, critical diamond). Radii: 6px controls, 20px stage panels. Shadows only on floating things. Archivo for Ethos's words, Source Serif 4 for human-written text. Lens circle is the only decorative motif.
+Rules: peach (`--accent`) is never text, thin lines or icons on a light background, only a fill behind dark text or next to plum. At most two full-width plum bands (`.band`, #7A3352 in both themes) per page; on a band the main button is peach and the focus ring peach. Risk colours mean risk only, always with a word and a shape (low circle, moderate square, high triangle, critical diamond). Radii: 6px controls, 20px stage panels. Shadows only on floating things. Archivo for Ethos's words, Source Serif 4 for human-written text. Lens circle is the only decorative motif.
 
 Banned: stock photos, emoji icons, purple-blue gradients, glass blur, glowing orbs, particles, all-caps eyebrow labels, one coloured word in a headline, arrows in button text, numbered markers on non-sequences. Banned words: revolutionary, cutting-edge, seamless, unlock, empower, leverage, next-generation.
 

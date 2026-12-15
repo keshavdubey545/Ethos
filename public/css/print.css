@@ -9,16 +9,16 @@
 :root[data-theme="dark"] {
   --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --sunken: #F3F5FB;
-  --text: #12163A;
-  --muted: #4D5478;
-  --border: #7A82A8;
-  --primary: #2B34D9;
+  --sunken: #FCEBE2;
+  --text: #2E1F2B;
+  --muted: #6A4F5F;
+  --border: #957585;
+  --primary: #8C3B5E;
   --on-primary: #FFFFFF;
   --risk-low: #0B6E63;
-  --risk-moderate: #8A5300;
-  --risk-high: #B23C00;
-  --risk-critical: #A8123E;
+  --risk-moderate: #875100;
+  --risk-high: #AE3A00;
+  --risk-critical: #A0103B;
   color-scheme: light;
 }
 

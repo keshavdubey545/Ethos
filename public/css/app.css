@@ -686,7 +686,7 @@ select.field__input {
   font-weight: 650;
 }
 
-/* The mock label must be impossible to miss: citron fill behind dark text. */
+/* The mock label must be impossible to miss: peach fill behind dark text. */
 .badge--mock {
   border-color: var(--primary);
   background: var(--accent);
@@ -1023,7 +1023,7 @@ select.field__input {
 }
 
 .report::backdrop {
-  background: rgb(9 12 38 / 0.5);
+  background: rgb(34 24 32 / 0.5);
 }
 
 .report[open] {
@@ -1629,7 +1629,7 @@ select.field__input {
   font-style: italic;
 }
 
-/* Original text and flagged phrases. Citron fill behind dark text marks a flagged phrase. */
+/* Original text and flagged phrases. Peach fill behind dark text marks a flagged phrase. */
 
 .original > * + * {
   margin-top: 12px;

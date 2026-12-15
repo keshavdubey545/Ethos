@@ -35,7 +35,7 @@
   stroke-linecap: round;
 }
 
-/* Citron only as a fill, always outlined in ultramarine so it never floats alone on white. */
+/* Peach only as a fill, always outlined in plum so it never floats alone on white. */
 .lens-fill {
   fill: var(--accent);
   stroke: var(--primary);
@@ -339,8 +339,8 @@
   margin-top: 20px;
 }
 
-/* Full-width ultramarine band. At most two per page.
-   On the band the main button is citron and the focus ring is citron. */
+/* Full-width plum band. At most two per page.
+   On the band the main button is peach and the focus ring is peach. */
 .band {
   background: var(--band);
   color: var(--on-band);
@@ -567,7 +567,7 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--band);
-  box-shadow: 0 0 0 3px var(--accent), 0 10px 28px rgb(9 12 38 / 0.28);
+  box-shadow: 0 0 0 3px var(--accent), 0 10px 28px rgb(46 22 36 / 0.28);
   touch-action: none;
   opacity: 0;
   will-change: transform;
@@ -880,7 +880,7 @@
   font-size: 18px;
 }
 
-/* A small citron lens instead of a bullet. */
+/* A small peach lens instead of a bullet. */
 .band__list li {
   position: relative;
   padding-left: 26px;
@@ -1285,7 +1285,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Each stage is a lens: an empty ring, filled in citron once passed. */
+/* Each stage is a lens: an empty ring, filled in peach once passed. */
 .pipeline__dot {
   position: relative;
   width: 44px;
@@ -1609,7 +1609,7 @@ code {
   transition-delay: 120ms;
 }
 
-/* Citron only as a fill next to ultramarine, never a thin line on light backgrounds. */
+/* Peach only as a fill next to plum, never a thin line on light backgrounds. */
 .page-lens__ring--accent {
   fill: var(--accent);
   fill-opacity: 0;
@@ -2020,7 +2020,7 @@ code {
   font-size: 14px;
 }
 
-/* Frameworks explorer. A match is a citron fill behind dark text, the one way citron may carry words. */
+/* Frameworks explorer. A match is a peach fill behind dark text, the one way peach may carry words. */
 .explorer {
   display: grid;
   gap: 20px;
@@ -2514,7 +2514,7 @@ code {
   align-items: stretch;
 }
 
-/* An ultramarine stage panel (not a full-width band) beside the form. */
+/* An plum stage panel (not a full-width band) beside the form. */
 .auth__intro {
   grid-column: 1 / span 5;
   display: flex;

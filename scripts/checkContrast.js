@@ -52,7 +52,7 @@ function pairsFor(theme) {
   return pairs.map(([fg, bg, min, kind]) => ({ fg, bg, min, kind, fgHex: theme[fg], bgHex: theme[bg] }));
 }
 
-// Pairs on the ultramarine band, which looks the same in both themes.
+// Pairs on the plum band, which looks the same in both themes.
 function bandPairs(shared) {
   return [
     { fg: "on-band", bg: "band", min: 4.5, kind: "text" },

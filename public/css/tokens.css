@@ -1,42 +1,42 @@
-/* Design tokens. The colour values are fixed by the brand specification.
+/* Design tokens: the peach and plum palette (light) and its warm dark version.
    scripts/checkContrast.js reads the two blocks marked "theme:light" and "theme:dark",
    so keep those markers and keep one declaration per line. */
 
 /* theme:light */
 :root,
 :root[data-theme="light"] {
-  --bg: #F3F5FB;
+  --bg: #FFF5EF;
   --surface: #FFFFFF;
-  --sunken: #E6EAF6;
-  --text: #12163A;
-  --muted: #4D5478;
-  --border: #7A82A8;
-  --primary: #2B34D9;
+  --sunken: #FCEBE2;
+  --text: #2E1F2B;
+  --muted: #6A4F5F;
+  --border: #957585;
+  --primary: #8C3B5E;
   --on-primary: #FFFFFF;
-  --accent: #D8F24A;
-  --on-accent: #12163A;
-  --focus: #2B34D9;
+  --accent: #FFB38A;
+  --on-accent: #2E1F2B;
+  --focus: #8C3B5E;
   --risk-low: #0B6E63;
-  --risk-moderate: #8A5300;
-  --risk-high: #B23C00;
-  --risk-critical: #A8123E;
+  --risk-moderate: #875100;
+  --risk-high: #AE3A00;
+  --risk-critical: #A0103B;
   color-scheme: light;
 }
 /* end:light */
 
 /* theme:dark */
 :root[data-theme="dark"] {
-  --bg: #0E1233;
-  --surface: #181D47;
-  --sunken: #090C26;
-  --text: #EEF1FF;
-  --muted: #B1B8DE;
-  --border: #6F78B0;
-  --primary: #A9B2FF;
-  --on-primary: #0E1233;
-  --accent: #D8F24A;
-  --on-accent: #12163A;
-  --focus: #D8F24A;
+  --bg: #221820;
+  --surface: #2E2129;
+  --sunken: #170F15;
+  --text: #FBEFE9;
+  --muted: #D7BFC9;
+  --border: #957A88;
+  --primary: #F4A9C6;
+  --on-primary: #221820;
+  --accent: #FFB38A;
+  --on-accent: #2E1F2B;
+  --focus: #FFB38A;
   --risk-low: #5FD6C4;
   --risk-moderate: #FFC24D;
   --risk-high: #FF9466;
@@ -48,15 +48,15 @@
 /* Without JavaScript the theme script never runs, so follow the system setting directly. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #0E1233;
-    --surface: #181D47;
-    --sunken: #090C26;
-    --text: #EEF1FF;
-    --muted: #B1B8DE;
-    --border: #6F78B0;
-    --primary: #A9B2FF;
-    --on-primary: #0E1233;
-    --focus: #D8F24A;
+    --bg: #221820;
+    --surface: #2E2129;
+    --sunken: #170F15;
+    --text: #FBEFE9;
+    --muted: #D7BFC9;
+    --border: #957A88;
+    --primary: #F4A9C6;
+    --on-primary: #221820;
+    --focus: #FFB38A;
     --risk-low: #5FD6C4;
     --risk-moderate: #FFC24D;
     --risk-high: #FF9466;
@@ -67,10 +67,10 @@
 
 /* Values shared by both themes. */
 :root {
-  /* The ultramarine band is the same blue in both themes. */
-  --band: #2B34D9;
+  /* The plum band is the same colour in both themes. */
+  --band: #7A3352;
   --on-band: #FFFFFF;
-  --on-band-muted: #DDE1FF;
+  --on-band-muted: #FFE1D3;
 
   /* Subtle fills derived from the tokens for hover states and rules. */
   --hover: color-mix(in srgb, var(--primary) 8%, transparent);
@@ -91,5 +91,5 @@
   --gutter: clamp(20px, 4vw, 40px);
   --measure: 68ch;
 
-  --shadow-float: 0 12px 32px rgb(9 12 38 / 0.18), 0 2px 6px rgb(9 12 38 / 0.12);
+  --shadow-float: 0 12px 32px rgb(46 22 36 / 0.16), 0 2px 6px rgb(46 22 36 / 0.10);
 }

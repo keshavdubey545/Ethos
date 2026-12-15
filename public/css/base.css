@@ -159,7 +159,7 @@ blockquote {
   background: var(--hover);
 }
 
-/* Citron fill behind dark text: used for key actions next to ultramarine. */
+/* Peach fill behind dark text: used for key actions next to plum. */
 .button--accent {
   background: var(--accent);
   color: var(--on-accent);

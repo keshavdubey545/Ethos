@@ -1,5 +1,5 @@
-// The home-page Lens. A circle moves over a paragraph; inside it the text shows citron on
-// ultramarine, and phrases that matter to the chosen school of ethics are underlined with a note.
+// The home-page Lens. A circle moves over a paragraph; inside it the text shows peach on
+// plum, and phrases that matter to the chosen school of ethics are underlined with a note.
 //
 // How it works: the paragraph is drawn twice. The plain copy sits underneath. The second copy
 // sits inside a round "glass" that is moved with transform. The copy inside is moved the opposite
