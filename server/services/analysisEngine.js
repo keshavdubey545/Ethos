@@ -10,7 +10,7 @@ import { DailyLimitError, createTimeBudget } from "./llm.js";
 import { mockLayers } from "./mockAnalyzer.js";
 import { SYSTEM_INSTRUCTION, layerPrompt } from "./prompts.js";
 import { retrieve } from "./retriever.js";
-import { AXES, LAYER_SCHEMAS, NAMES, SCHEMA_VERSION, validateLayer } from "./schemas.js";
+import { AXES, MODEL_SCHEMAS, NAMES, SCHEMA_VERSION, validateLayer } from "./schemas.js";
 import {
   clamp,
   highestAxis,
@@ -63,7 +63,7 @@ async function runLayer(llm, layer, prompt, allowedIds, budget, hooks) {
   let lastProblem = "";
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      const raw = await llm.generate({ systemInstruction: SYSTEM_INSTRUCTION, prompt, schema: LAYER_SCHEMAS[layer] }, budget, hooks);
+      const raw = await llm.generate({ systemInstruction: SYSTEM_INSTRUCTION, prompt, schema: MODEL_SCHEMAS[layer] }, budget, hooks);
       const checked = validateLayer(layer, raw, allowedIds);
       if (checked.value) return checked.value;
       lastProblem = checked.error;

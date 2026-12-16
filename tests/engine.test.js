@@ -167,3 +167,48 @@ describe("24. Prompt injection", () => {
     }
   });
 });
+
+describe("Schemas sent to the model", () => {
+  // Collects every key used anywhere in a schema, and every enum list.
+  function scan(node, keys = new Set(), enums = []) {
+    if (Array.isArray(node)) node.forEach((n) => scan(n, keys, enums));
+    else if (node && typeof node === "object") {
+      for (const [k, v] of Object.entries(node)) {
+        keys.add(k);
+        if (k === "enum") enums.push(v);
+        scan(v, keys, enums);
+      }
+    }
+    return { keys, enums };
+  }
+
+  it("have no list lengths, number ranges or long enum names", async () => {
+    const { MODEL_SCHEMAS } = await import("../server/services/schemas.js");
+    for (const schema of Object.values(MODEL_SCHEMAS)) {
+      const { keys, enums } = scan(schema);
+      for (const banned of ["minItems", "maxItems", "minimum", "maximum"]) expect(keys.has(banned)).toBe(false);
+      for (const list of enums) for (const value of list) expect(String(value).length).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it("keep the same fields, so replies still fit the full check", async () => {
+    const { LAYER_SCHEMAS, MODEL_SCHEMAS } = await import("../server/services/schemas.js");
+    for (const layer of [1, 2, 3, 4]) {
+      expect(Object.keys(MODEL_SCHEMAS[layer].properties)).toEqual(Object.keys(LAYER_SCHEMAS[layer].properties));
+    }
+  });
+
+  it("the full check still rejects a principle name the model made up", async () => {
+    const { validateLayer, NAMES } = await import("../server/services/schemas.js");
+    const entry = (name) => ({ name, alignment: "partial", note: "n", citations: [] });
+    const reply = {
+      euAiAct: { tier: NAMES.euTiers[0], reasoning: "r", obligations: [], confidence: 0.5, citations: [] },
+      altai: NAMES.altai.map(entry),
+      unesco: NAMES.unesco.map(entry),
+      oecd: [...NAMES.oecd.slice(1).map(entry), entry("Invented principle")],
+    };
+    expect(validateLayer(3, JSON.stringify(reply), new Set()).error).toBeTruthy();
+    reply.oecd = NAMES.oecd.map(entry);
+    expect(validateLayer(3, JSON.stringify(reply), new Set()).value).toBeTruthy();
+  });
+});

@@ -103,7 +103,8 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 ## After phase 7: live deploy fixes
 
 - Palette changed to peach and plum with a warm dark theme (owner's choice). Static files now revalidate on every visit, so deploys show at once.
-- Live deploy on Render: reports fell back to mock with "Layer 1 failed twice: The AI model took too long to answer." `gemini-3.8-flash` did not answer within 40 seconds. Each step now has 90 seconds and a report 300; the browser waits 5.5 minutes; `GEMINI_THINKING_LEVEL` (for example `low`) is sent as `thinkingConfig` to make thinking models answer faster. Not yet confirmed against the real model.
+- Live deploy on Render: reports fell back to mock with "Layer 1 failed twice: The AI model took too long to answer." `gemini-3.8-flash` did not answer within 40 seconds. Each step now has 90 seconds and a report 300; the browser waits 5.5 minutes; `GEMINI_THINKING_LEVEL` (for example `low`) is sent as `thinkingConfig` to make thinking models answer faster.
+- With `gemini-3.5-flash-lite`, layers 1 and 2 succeeded but layer 3 failed: Gemini answered 400 "schema produces a constraint that has too many states". The model now gets a lighter schema (no list lengths, number ranges or long enum names); replies are still checked against the full schema. Not yet confirmed against the real model.
 
 ## Unverified or open
 

@@ -7,7 +7,7 @@ import { createApp } from "../server/index.js";
 import { createLlm } from "../server/services/llm.js";
 import { createEmbedder } from "../server/services/embedder.js";
 import { mockLayers } from "../server/services/mockAnalyzer.js";
-import { LAYER_SCHEMAS } from "../server/services/schemas.js";
+import { MODEL_SCHEMAS } from "../server/services/schemas.js";
 
 // A long, non-placeholder secret so sessions are signed the same way as in production.
 process.env.JWT_SECRET ??= "test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
@@ -30,7 +30,7 @@ export function makeTestApp(options = {}) {
 
 // Finds which layer (1 to 4) a request is for, from the schema it sends.
 export function layerOf(config) {
-  return Number(Object.keys(LAYER_SCHEMAS).find((layer) => LAYER_SCHEMAS[layer] === config.responseJsonSchema));
+  return Number(Object.keys(MODEL_SCHEMAS).find((layer) => MODEL_SCHEMAS[layer] === config.responseJsonSchema));
 }
 
 // Reads the passage ids listed in a prompt's SOURCES block, such as "K12".

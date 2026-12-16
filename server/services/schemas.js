@@ -135,6 +135,28 @@ export const layer4Schema = object({
 
 export const LAYER_SCHEMAS = { 1: layer1Schema, 2: layer2Schema, 3: layer3Schema, 4: layer4Schema };
 
+// Gemini refuses schemas with "too many states": long enum names, list lengths and number ranges.
+// So the model gets a lighter copy of each schema (same fields and types), and every reply is
+// still checked against the full schema above. The prompt lists the exact names, and the system
+// instruction gives the score ranges, so the model has the same guidance.
+const LONG_ENUM_CHARS = 20; // enums with a value longer than this are left to the prompt and the check
+
+// Returns a copy of a schema without the parts that make it too complex for the model to serve.
+export function lighterSchema(schema) {
+  if (Array.isArray(schema)) return schema.map(lighterSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const copy = {};
+  for (const [key, value] of Object.entries(schema)) {
+    if (["minItems", "maxItems", "minimum", "maximum"].includes(key)) continue;
+    if (key === "enum" && value.some((v) => String(v).length > LONG_ENUM_CHARS)) continue;
+    copy[key] = key === "properties" ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, lighterSchema(v)])) : lighterSchema(value);
+  }
+  return copy;
+}
+
+// The schemas sent to the model, one per layer.
+export const MODEL_SCHEMAS = Object.fromEntries(Object.entries(LAYER_SCHEMAS).map(([layer, schema]) => [layer, lighterSchema(schema)]));
+
 // Checks a value against the subset of JSON Schema used above. Returns a list of problems.
 export function schemaErrors(value, schema, where = "reply") {
   if (schema.enum && !schema.enum.includes(value)) return [`${where} must be one of: ${schema.enum.join(", ")}`];
