@@ -8,7 +8,7 @@ You are the lead product designer, principal full-stack engineer and AI governan
 
 Do not ask clarifying questions. Follow the decisions here, and record any other decision in the README under "Assumptions".
 
-**About this version.** This is the final, combined prompt. It includes the owner's changes made after the first build: a light, warm peach and plum palette with a warm dark theme (Section 5); static files that browsers re-check on every visit, so a deploy shows at once (Section 3); longer AI time limits, an optional thinking level, and lighter schemas for the model with full checking of replies, learned from the live deploy (Sections 8 and 12); two extra tests (Section 15); and deployment on free plans (Sections 16 and 17).
+**About this version.** This is the final, combined prompt. It includes the owner's changes made after the first build: a light, warm peach and plum palette with a warm dark theme (Section 5); static files that browsers re-check on every visit, so a deploy shows at once (Section 3); longer AI time limits, an optional thinking level, and lighter schemas for the model with full checking of replies, learned from the live deploy (Sections 8 and 12); two extra tests (Section 15); deployment on free plans (Sections 16 and 17); and, from later feedback, MongoDB in place of SQLite, a legal perspective for India and the EU, and document upload in Quick Check (Section 18).
 
 ---
 
@@ -28,7 +28,7 @@ Do not ask clarifying questions. Follow the decisions here, and record any other
 
 | Tier | Contents |
 |---|---|
-| MUST | Every page in Section 4. Light and dark mode. The home hero interaction. The interactive RAG pipeline under About. Accounts. Quick Check and full case builder. The four-layer analysis. RAG with citations. The full report. Case Library. All three exports. Labelled mock fallback. Configurable rate limits. `demo:check`. Tests. README. |
+| MUST | Every page in Section 4. Light and dark mode. The home hero interaction. The interactive RAG pipeline under About. Accounts. Quick Check and full case builder. The five-layer analysis. RAG with citations. The full report. Case Library. All three exports. Labelled mock fallback. Configurable rate limits. `demo:check`. Tests. README. |
 | SHOULD | "Follow one case" scroll story. Frameworks explorer. Live retrieval tester. Presentation mode. Portfolio strip. Contact form. Draft autosave. Sample cases. Loading skeletons. DEMO.md. |
 | NICE | Version history with score changes. Two-report comparison. Command palette. |
 
@@ -66,8 +66,8 @@ Ethos gives an indication, not a verdict. This sentence appears in the workspace
 - **Node.js 22.12 or newer**, ES modules, **Express 4**. Set `"engines": {"node": ">=22.12"}`. Install current package versions, commit the lockfile, and write down no version you have not installed.
 - **Front end:** plain HTML, CSS and JavaScript modules. No framework, no build step, no CDN. Animation uses CSS, the Web Animations API, IntersectionObserver, and the View Transitions API where supported. Charts and illustrations are hand-written inline SVG. Canvas 2D is allowed for one hero effect.
 - **Fonts:** self-hosted from the npm packages `@fontsource-variable/archivo` (use its `wdth.css`, which carries weight and width axes) and `@fontsource-variable/source-serif-4`. Express serves the files.
-- **Packages:** `express@4`, `better-sqlite3`, `bcryptjs`, `jsonwebtoken`, `cookie-parser`, `helmet`, `express-rate-limit`, `dotenv`, `@google/genai`. Dev only: `vitest`, `supertest`, `playwright`.
-- **Database:** SQLite in WAL mode with parameterised queries only. All SQL lives in `server/db/` and the service files.
+- **Packages:** `express@4`, `mongodb`, `bcryptjs`, `jsonwebtoken`, `cookie-parser`, `helmet`, `express-rate-limit`, `dotenv`, `@google/genai`, `unpdf` (PDF text), `mammoth` (Word text). Dev only: `vitest`, `supertest`, `playwright`, `mongodb-memory-server`.
+- **Database:** MongoDB through the official driver (MongoDB Atlas free tier in production). All queries live in `server/db/` and the service files; never build a query from raw user text.
 - **AI:** Gemini through the official `@google/genai` SDK, server side only, for generation and embeddings. Everything provider-specific lives in `llm.js` and `embedder.js`, so another provider can replace it later. Check the SDK's current documentation or its installed type definitions before writing calls. Do not write them from memory.
 - **Vector search:** cosine similarity in plain JavaScript, behind `retriever.js`.
 - **One service, one URL:** Express serves pages, assets and `/api`.
@@ -77,19 +77,18 @@ Ethos gives an indication, not a verdict. This sentence appears in the workspace
 
 ```
 ethos/
-  config/        brand.js, frameworks.js (from the Appendix), limits.js
+  config/        brand.js, frameworks.js (from the Appendix), laws.js (Section 18), limits.js
   server/
     index.js
-    routes/      pages.js, auth.js, analyze.js, reports.js, export.js, knowledge.js, contact.js
+    routes/      pages.js, auth.js, analyze.js, reports.js, export.js, knowledge.js, contact.js, documents.js
     services/    analysisEngine.js, llm.js, prompts.js, schemas.js, validators.js, scoring.js,
-                 mockAnalyzer.js, exporters.js, chunker.js, embedder.js, retriever.js, emailUtil.js
-    db/          schema.sql, database.js
-    middleware/  requireAuth.js, validate.js, rateLimits.js, errorHandler.js
+                 mockAnalyzer.js, exporters.js, chunker.js, embedder.js, retriever.js, legal.js, documents.js
+    db/          database.js, users.js, reports.js, knowledge.js, contact.js
+    middleware/  requireAuth.js, asyncRoute.js, rateLimits.js, errorHandler.js
   scripts/       ingest.js, checkContrast.js, checkLinks.js, demoCheck.js, leads.js, screenshots.js
   knowledge/     from the Appendix: one Markdown file per source, plus README.md
   views/         partials/ and one HTML file per page
   public/        css/ (tokens.css, base.css, site.css, app.css, print.css), js/, img/
-  data/          SQLite file, git-ignored
   tests/
   CLAUDE.md  PROGRESS.md  README.md  DEMO.md  TESTS.md  .env.example  .gitignore
 ```
@@ -109,7 +108,7 @@ About opens a small panel with four links: Why Ethos, How the engine works (RAG 
 | Route | The visitor's question | Content |
 |---|---|---|
 | `/` | What is this, and why should I care? | Hero, the problem, "Follow one case", framework strip, the three ethical lenses, who it is for, honest limits, closing call to action |
-| `/platform` | What does it actually do? | The four-layer analysis, a guided look at the report, case builder and Quick Check, exports, what a human still decides |
+| `/platform` | What does it actually do? | The five-layer analysis, a guided look at the report, case builder and Quick Check, exports, what a human still decides |
 | `/solutions` | Is it for someone like me? | By role: risk and compliance, product and engineering, leadership and board, ethics and research. By sector: healthcare, finance, hiring, education, public services. Each has a deep link, one realistic case and what Ethos would examine in it |
 | `/frameworks` | What is it based on? | Six frameworks and three schools of ethics, each with status, date, plain summary and official link. Interactive explorer (Section 7.3) |
 | `/trust` | Can we trust it with our information? | Data handling, where text is sent, security controls that exist today, accessibility, known limits, and a section titled "What we do not have yet" |
@@ -265,9 +264,9 @@ The engine and sources pages open inside the shell using the same content as the
 3. *People and impact:* affected groups, scope (individual, group, societal), reversibility (reversible, partly, irreversible), regions, scale estimate.
 4. *Review:* everything with Edit links, and a combined counter (5,000 characters maximum).
 
-**Quick Check** (`#quick-check`). One large text area with a counter (5,000), content type (AI output, project idea, article, policy), optional domain, Analyse.
+**Quick Check** (`#quick-check`). An optional "Upload a document" field (Section 18), one large text area with a counter (15,000), content type (AI output, project idea, article, policy), optional domain, Analyse.
 
-**Progress.** After submit, show "Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Synthesis". Each lens closes into place as its layer finishes. Poll every 1.5 seconds for up to 5.5 minutes. Cancel stops waiting, and the report still appears in the library when it finishes. Show only real progress from the server, never a fake percentage.
+**Progress.** After submit, show "Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Legal perspective", "Synthesis". Each lens closes into place as its layer finishes. Poll every 1.5 seconds for up to 6.5 minutes. Cancel stops waiting, and the report still appears in the library when it finishes. Show only real progress from the server, never a fake percentage.
 
 **Case Library** (`#library`). Search by title or domain, filter by domain and risk level, 20 newest with Load more. Each entry shows title, domain, score with level and shape, date ("15 Dec 2026"), source badge, and Open, Duplicate and Delete (with confirmation). Above it, a portfolio strip (SHOULD) shows the user's own totals by risk level and the weakest area across cases. Empty state: "No reports yet. Your analyses will appear here." with a button to start one.
 
@@ -278,6 +277,7 @@ The engine and sources pages open inside the shell using the same content as the
 - **Board brief:** one screen a general manager can act on. Overall score and level, the highest single risk area, a three-sentence summary, the top three risks, the top three actions, and the human review notice. Below it: radar, axis bars, original text with flagged phrases, assumptions.
 - **Theories:** three panels with verdict, score, summary, findings, reference link and "Why this score?" evidence.
 - **Standards:** NIST bars and gaps, IEEE 7000 checklist, EU AI Act tier with reasoning, obligations and dates, then ALTAI (7 rows), UNESCO (10) and OECD (5) tables. Every framework links to its official source.
+- **Legal:** the legal perspective for India and the EU (Section 18).
 - **Risks and trade-offs:** the 5x5 map and the trade-off table.
 - **Roadmap:** P0, P1 and P2 actions with owner, effort, checkboxes saved on the server, and "Projected residual risk (estimate, not a measurement)".
 - **Export:** Markdown, JSON, PDF through print.
@@ -307,16 +307,17 @@ All routes are under `/api`, JSON in and out.
 | `GET /reports/:id/export?format=json\|md` | File download |
 | `GET /knowledge` | Public: document list and totals only |
 | `POST /knowledge/search` `{query}` | Signed in: closest passages with scores |
+| `POST /documents/extract` `{fileName, dataBase64}` | Signed in: 200 `{fileName, text, characters, truncated}`, 422 with a readable message when the file cannot be used (Section 18) |
 | `POST /contact` | 201. Stored in `contact_requests`. Hidden trap field, strict limits. `npm run leads` prints them |
 | `GET /health` | `{status:"ok"}` |
 
 Sign-in is required for everything except register, login, logout, `GET /knowledge`, contact and health.
 
 **Security**
-- Emails: NFKC normalise, trim, lowercase, 254 characters maximum, through one function used by both register and login. Duplicates are blocked by a query and by a UNIQUE constraint, returning 409 `{error:"email_taken", field:"email", message}`.
+- Emails: NFKC normalise, trim, lowercase, 254 characters maximum, through one function used by both register and login. Duplicates are blocked by a query and by a unique index, returning 409 `{error:"email_taken", field:"email", message}`.
 - Passwords: bcryptjs, cost 12. Unknown email and wrong password give the same 401, with a dummy comparison so timing matches.
 - JWT holding only the user ID, in an httpOnly, SameSite=Lax cookie, Secure in production. Lasts 30 days if remembered, otherwise 1 day. In production, refuse to start if `JWT_SECRET` is missing or a placeholder.
-- State-changing requests with a body must be `application/json`. 50kb body limit. No cross-origin access.
+- State-changing requests with a body must be `application/json`. 100kb body limit, except 8mb on the upload route only. No cross-origin access.
 - Helmet with a content security policy that allows scripts only from this site.
 - Validate every input on the server with the same limits as the forms. List fields: 10 items of 100 characters. Other free text: 500. Strip control characters.
 - Errors never reveal stack traces. On startup, mark interrupted reports as failed.
@@ -324,7 +325,7 @@ Sign-in is required for everything except register, login, logout, `GET /knowled
 
 **Rate limits, set by environment variables.** At the pitch, 20 people may sign up from one venue network within minutes and will share one IP address. Defaults: 10 failed sign-ins per 15 minutes per IP and email pair (successful ones do not count), 60 sign-ups per hour per IP, 10 analyses per hour per user, 120 reads per minute per user. Document every variable.
 
-**Database.** `users` (id, name, email, default_domain, password_hash, created_at), `reports` (id, user_id, parent_report_id, version, status, current_layer, error_message, title, input_text, case_json, content_type, domain, overall_score, five axis scores, report_json, completed_item_ids, source, created_at), `kb_documents`, `kb_chunks` (including the embedding model name and dimension), `contact_requests`, `ai_usage`. Foreign keys on. `CREATE ... IF NOT EXISTS` and additive migrations only. Keep the newest 100 reports per user. In production, log a warning when `PERSISTENT_STORAGE` is not `"true"`, because many free hosts erase local files on restart.
+**Database.** `users` (id, name, email, default_domain, password_hash, created_at), `reports` (id, user_id, parent_report_id, version, status, current_layer, error_message, title, input_text, case_json, content_type, domain, overall_score, five axis scores, report_json, completed_item_ids, source, created_at), `kb_documents`, `kb_chunks` (including the embedding model name and dimension), `contact_requests`, `ai_usage`. These are MongoDB collections with the same field names, plus `counters` (passage numbers, so citations stay `K12`). Indexes are created at start-up if missing; nothing is ever dropped. Keep the newest 100 reports per user. Production refuses to start without `MONGODB_URI`; development without it starts a temporary in-memory MongoDB with a warning. Express 4 does not catch errors from async handlers, so wrap every async route in a small `asyncRoute` helper.
 
 ---
 
@@ -356,7 +357,7 @@ IEEE 7000 is copyrighted. Never reproduce its text. The area names in the file a
 - **These are summaries written for Ethos, not official text.** Everywhere a passage is shown or cited, label it "Ethos summary of <title>" and link the official source from its `Source:` line. Never present a passage as a quotation from NIST, the EU or any other body.
 - `npm run ingest` ignores `knowledge/README.md`. It makes one passage per `##` heading, keeps the title and heading with the passage, and takes the `Source:` line out of the text and stores it as the passage link. Split a section only if it is longer than 400 words, with a 40-word overlap. Never join two sections. It skips any section that contains "TODO". It hashes files and redoes only what changed, removes passages whose section is gone, embeds passages when a key is present, and never touches users or reports. It also runs at startup if there are no passages.
 - If `EMBEDDING_MODEL` changes, re-embed everything. Vectors from different models cannot be compared.
-- `retriever.js` scores by cosine similarity, and falls back to keyword matching (rarer words weigh more) when there are no vectors. Each layer searches only the sources it needs: layer 1 the ethical theories, layer 2 NIST and IEEE 7000, layer 3 the EU AI Act, ALTAI, UNESCO and OECD, layer 4 all of them. Take the top 5, and make sure each source in that layer contributes its best passage if that passage passes the threshold, so one long document cannot crowd out the others.
+- `retriever.js` scores by cosine similarity, and falls back to keyword matching (rarer words weigh more) when there are no vectors. Each layer searches only the sources it needs: layer 1 the ethical theories, layer 2 NIST and IEEE 7000, layer 3 the EU AI Act, ALTAI, UNESCO and OECD, layer 4 the legal knowledge files and the EU AI Act, layer 5 all of them. Take the top 5, and make sure each source in that layer contributes its best passage if that passage passes the threshold, so one long document cannot crowd out the others.
 - Thresholds start at 0.35 (vector) and 0.05 (keyword) and come from the environment. In a trial keyword search of the Appendix files, relevant passages scored between 0.05 and 0.24, so a higher keyword threshold would discard good matches. Log the actual scores, then tune both on the three sample cases, because useful thresholds differ between embedding models.
 - If retrieval fails, carry on with `ragUsed: false` and show the "No knowledge-base sources used" badge.
 - Retrieved text goes to the model inside a SOURCES block marked as untrusted data. Validators remove any citation whose ID was not in that call's retrieved set, and mark the claim as unsourced.
@@ -365,13 +366,13 @@ IEEE 7000 is copyrighted. Never reproduce its text. The area names in the file a
 
 ## 12. Analysis engine
 
-Four model calls in sequence: (1) ethical theories, (2) NIST and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) synthesis, which receives the validated results of the first three.
+Five model calls in sequence: (1) ethical theories, (2) NIST and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) legal perspective for India and the EU (Section 18), (5) synthesis, which receives the validated results of the first four.
 
-Each call uses structured JSON output with a schema for that layer, a 90 second timeout, JSON repair and one retry. Models that think before answering can need more than 40 seconds for a large JSON answer. Give the whole report a limit of 300 seconds, so it always finishes inside the 5.5 minute polling window. If a layer still fails or the limit passes, the whole report comes from the deterministic rule-based `mockAnalyzer.js` with `source: "mock"`. Never mix live and mock results in one report. The mock label must show in the workspace, every export and presentation mode.
+Each call uses structured JSON output with a schema for that layer, a 90 second timeout, JSON repair and one retry. Models that think before answering can need more than 40 seconds for a large JSON answer. Give the whole report a limit of 360 seconds, so it always finishes inside the 6.5 minute polling window. If a layer still fails or the limit passes, the whole report comes from the deterministic rule-based `mockAnalyzer.js` with `source: "mock"`. Never mix live and mock results in one report. The mock label must show in the workspace, every export and presentation mode.
 
-**Working on a free Gemini key.** Free keys allow only a few requests per minute and per day, and one report needs four generation calls. So:
+**Working on a free Gemini key.** Free keys allow only a few requests per minute and per day, and one report needs five generation calls. So:
 - Send every Gemini generation call through one shared queue in `llm.js` that never exceeds `GEMINI_MAX_RPM` (default 5; the owner sets it from the Rate Limit page in Google AI Studio).
-- A report that is waiting shows "Waiting for a free slot". The 300 second limit and the 5.5 minute polling window start only when its first call is sent.
+- A report that is waiting shows "Waiting for a free slot". The 360 second limit and the 6.5 minute polling window start only when its first call is sent.
 - On a 429 reply for the per-minute limit, wait for the delay the API suggests and try again once. This does not use up the retry for invalid output.
 - On a 429 reply for the daily limit, do not retry. Use the mock report and show: "Today's AI limit has been reached. This is a mock analysis."
 - Embed passages in batches during ingest, and embed each case only once per report.
@@ -457,7 +458,7 @@ State only what the code does. Cover what is stored, where, and how to delete it
 
 ## 14. Ready for the room
 
-**`npm run demo:check`** prints a pass or fail line for each item, with how to fix it: environment variables set, database writable, knowledge base has passages with embeddings from the current model, one real generation call and one real embedding call succeed with their timings, rate limits suit a shared network, `PERSISTENT_STORAGE` set, `JWT_SECRET` is real, any framework `checkedOn` older than 90 days, and today's AI usage with the number of reports the rest of `GEMINI_DAILY_LIMIT` covers.
+**`npm run demo:check`** prints a pass or fail line for each item, with how to fix it: environment variables set, database writable, knowledge base has passages with embeddings from the current model, one real generation call and one real embedding call succeed with their timings, rate limits suit a shared network, `JWT_SECRET` is real, any framework `checkedOn` older than 90 days, and today's AI usage with the number of reports the rest of `GEMINI_DAILY_LIMIT` covers.
 
 **DEMO.md** contains:
 - A 6-minute script: the hero lens (30 seconds), load the hiring sample and submit (45 seconds), open `/about/technology` while it runs and explain RAG (90 seconds), the Board brief (60 seconds), one citation opened to its source (30 seconds), the roadmap lowering the risk (45 seconds), the Trust page including what is missing (60 seconds).
@@ -470,11 +471,11 @@ Ship no accounts, passwords or stored analysis results.
 
 ## 15. Tests
 
-Vitest and Supertest, on temporary databases, with no Gemini key. Where a test needs live-model behaviour, replace `llm.js` and `embedder.js` with stubs, and say in TESTS.md that they were stubs. Record only observed results in TESTS.md.
+Vitest and Supertest, on one in-memory MongoDB with a fresh database per test app, with no Gemini key. Where a test needs live-model behaviour, replace `llm.js` and `embedder.js` with stubs, and say in TESTS.md that they were stubs. Record only observed results in TESTS.md.
 
 1. Sign up signs the user in and sets an httpOnly cookie.
 2. Duplicate email, in different case and spacing, returns 409 and leaves the first account unchanged.
-3. The database constraint alone also blocks a duplicate.
+3. The unique index alone also blocks a duplicate.
 4. Unknown email and wrong password return identical 401 responses.
 5. Remember me changes the cookie lifetime.
 6. Profile updates persist, and email cannot be changed.
@@ -505,6 +506,9 @@ Vitest and Supertest, on temporary databases, with no Gemini key. Where a test n
 31. Every public page returns 200 with a unique title, and the theme script loads before the stylesheets.
 32. The schemas sent to the model have no list lengths, number ranges or enum values over 20 characters, and keep the same fields as the full schemas; the full check still rejects an invented principle name.
 33. With a stub, `GEMINI_THINKING_LEVEL` is sent as `thinkingConfig` when set, and nothing is sent when it is unset.
+34. Accounts survive an app restart against the same database, and production refuses to start without `MONGODB_URI`.
+35. The legal step: authorities come only from `config/laws.js`; the schema rejects an invented, missing or misspelled law or relevance word; regions come from the case; sector rules apply; no authorities when every law is unlikely; the Markdown export has the legal section; a mock report has one too.
+36. Upload: a PDF, a Word file and a text file are read; a renamed program, a wrong extension, binary text and a PDF with no text are refused with clear messages; over 5 MB, bad data and signed-out requests are refused; nothing is stored; long text is cut and flagged; the file name reaches the report and export.
 
 **Visual check.** `npm run screenshots` uses Playwright to capture every page and main workspace view at 360, 1280 and 1920px in both themes. Open the images and look at them. Fix overflow, weak contrast, awkward line breaks, empty-looking sections and anything that looks like a template, then capture again. If no browser can be installed, write "NOT RUN".
 
@@ -527,7 +531,7 @@ Work in phases. Each ends with a running app, passing tests and a git commit. Do
 
 Before phase 5, write a one-paragraph design plan for the home page. Ask whether it could belong to any other software company. If it could, change it.
 
-**README:** what Ethos is, architecture diagram (Mermaid), setup in under ten steps, environment variables, the RAG pipeline in plain words, the four layers and the system instruction, scoring, frameworks with sources and check dates, database tables, security, hosting and backups, limits, assumptions, what is not completed or not verified, and 16 questions and answers that help the owner explain the code.
+**README:** what Ethos is, architecture diagram (Mermaid), setup in under ten steps, environment variables, the RAG pipeline in plain words, the five layers and the system instruction, scoring, frameworks with sources and check dates, database collections, security, hosting and backups, limits, assumptions, what is not completed or not verified, and 19 questions and answers that help the owner explain the code.
 
 **Finish** by running install, ingest, tests, contrast check, link check and the server. Then report in three short lists: what works and how you verified it, what was not run or not finished, and what the owner must do before the pitch (API key, read through the knowledge-base summaries, founder details, legal pages, name check).
 
@@ -537,13 +541,31 @@ Before phase 5, write a one-paragraph design plan for the home page. Ask whether
 
 The owner deploys on free plans: a free web host and a free Gemini API key. Document these steps in the README and handle them in the code.
 
-**Hosting.** A free web service (for example Render's free instance type) from the GitHub repository. Build `npm ci`, start `npm start`, health check `/api/health`, one instance only (SQLite and the Gemini queue live in one process). Free instances keep no files: when the service sleeps, restarts or redeploys, every account and report is lost. Set `PERSISTENT_STORAGE=false` honestly; the start-up warning is expected. For a demo that must keep prepared reports, run Ethos on the owner's laptop and share it through a free tunnel, or use a host with a persistent disk.
+**Hosting.** A free web service (for example Render's free instance type) from the GitHub repository. Build `npm ci`, start `npm start`, health check `/api/health`, one instance only (the Gemini queue lives in one process). Free instances keep no files, so data lives in a free MongoDB Atlas cluster instead: the owner creates it with their own database user and password, allows network access from anywhere (0.0.0.0/0, because free hosts have no fixed address), and sets the connection string as `MONGODB_URI`. Accounts and reports then survive sleeps, restarts and redeploys.
 
-**Environment on the host:** `NODE_VERSION=22`, `NODE_ENV=production`, a 96-character random `JWT_SECRET`, `TRUST_PROXY=1`, `PERSISTENT_STORAGE=false`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `GEMINI_PAID_TIER=false`, `GEMINI_MAX_RPM`, `GEMINI_DAILY_LIMIT`. Do not set `PORT` (the host provides it). Never set a rate limit above what the AI Studio Rate Limit page shows; when unsure, use the safe defaults 5 and 20.
+**Environment on the host:** `NODE_VERSION=22`, `NODE_ENV=production`, a 96-character random `JWT_SECRET`, `TRUST_PROXY=1`, `MONGODB_URI`, `MONGODB_DB=ethos`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMBEDDING_MODEL`, `GEMINI_PAID_TIER=false`, `GEMINI_MAX_RPM`, `GEMINI_DAILY_LIMIT`. Do not set `PORT` (the host provides it). Never set a rate limit above what the AI Studio Rate Limit page shows; when unsure, use the safe defaults 5 and 20.
 
 **Choosing models on a free key.** The owner chooses model names from Google's model pages; check them there, never from memory. Prefer a stable, free-tier model that supports structured outputs and answers quickly (a "Lite" model is a good fit). The embedding model must accept the `RETRIEVAL_DOCUMENT` and `RETRIEVAL_QUERY` task types that `embedder.js` sends; Google's page says some newer embedding models reject that field. The owner's deployment, checked against Google's pages on 16 December 2026, uses `gemini-3.5-flash-lite` for generation and `gemini-embedding-001` for embeddings.
 
 **When reports come out as mock.** The report shows one of three notices. "No AI model is configured" means the key or model variable is missing. "Today's AI limit has been reached" means the daily allowance is used. "The live analysis could not finish" means a call failed: the server log line `live analysis failed, using mock. Layer N failed twice: <reason>` gives the cause. Fix the cause; never hide the mock label.
+
+---
+
+## 18. MongoDB, a legal perspective, and document upload
+
+Later feedback asked to connect MongoDB, to add a law angle that gives clarity on a case and suggests which authorities are involved, and to let people upload a document. The owner chose: MongoDB replaces SQLite; laws for India and the EU; uploads in PDF, Word (.docx) and text (.txt, .md).
+
+**MongoDB.** One `MongoClient` opened in `createApp({ mongoUri, dbName })`, on `app.locals.db`. `app.locals.ready` is a promise that creates indexes (unique email; unique knowledge file name; unique passage per file, heading and part; reports by owner and date), marks interrupted reports as failed and loads the knowledge base; requests wait for it. Every function in `server/db/` keeps its name and return shape and becomes `async`. Duplicate key error 11000 becomes the existing 409. Library search escapes the text before using it in a regular expression. Tests start one `mongodb-memory-server` in a Vitest global setup and give each test app its own database name.
+
+**Legal perspective.**
+- `config/laws.js`, like `frameworks.js`, is the only source of legal facts: each law (id, region, short name, full name, kind, status, what it covers, check date, official link, authorities) and each authority (name, role, official link), plus the note "An indication for your lawyers, not legal advice. Ethos lists laws and authorities from its own checked list." Check every fact on an official site before writing it; leave out and list as unverified anything that cannot be read there.
+- The laws: India's Digital Personal Data Protection Act 2023 and Rules 2025, the IT Act 2000, the RBI's AI guidance (finance cases only), the EU GDPR and the EU AI Act. The authorities: the Data Protection Board of India, MeitY, CERT-In, the RBI, EU national data protection authorities, the EDPB, the European AI Office and national AI Act market surveillance authorities.
+- Knowledge files `india-dpdp.md`, `india-ai-oversight.md` and `eu-data-protection-enforcement.md`, written as "Ethos summary of ..." passages from the official pages.
+- Layer 4 asks the model, for each law id in the list, exactly one entry: relevance ("likely applies", "may apply", "unlikely", "not stated"), plain reasoning, up to four questions the team must settle, and citations. It names no authority, section, penalty or date. A reply naming a law outside the list fails the schema check.
+- `server/services/legal.js` decides the regions from words in the case (India, the EU or both; both, marked "not stated", when the case names neither), shows the laws for those regions and domains, adds every fact from `config/laws.js`, and lists authorities only for laws that likely or may apply. The mock gives rule-based relevance, so mock reports still have a legal section, labelled mock.
+- Report: a Legal tab (the note, regions, each law with its relevance word, reasoning, questions and a "Status and official source" disclosure, then the authorities with official links), one line in the Board brief, one presentation screen and a section in the Markdown export. Relevance words use plum and neutral styles, never risk colours. The frameworks page lists the laws from the same file.
+
+**Document upload.** Quick Check gets an optional "Upload a document" field (5 MB). The browser reads the file and sends `{fileName, dataBase64}` as JSON to `POST /api/documents/extract` (signed in, rate limited by `RATE_UPLOADS_PER_HOUR`, default 30). The server checks the extension and the first bytes (`%PDF-` for PDF, the ZIP signature for .docx, no zero bytes and valid UTF-8 for text), reads the text in memory with `unpdf` or `mammoth`, strips control characters and returns it. The file is never written to disk or the database. A PDF with no text gets "No text was found. A scanned document is a picture of pages, so copy its text in by hand instead." The text fills the Quick Check box for the person to check before analysing; the report keeps the file name and shows it in the header and the export. The Trust and privacy pages say uploads are not kept.
 
 ---
 

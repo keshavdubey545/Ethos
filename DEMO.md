@@ -59,3 +59,9 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 14. **What will the funding pay for?** [Owner: amount and use of funds.] The road ahead on the About page lists the next work: team workspaces and single sign-on, more sources, validation of the scores, and an independent security audit.
 
 15. **How big is the market?** [Owner: market size, with its source.]
+
+16. **Does it tell us which laws apply?** It gives an indication for your lawyers, not legal advice. The Legal tab says how relevant India's DPDP Act and Rules, the IT Act, the RBI's AI guidance, the GDPR and the EU AI Act seem for the case, what the team must settle, and which authorities are involved. The laws and authorities come from Ethos's own checked list with official links; the AI only judges relevance.
+
+17. **Can we upload our own documents?** Yes: a PDF, Word or text file in Quick Check. Ethos reads the text in memory, shows it for you to check, and does not keep the file.
+
+18. **Where is the data kept?** In a MongoDB database. [Owner: say which Atlas region you chose.]

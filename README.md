@@ -14,28 +14,31 @@ flowchart LR
   R --> AN[analyze.js]
   AN --> E[analysisEngine.js]
   E --> RT[retriever.js: vector or keyword search]
-  RT --> DB[(SQLite: data/ethos.sqlite)]
+  RT --> DB[(MongoDB: MONGODB_URI)]
   E --> L[llm.js: one queue under GEMINI_MAX_RPM]
   L --> G[Gemini API]
   E --> M[mockAnalyzer.js: rules, no AI]
+  E --> LG[legal.js: laws and authorities from config/laws.js]
   E --> S[scoring.js: every number]
   S --> DB
   I[ingest.js + chunker.js] -->|knowledge/*.md| DB
   I --> EM[embedder.js] --> G
+  R --> DOC[documents.js: PDF, Word, text read in memory, never stored]
 ```
 
-One Node process serves both the pages and the API. All Gemini calls go through `server/services/llm.js` (generation) and `server/services/embedder.js` (embeddings). Everything is stored in one SQLite file.
+One Node process serves both the pages and the API. All Gemini calls go through `server/services/llm.js` (generation) and `server/services/embedder.js` (embeddings). Everything is stored in one MongoDB database (MongoDB Atlas free tier in production).
 
 ## Setup
 
 1. Install Node.js 22.12 or newer.
 2. `npm install`
 3. Copy `.env.example` to `.env`.
-4. Set `JWT_SECRET` to long random text (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`).
-5. For live analysis, create a key in Google AI Studio and set `GEMINI_API_KEY`, `GEMINI_MODEL` and `EMBEDDING_MODEL` (choose the model names there; this project names none).
-6. `npm run ingest` loads the knowledge base and, with a key, embeds it.
-7. `npm start`, then open http://localhost:3000
-8. Before a demo: `npm run demo:check`.
+4. Database: create a free MongoDB Atlas cluster (you choose the database user and password), allow network access from your host (Render's free plan has no fixed address, so "anywhere", 0.0.0.0/0), copy the connection string and set it as `MONGODB_URI`. In development you can leave it empty: the server then starts a temporary in-memory MongoDB and everything is lost when it stops.
+5. Set `JWT_SECRET` to long random text (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`).
+6. For live analysis, create a key in Google AI Studio and set `GEMINI_API_KEY`, `GEMINI_MODEL` and `EMBEDDING_MODEL` (choose the model names there; this project names none).
+7. `npm run ingest` (needs `MONGODB_URI`) loads the knowledge base and, with a key, embeds it.
+8. `npm start`, then open http://localhost:3000
+9. Before a demo: `npm run demo:check`.
 
 Without a key and model, every report comes from the rule-based mock and is labelled "Mock analysis, not from a live AI".
 
@@ -47,8 +50,9 @@ Without a key and model, every report comes from the rule-based mock and is labe
 | `NODE_ENV` | development | `production` turns on secure cookies, static caching and the start-up checks |
 | `JWT_SECRET` | none | Signs session tokens. Production refuses to start without a real one (32+ characters) |
 | `TRUST_PROXY` | 0 | Number of proxies in front, so rate limits see real addresses (1 on most hosts) |
-| `PERSISTENT_STORAGE` | false | Set `true` only when the host keeps `data/` across restarts |
-| `DATABASE_PATH` | data/ethos.sqlite | Where the SQLite file lives |
+| `MONGODB_URI` | none | MongoDB connection string. Required in production; empty in development starts a temporary in-memory database |
+| `MONGODB_DB` | ethos | Database name inside that MongoDB |
+| `RATE_UPLOADS_PER_HOUR` | 30 | Document uploads per signed-in user per hour |
 | `GEMINI_API_KEY` | empty | Google AI Studio key |
 | `GEMINI_MODEL` | empty | Model for the four analysis calls |
 | `EMBEDDING_MODEL` | empty | Model for embeddings |
@@ -76,9 +80,9 @@ Without a key and model, every report comes from the rule-based mock and is labe
 
 `/about/technology` shows this on the live site, and signed-in users can try the search there.
 
-## The four layers and the system instruction
+## The five layers and the system instruction
 
-Four model calls in order: (1) ethical theories, (2) NIST AI RMF and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) synthesis of the first three. Each call sends a lighter copy of its JSON schema from `server/services/schemas.js` (same fields and types, without list lengths, number ranges or long name lists, which Gemini refuses as "too many states"), and the reply is checked against the full schema. Each call has a 90 second timeout, JSON repair and one retry; the whole report has 300 seconds from its first call. `GEMINI_THINKING_LEVEL` can lower how much a thinking model reasons before answering, which makes it faster. If any layer still fails, the whole report comes from `mockAnalyzer.js`; live and mock are never mixed. Every Gemini call waits its turn in one queue in `llm.js` that stays under `GEMINI_MAX_RPM`, and a daily-limit reply gives a labelled mock report.
+Five model calls in order: (1) ethical theories, (2) NIST AI RMF and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) legal perspective for India and the EU, (5) synthesis of the first four. In layer 4 the model only says, for each law listed in `config/laws.js`, how relevant it seems (likely applies, may apply, unlikely, not stated), why, and what the team must settle; `server/services/legal.js` then adds every law fact and picks the authorities from the same file, so the model never names an authority, section, penalty or date. Each call sends a lighter copy of its JSON schema from `server/services/schemas.js` (same fields and types, without list lengths, number ranges or long name lists, which Gemini refuses as "too many states"), and the reply is checked against the full schema. Each call has a 90 second timeout, JSON repair and one retry; the whole report has 360 seconds from its first call. `GEMINI_THINKING_LEVEL` can lower how much a thinking model reasons before answering, which makes it faster. If any layer still fails, the whole report comes from `mockAnalyzer.js`; live and mock are never mixed. Every Gemini call waits its turn in one queue in `llm.js` that stays under `GEMINI_MAX_RPM`, and a daily-limit reply gives a labelled mock report.
 
 System instruction, used as written:
 
@@ -121,11 +125,11 @@ Facts come only from `config/frameworks.js`; the public pages and the workspace 
 
 `npm run demo:check` warns when any check date is more than 90 days old.
 
-## Database tables
+## Database collections
 
-One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are created with `CREATE TABLE IF NOT EXISTS`; new columns arrive only through the additive migration list in `server/db/database.js`, which backs the file up to `data/backup-<time>.sqlite` first.
+One MongoDB database. Indexes are created at start-up (`createIndexes` in `server/db/database.js`): unique email, unique knowledge file name, unique passage per file, heading and part, and reports by owner and date. Records keep the field names the SQLite tables had, so the rest of the code did not change shape. User and knowledge file ids are random text; passage ids are numbers from a `counters` collection, because citations look like `K12`.
 
-| Table | Holds |
+| Collection | Holds |
 |---|---|
 | `users` | Name, email, default domain, bcrypt password hash, created date |
 | `reports` | One row per analysis: owner, status and current layer, title, input text, case, content type, domain, overall and five area scores, the full report JSON, ticked actions, source (live or mock). The newest 100 per user are kept |
@@ -133,6 +137,7 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 | `kb_chunks` | Passages: heading, text, link, embedding, embedding model and dimension |
 | `contact_requests` | Pilot enquiries from the contact form (`npm run leads` prints them) |
 | `ai_usage` | Generation and embedding calls per day, for the daily limit and `demo:check` |
+| `counters` | The last passage number and report sequence number |
 
 ## Security
 
@@ -141,22 +146,23 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 - Every `/api` route needs a session unless it is mounted before `requireAuth`. Users only ever see their own reports; report ids are random.
 - Headers by Helmet, with a Content Security Policy that allows no inline scripts, no inline styles and no frames. No CDN: fonts and scripts are served from the app.
 - State-changing requests must be JSON, and are refused when the browser says they come from another site.
-- Rate limits on sign-in failures, sign-ups, analyses, reads and the contact form.
-- SQL only with parameters, only in `server/db/` and service files.
+- Rate limits on sign-in failures, sign-ups, analyses, reads, uploads and the contact form.
+- Database queries only in `server/db/` and service files; search text is escaped before it goes into a regular expression.
+- Uploaded documents are checked by extension and by their first bytes, read in memory, and never stored.
 - User, model and knowledge-base text is put on pages with `textContent`, never `innerHTML`. Case text is treated as data in the prompt (rule 1 of the system instruction).
 - Not done: an independent security audit, formal certification, single sign-on. The Trust page says so.
 
 ## Hosting and backups
 
-- Ethos is one Node process and one SQLite file. Any host that runs Node 22 and keeps files on disk works. Many free hosts erase local files on restart: use a persistent disk and set `PERSISTENT_STORAGE=true`, or every account and report is lost. The server warns in production when it is not set.
+- Ethos is one Node process and one MongoDB database. The host's own disk is no longer used for data, so a free host that erases files on restart (Render's free plan) keeps every account and report, as long as `MONGODB_URI` points to MongoDB Atlas. Production refuses to start without `MONGODB_URI`.
 - Set `NODE_ENV=production`, a real `JWT_SECRET`, and `TRUST_PROXY=1` behind a host's proxy.
-- Backups: the app copies the database before any migration. For regular backups, copy `data/ethos.sqlite` (with its `-wal` file, or after stopping the server) on a schedule. A backup holds account emails and case text: store it as carefully as the live file.
+- Backups: Atlas's free tier has no scheduled backups. For a copy, use `mongodump` with the connection string. A backup holds account emails and case text: store it as carefully as the live database.
 
 ## Limits
 
-- Inputs: title 3 to 120 characters, description up to 3,000, Quick Check text up to 5,000, a whole case up to 5,000, up to 10 tags.
+- Inputs: title 3 to 120 characters, description up to 3,000, Quick Check text up to 15,000, a whole case up to 5,000, up to 10 tags. Uploads up to 5 MB (PDF, .docx, .txt, .md); longer text is cut to 15,000 characters and the page says so.
 - One running analysis per user, 10 analyses per hour, newest 100 reports kept.
-- Gemini: free quota is small. With the defaults (20 requests a day, 4 per report) that is 5 live reports a day. Each report takes up to 300 seconds.
+- Gemini: free quota is small. Each report makes 5 generation calls: with the defaults (20 requests a day) that is 4 live reports a day; with 450 a day it is 90. Each report takes up to 360 seconds.
 - The AI can be wrong, scores are estimates, and the knowledge base is a set of summaries that may be incomplete. The EU AI Act tier is an indication for lawyers, not a legal conclusion.
 
 ## Commands
@@ -184,14 +190,13 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 - A profile update with an `email` field is refused with 400 ("Email cannot be changed.") rather than silently ignored.
 - Report ids are random text rather than numbers, so report addresses cannot be guessed.
 - Static files are sent with `max-age=0` and an ETag: browsers keep a copy but check it on every visit (a cheap 304 reply when unchanged), so a new deploy shows at once on every device.
-- `better-sqlite3` runs from its bundled prebuilt binary on Windows; building it from source needs C++ build tools.
 - `GEMINI_MODEL` and `EMBEDDING_MODEL` ship empty. A live analysis needs a key and a model name; embeddings need a key and an embedding model name. Otherwise Ethos uses the mock analyzer and keyword search.
-- A column `waiting_for_slot` was added to `reports` through the migration list, so the workspace can show "Waiting for a free slot". Existing databases are backed up before it is added.
+- Reports have a `waiting_for_slot` field, so the workspace can show "Waiting for a free slot".
 - A 429 reply is treated as the daily limit when its body names a quota containing "PerDay", and otherwise as the per-minute limit. The wait comes from the `retryDelay` value in the body (for example "17s"), or 30 seconds if none is given. This reading of Google's error body has not been checked against a real 429.
 - The SDK's own automatic retries are left off (no `retryOptions`), so `llm.js` alone decides when to retry.
 - Embeddings use the task types `RETRIEVAL_DOCUMENT` for passages and `RETRIEVAL_QUERY` for cases and questions, 50 passages per request.
 - Keyword retrieval scores passages by TF-IDF cosine similarity: words found in few passages weigh more.
-- In layer 4, which reads all seven sources, every source whose best passage passes the threshold contributes it, so up to seven passages can be sent, not five.
+- In layer 5 (synthesis), which reads every source, every source whose best passage passes the threshold contributes it, so up to seven passages can be sent, not five.
 - A report's `sources` are all passages sent to the model, each marked `cited` or not. The mock never uses sources, so a mock report always shows "No knowledge-base sources used".
 - The mock gives every confidence as 0.4, so it always recommends human review. It shows the EU tier "prohibited" only when the case uses phrases such as "social scoring" or "emotion recognition", and then asks for legal advice.
 - A timeout counts as a failed attempt and gets the one retry. A daily-limit reply is never retried.
@@ -228,11 +233,19 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 - Signed-in users see a single "Open workspace" button in the public header, instead of "Open workspace" plus a sign-up button.
 - `npm run screenshots` uses the Microsoft Edge already installed on the machine (Playwright's `msedge` channel), and Playwright's own Chromium only if Edge is missing, because Playwright's browser download is not installed here. Workspace views are captured at window size; public pages whole.
 - `npm run check:links` and `npm run screenshots` start their own copy of the app on a temporary database, so they never touch real accounts. The link check counts 404 and 410 as broken; any other error, a timeout or no answer is "check by hand".
-- `npm run demo:check` counts PERSISTENT_STORAGE not being `true` as a failure, because a demo host that loses the database loses every account made in the room. Fewer than three reports left in today's AI allowance is a warning.
+- `npm run demo:check` checks the database by writing and deleting a test record. Fewer than three reports left in today's AI allowance is a warning.
+- MongoDB replaced SQLite at the owner's request (16 Dec 2026), mainly so accounts survive Render's free-plan restarts. Owner-approved new libraries: `mongodb`, `unpdf`, `mammoth`, and for tests `mongodb-memory-server` (it downloads a MongoDB program the first time the tests run). No data was moved: the old SQLite data was wiped on every Render restart anyway.
+- The legal perspective covers India and the EU only, at the owner's choice. Its regions come from words in the case (India, Indian states and cities; the EU, its member states); when the case names neither, both are shown and the report says the regions were not stated. RBI's guidance is shown only for finance cases. Authorities are listed only for laws marked "likely applies" or "may apply".
+- Each law's relevance is "an indication for your lawyers, not legal advice", and the Legal tab says so. Relevance words use plum and neutral styles, never risk colours, because they are not risk levels.
+- Uploads travel as base64 inside JSON (one route allows an 8 MB body; every other route keeps a 100 KB limit), so no upload library is needed. The text fills the Quick Check box for the person to check and edit before analysing; the report keeps only the file name.
 
 
 ## Not completed or not verified
 
+- Legal sources checked on 16 Dec 2026, in the browser on official sites: the DPDP Rules 2025 (MeitY PDF, G.S.R. 846(E), 13 November 2025), the CERT-In and RBI pages, the European Commission's GDPR, EDPB, AI Office, AI Act enforcement and market surveillance pages. **Not verified** because the official sites could not be read from here (blocked, empty or unreachable): the text of the DPDP Act 2023 itself, the IT Act 2000 text (no section numbers are used for it), the IT (Intermediary Guidelines) Rules 2021 and any AI amendments, MeitY's AI governance guidelines, the GDPR's article on automated decisions, the DPDP Rules corrigendum of 16 December 2025, and the Data Protection Board's own website. None of these are quoted or cited.
+- The legal knowledge files (`knowledge/india-dpdp.md`, `india-ai-oversight.md`, `eu-data-protection-enforcement.md`) are Ethos's summaries and need the owner's, and ideally a lawyer's, read-through.
+- MongoDB Atlas itself was not used here: every check ran on the in-memory MongoDB. Persistence on Render is NOT RUN until the owner sets `MONGODB_URI` there.
+- Uploads were tried in the browser with a generated Word file; PDF and text files only through the tests. A real scanned PDF and a password-protected PDF were not tried (the scanned case is tested with a blank page).
 - **No real Gemini call has been made.** There is no key on this machine. The live path is covered only by tests with stub clients. `npm run demo:check` reports both AI calls as NOT RUN here.
 - The vector threshold (0.35) is untuned: there are no embeddings without a key. The keyword threshold (0.04) was tuned on keyword scores only.
 - How a real 429 reply names its quota and retry delay is assumed from Google's documented format, not observed.
@@ -248,7 +261,7 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 
 ## Questions and answers for explaining the code
 
-1. **What happens when someone presses Analyse?** The browser sends the case to `POST /api/analyze`. `analyze.js` checks it, saves a report row as queued and answers at once with its id. `analysisEngine.js` then runs the four layers in the background, and the browser polls `GET /api/reports/:id` until the status is complete.
+1. **What happens when someone presses Analyse?** The browser sends the case to `POST /api/analyze`. `analyze.js` checks it, saves a report row as queued and answers at once with its id. `analysisEngine.js` then runs the five layers in the background, and the browser polls `GET /api/reports/:id` until the status is complete.
 2. **Why does the model not give the score?** Models are inconsistent with numbers. The model answers questions; `scoring.js` turns the answers into levels, the overall score, the review flag and the residual risk with fixed rules anyone can read.
 3. **What is an embedding?** A list of numbers that stands for the meaning of a text. Texts about similar things get lists that point in similar directions, so cosine similarity finds passages related to a case even when the words differ.
 4. **What if there is no API key?** `llm.isConfigured()` is false, so the engine uses `mockAnalyzer.js`, which applies simple rules to the text. The report says "Mock analysis, not from a live AI" and uses no sources. Retrieval falls back to keyword search.
@@ -261,6 +274,9 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 11. **Why `textContent` and not `innerHTML`?** `innerHTML` would run any HTML hidden in a case or a model reply. `textContent` always shows it as plain text.
 12. **How are pages built without a framework?** `pages.js` reads `views/<page>.html`, swaps in the head, header and footer partials and fills values like `{{brand.name}}` from `config/brand.js`, escaping them.
 13. **Where do framework dates come from?** Only `config/frameworks.js`. The server, the public pages and the workspace all read that file, so one edit updates everything.
-14. **How is the database changed safely?** Tables are created only if missing. New columns are listed in `database.js`; before adding them the file is backed up. Nothing is ever dropped.
+14. **How is the database changed safely?** MongoDB has no fixed table shape, so a new field is simply written by new code; old records without it are read with a default. Indexes are created at start-up only if missing. Nothing is ever dropped.
 15. **How is it tested without spending quota?** `createApp({ llm, embedder })` accepts stub clients; `tests/helpers.js` passes stubs that return fixed JSON, so the suite never calls Gemini.
 16. **What is the projected residual risk?** The overall score minus the reductions of the ticked roadmap actions, with each action capped at 20 points and the plan at 80% of the score. It is an estimate, and the report says so.
+17. **Why MongoDB instead of SQLite?** The free Render plan erases the server's disk on every restart, which wiped the SQLite file and every account. MongoDB Atlas keeps the data on its own servers, so restarts lose nothing. Every database function kept its name and return shape and became `async`, so routes only gained `await`.
+18. **How does the legal perspective avoid inventing law?** The model only picks a relevance word for each law id it is given and writes reasoning and questions. Names, statuses, dates, links and authorities come from `config/laws.js`, and `legal.js` picks the authorities by fixed rules. A reply naming a law that is not on the list fails the schema check.
+19. **What happens to an uploaded file?** The browser sends it as base64 JSON. `documents.js` checks the extension and the first bytes (a PDF starts with `%PDF-`, a .docx with the ZIP signature), reads the text in memory with `unpdf` or `mammoth`, and returns only the text. The file is never written anywhere.

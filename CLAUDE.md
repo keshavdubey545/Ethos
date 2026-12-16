@@ -9,17 +9,17 @@ Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD
 - Never report a result you did not observe. If something was not run, write "NOT RUN".
 - The website claims nothing the owner cannot prove: no customer logos, testimonials, user counts, awards, "trusted by" strips, uptime figures, press quotes, invented people, or certifications (SOC 2, ISO 27001 ...).
 - Every hand-written example on the public site carries a visible "Illustrative example" label.
-- Framework facts (names, dates, statuses, links) come only from `config/frameworks.js`. Never from the model or from memory.
+- Framework facts (names, dates, statuses, links) come only from `config/frameworks.js`; laws and authorities only from `config/laws.js`. Never from the model or from memory. The model only says how relevant each listed law seems.
 - Knowledge-base passages are "Ethos summary of <title>", never quotations from NIST, the EU or anyone else.
 - Required sentence on the workspace, every report and every export: "AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel." It lives in `config/brand.js` as `brand.limitations`.
 
 **Code**
 - The owner is a first-year B.Tech student who must explain every line. Short functions, plain names.
 - One comment above each function saying what it does, plus comments where the reason is not obvious. Not every line.
-- No framework or library beyond: express@4, better-sqlite3, bcryptjs, jsonwebtoken, cookie-parser, helmet, express-rate-limit, dotenv, @google/genai, the two @fontsource-variable font packages. Dev: vitest, supertest, playwright.
+- No framework or library beyond: express@4, mongodb, bcryptjs, jsonwebtoken, cookie-parser, helmet, express-rate-limit, dotenv, @google/genai, unpdf (PDF text), mammoth (Word text), the two @fontsource-variable font packages. Dev: vitest, supertest, playwright, mongodb-memory-server.
 - Front end: plain HTML, CSS, JS modules. No build step, no CDN, no inline scripts (the CSP forbids them).
 - Never use `innerHTML` with user, model or knowledge-base text. Build DOM with `textContent`.
-- SQL only in `server/db/` and service files, parameterised only. Additive migrations only.
+- Database queries only in `server/db/` and service files. Never build a query from raw user text (escape regex input). Express 4 does not catch async errors: wrap async routes in `asyncRoute`.
 - Brand name, tagline, contact email and legal entity live only in `config/brand.js`.
 
 ## Commands
@@ -40,24 +40,27 @@ Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD
 
 - Gemini calls only in `server/services/llm.js` (generation, shared RPM queue) and `embedder.js`. Tests pass stub clients through `createApp({ llm, embedder })`; see `tests/helpers.js`.
 - Scores are computed in `scoring.js`, never by the model. Schemas live once in `schemas.js`, used for the model and for checking replies.
+- Five steps: 1 ethical theories, 2 NIST + IEEE, 3 EU AI Act/ALTAI/UNESCO/OECD, 4 legal perspective (India and EU), 5 synthesis. Five generation calls per report.
+- Authorities in the legal section are chosen by `server/services/legal.js` from `config/laws.js`, never by the model.
 - A failed live layer means the whole report is mock (`source: "mock"`). Never mix them.
 
 ## Folder map
 
 ```
-config/        brand.js, frameworks.js (Appendix, do not edit wording), limits.js
-server/        index.js (createApp({ databasePath })), routes/, services/, db/ (schema.sql, database.js, users.js), middleware/
+config/        brand.js, frameworks.js (Appendix, do not edit wording), laws.js (checked laws and authorities), limits.js
+server/        index.js (createApp({ mongoUri, dbName })), routes/, services/, db/ (database.js, users.js, reports.js ...), middleware/
 scripts/       command-line tools (contrast, links, ingest, demo check ...)
 knowledge/     Appendix knowledge files (copied exactly), one per source
 views/         HTML page templates; views/partials/ holds head, header, footer
 public/        css/ (tokens, base, site, app, print), js/, img/
-data/          SQLite file, git-ignored
+data/          git-ignored (no longer used for the database)
 tests/         Vitest + Supertest
 ```
 
 ## Accounts and API
 
-- The database is opened in `createApp` and lives on `app.locals.db`; routes use `req.app.locals.db`. Tests call `makeTestApp()` from `tests/helpers.js` for a fresh temporary database.
+- MongoDB is opened in `createApp` (`MONGODB_URI`, `MONGODB_DB`) and lives on `app.locals.db`; `app.locals.ready` resolves once indexes and the knowledge base are ready. Production refuses to start without `MONGODB_URI`; development without it uses a temporary in-memory MongoDB. Tests use one `mongodb-memory-server` from `tests/globalSetup.js`, and `makeTestApp()` gives each test a fresh database name.
+- Uploads (`POST /api/documents/extract`) are read in memory and never stored.
 - Every `/api` route needs a session unless it is mounted before `app.use("/api", requireAuth)` in `server/index.js`.
 - Rate limiters are built per app by `createRateLimiters()` and passed into routers.
 

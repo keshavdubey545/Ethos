@@ -1,12 +1,12 @@
 # Tests
 
-Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQLite database and no Gemini key.
+Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memory-server`, started once in `tests/globalSetup.js`) serves the whole run; every test app gets its own fresh database name. No test uses a Gemini key.
 
 **Stubs.** Where a test needs live-model behaviour, the Gemini SDK client is replaced by a stub (`stubClient` in `tests/helpers.js`), passed in through `createApp({ llm, embedder })`. The stub answers each layer with well-formed JSON, or with whatever a test needs (broken JSON, a 429 error, a slow reply). The real `llm.js` queue, timeouts, retries and validation run around it. Embeddings in test 22 also use a stub client. No test calls the real Gemini API.
 
 ## Last run
 
-15 Dec 2026, Node 26.13.1, Windows 11: **78 of 78 passed** in 8 files.
+16 Dec 2026, Node 26.13.1, Windows 11: **109 of 109 passed** in 11 files (after MongoDB, the legal perspective and document upload).
 
 | # | Test | File | Result |
 |---|---|---|---|
@@ -41,10 +41,14 @@ Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQ
 | - | `GEMINI_THINKING_LEVEL` is sent as `thinkingConfig` when set, and nothing is sent when unset (stub) | `limits.test.js` | Pass |
 | - | Report response includes the submitted case; `/config/frameworks.js` is served as JavaScript | `reports.test.js` | Pass |
 | - | Flagged phrases ending inside a word highlight the whole word | `scoring.test.js` | Pass |
+| - | Accounts survive an app restart against the same database; production refuses to start without `MONGODB_URI` | `accounts.test.js` | Pass |
+| - | Legal: authorities only from `config/laws.js`; schema rejects an invented, missing or misspelled law or relevance word; regions from the case; RBI only for finance; no authorities when every law is unlikely; Markdown export; mock India lending case; `/config/laws.js` served | `legal.test.js` | Pass |
+| - | Upload: PDF, Word and text read; renamed program, wrong extension, binary text and a blank (scanned) PDF refused; over 5 MB, bad base64, no file name and signed-out refused; nothing stored; long text cut to 15,000 and flagged; file name kept in the report and export | `documents.test.js` | Pass |
 
 ## Not run
 
-- Live Gemini generation and embedding calls: NOT RUN (no API key on this machine).
+- Live Gemini generation and embedding calls: NOT RUN (no API key on this machine). The live legal step has been run only with stub clients.
+- MongoDB Atlas: NOT RUN (every test and local check used the in-memory MongoDB).
 - `npm run demo:check`: run on this machine; the generation and embedding calls report NOT RUN (no key). Database, rate limits, framework dates and AI usage passed.
 
 ## Browser checks (scripts, not part of `npm test`)

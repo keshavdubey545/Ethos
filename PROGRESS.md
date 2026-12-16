@@ -106,7 +106,17 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - Live deploy on Render: reports fell back to mock with "Layer 1 failed twice: The AI model took too long to answer." `gemini-3.8-flash` did not answer within 40 seconds. Each step now has 90 seconds and a report 300; the browser waits 5.5 minutes; `GEMINI_THINKING_LEVEL` (for example `low`) is sent as `thinkingConfig` to make thinking models answer faster.
 - With `gemini-3.5-flash-lite`, layers 1 and 2 succeeded but layer 3 failed: Gemini answered 400 "schema produces a constraint that has too many states". The model now gets a lighter schema (no list lengths, number ranges or long enum names); replies are still checked against the full schema. Not yet confirmed against the real model.
 
+## After phase 7: MongoDB, legal perspective, document upload (16 Dec 2026)
+
+- **MongoDB replaces SQLite** (commit f08d4bf). `MONGODB_URI` is required in production; development without it starts a temporary in-memory MongoDB. Every `server/db` function is now async with the same name; routes are wrapped in `asyncRoute`. Tests run on `mongodb-memory-server`.
+- **Legal perspective for India and the EU** (commit da7ad5b). New layer 4 between governance and synthesis (now five model calls per report). `config/laws.js` holds 5 laws and 8 authorities, checked on official sites; `legal.js` picks laws by region and domain and authorities by rule. New Legal tab, Board brief line, presentation screen, Markdown export and frameworks page section. Three new knowledge files; the knowledge base is 10 files and 53 passages. Report timeout 360 seconds.
+- **Document upload** (commit 46d87aa). Quick Check reads PDF, Word (.docx) and text files up to 5 MB, in memory only; the text fills the box for review; the report keeps the file name. Quick Check limit 15,000 characters.
+- Checked in the browser on the local server: the Legal tab and brief line in a mock report (India and Germany lending case), the laws section on `/frameworks`, and a Word upload filling the Quick Check box. `npm test` 109 of 109, `npm run check:contrast` 61 of 61. `npm run check:links`: 0 broken, 297 ok, 1 to check by hand (the UNESCO page did not answer in time, as on earlier runs). `npm run screenshots`: 114 images; the Quick Check upload field checked at 360px.
+
 ## Unverified or open
+
+- MongoDB Atlas and persistence on Render: NOT RUN until the owner sets `MONGODB_URI` on Render.
+- Indian and EU legal texts that could not be read from official sites are listed in the README under "Not completed or not verified".
 
 - No real Gemini call has been made: there is no key on this machine. The live path is tested only with stub clients. `npm run demo:check` makes one real generation and one real embedding call once a key is set.
 - How a real 429 body names its quota and retry delay is assumed from Google's documented error format, not observed.
@@ -117,7 +127,6 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - Screen reader behaviour (announcements, dialog, tabs) was checked through the accessibility tree and focus, not with a real screen reader.
 - The cross-origin check relies on the browser's Origin header; requests without one (non-browser clients) are allowed, which is normal.
 - The View Transitions circle reveal was not visually inspected frame by frame; the theme change itself was checked.
-- `better-sqlite3` loaded from its bundled prebuilt binary; `npm rebuild better-sqlite3` from source failed because this machine has no C++ build tools. Not a problem unless the prebuilt binary is missing on another machine.
 - Public pages: a successful contact form send was tested by `contact.test.js`, not in the browser (to keep the dev database free of test enquiries).
 - The Lens and the pipeline were checked with a mouse and keyboard on desktop; touch dragging was not tried on a real phone.
 - Loading skeletons pulse until loading ends, with no pause button. Loading normally takes under a second; the pulse stops with reduced motion.
