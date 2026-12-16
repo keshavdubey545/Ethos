@@ -54,7 +54,14 @@ function temperatureFromEnv() {
   return Number.isFinite(value) ? value : undefined;
 }
 
-// A time budget for one report. The 150 second total starts only when its first call is sent,
+// Reads GEMINI_THINKING_LEVEL (minimal, low, medium, high), or undefined when it is not set,
+// so models that do not think are sent nothing extra.
+function thinkingLevelFromEnv() {
+  const value = (process.env.GEMINI_THINKING_LEVEL ?? "").trim().toUpperCase();
+  return value || undefined;
+}
+
+// A time budget for one report. The 300 second total starts only when its first call is sent,
 // so time spent waiting in the queue before that does not count.
 export function createTimeBudget({ layerTimeoutMs = engineSettings.layerTimeoutMs, totalMs = engineSettings.reportTimeoutMs } = {}) {
   let deadline = null;
@@ -65,7 +72,7 @@ export function createTimeBudget({ layerTimeoutMs = engineSettings.layerTimeoutM
     get deadline() {
       return deadline;
     },
-    // Time allowed for the next call: 40 seconds, or less if the report is nearly out of time.
+    // Time allowed for the next call: 90 seconds, or less if the report is nearly out of time.
     callTimeoutMs() {
       if (deadline === null) return layerTimeoutMs;
       const left = deadline - Date.now();
@@ -135,6 +142,9 @@ export function createLlm(options = {}) {
     };
     const temperature = temperatureFromEnv();
     if (temperature !== undefined) config.temperature = temperature;
+    // Less thinking means a faster answer; a lower level keeps each step inside its time limit.
+    const thinkingLevel = thinkingLevelFromEnv();
+    if (thinkingLevel !== undefined) config.thinkingConfig = { thinkingLevel };
     const response = await withTimeout(getClient().models.generateContent({ model, contents: prompt, config }), timeoutMs);
     return response.text ?? "";
   }

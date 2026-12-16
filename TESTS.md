@@ -37,6 +37,7 @@ Run with `npm test` (Vitest and Supertest). Every test uses its own temporary SQ
 | - | Header: signed out shows Sign in and the sign-up button; signed in shows only Open workspace | `foundation.test.js`, `accounts.test.js` | Pass |
 | - | Follow one case, explorer and Try it markup present on their pages | `foundation.test.js` | Pass |
 | - | Contact form stores, trap field drops, limits checked | `contact.test.js` | Pass |
+| - | `GEMINI_THINKING_LEVEL` is sent as `thinkingConfig` when set, and nothing is sent when unset (stub) | `limits.test.js` | Pass |
 | - | Report response includes the submitted case; `/config/frameworks.js` is served as JavaScript | `reports.test.js` | Pass |
 | - | Flagged phrases ending inside a word highlight the whole word | `scoring.test.js` | Pass |
 

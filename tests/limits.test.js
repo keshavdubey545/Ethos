@@ -135,3 +135,26 @@ describe("30. Gemini queue (stub client)", () => {
     await expect(llm.generate(request1, budget)).rejects.toBeInstanceOf(AiTimeoutError);
   });
 });
+
+describe("Thinking level", () => {
+  // Builds an llm whose fake client remembers the config of the request it was sent.
+  function recordingLlm(seen) {
+    const client = { models: { generateContent: async ({ config }) => { seen.push(config); return { text: "{}" }; } } };
+    return createLlm({ client, model: "test-model", sleep: async () => {} });
+  }
+  const request = { systemInstruction: "x", prompt: "y", schema: { type: "object" } };
+
+  it("sends GEMINI_THINKING_LEVEL, in capitals, when it is set", async () => {
+    process.env.GEMINI_THINKING_LEVEL = "low";
+    const seen = [];
+    await recordingLlm(seen).generate(request, createTimeBudget());
+    expect(seen[0].thinkingConfig).toEqual({ thinkingLevel: "LOW" });
+  });
+
+  it("sends no thinking setting when it is not set", async () => {
+    delete process.env.GEMINI_THINKING_LEVEL;
+    const seen = [];
+    await recordingLlm(seen).generate(request, createTimeBudget());
+    expect(seen[0].thinkingConfig).toBeUndefined();
+  });
+});

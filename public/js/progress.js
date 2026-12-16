@@ -5,7 +5,7 @@ import { announce, clear, el, svg } from "./dom.js";
 
 const STAGES = ["Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Synthesis"];
 const POLL_MS = 1500;
-const WINDOW_MS = 3 * 60 * 1000; // stop waiting after 3 minutes, counted once the first AI call is sent
+const WINDOW_MS = 5.5 * 60 * 1000; // stop waiting after 5.5 minutes (the server allows 5), counted once the first AI call is sent
 
 let timer = null;
 let currentId = null;

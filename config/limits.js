@@ -60,10 +60,11 @@ export const ragSettings = {
 
 // Analysis engine timing and the free-tier Gemini allowance.
 export const engineSettings = {
-  layerTimeoutMs: 40_000,
-  reportTimeoutMs: 150_000,
+  // Thinking models can take over 40 seconds on a large JSON answer, so each step gets 90.
+  layerTimeoutMs: 90_000,
+  reportTimeoutMs: 300_000,
   pollIntervalMs: 1500,
-  pollMaxMs: 180_000,
+  pollMaxMs: 330_000,
   geminiMaxRpm: intFromEnv("GEMINI_MAX_RPM", 5),
   geminiDailyLimit: intFromEnv("GEMINI_DAILY_LIMIT", 20),
   // true when the Gemini key belongs to a Cloud project with billing. Changes the data-use notice.

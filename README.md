@@ -53,6 +53,7 @@ Without a key and model, every report comes from the rule-based mock and is labe
 | `GEMINI_MODEL` | empty | Model for the four analysis calls |
 | `EMBEDDING_MODEL` | empty | Model for embeddings |
 | `GEMINI_TEMPERATURE` | unset | Leave unset for Gemini 3 models; 0.2 for older ones |
+| `GEMINI_THINKING_LEVEL` | unset | `low`, `medium` or `high` for models that think before answering. `low` is fastest. Unset sends nothing |
 | `GEMINI_MAX_RPM` | 5 | Requests per minute allowed by your quota |
 | `GEMINI_DAILY_LIMIT` | 20 | Requests per day allowed by your quota |
 | `GEMINI_PAID_TIER` | false | `true` only for a key in a Cloud project with billing; changes the data-use notice |
@@ -77,7 +78,7 @@ Without a key and model, every report comes from the rule-based mock and is labe
 
 ## The four layers and the system instruction
 
-Four model calls in order: (1) ethical theories, (2) NIST AI RMF and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) synthesis of the first three. Each call sends a JSON schema from `server/services/schemas.js`, and the reply is checked against the same schema. Each call has a 40 second timeout, JSON repair and one retry; the whole report has 150 seconds from its first call. If any layer still fails, the whole report comes from `mockAnalyzer.js`; live and mock are never mixed. Every Gemini call waits its turn in one queue in `llm.js` that stays under `GEMINI_MAX_RPM`, and a daily-limit reply gives a labelled mock report.
+Four model calls in order: (1) ethical theories, (2) NIST AI RMF and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) synthesis of the first three. Each call sends a JSON schema from `server/services/schemas.js`, and the reply is checked against the same schema. Each call has a 90 second timeout, JSON repair and one retry; the whole report has 300 seconds from its first call. `GEMINI_THINKING_LEVEL` can lower how much a thinking model reasons before answering, which makes it faster. If any layer still fails, the whole report comes from `mockAnalyzer.js`; live and mock are never mixed. Every Gemini call waits its turn in one queue in `llm.js` that stays under `GEMINI_MAX_RPM`, and a daily-limit reply gives a labelled mock report.
 
 System instruction, used as written:
 
@@ -155,7 +156,7 @@ One SQLite file (`data/ethos.sqlite`, WAL mode, foreign keys on). Tables are cre
 
 - Inputs: title 3 to 120 characters, description up to 3,000, Quick Check text up to 5,000, a whole case up to 5,000, up to 10 tags.
 - One running analysis per user, 10 analyses per hour, newest 100 reports kept.
-- Gemini: free quota is small. With the defaults (20 requests a day, 4 per report) that is 5 live reports a day. Each report takes up to 150 seconds.
+- Gemini: free quota is small. With the defaults (20 requests a day, 4 per report) that is 5 live reports a day. Each report takes up to 300 seconds.
 - The AI can be wrong, scores are estimates, and the knowledge base is a set of summaries that may be incomplete. The EU AI Act tier is an indication for lawyers, not a legal conclusion.
 
 ## Commands

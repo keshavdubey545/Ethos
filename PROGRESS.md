@@ -100,6 +100,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - README written in full (architecture, setup, environment, RAG, layers, scoring, frameworks, tables, security, hosting, limits, 16 questions and answers). DEMO.md, CLAUDE.md and TESTS.md updated.
 - Final run: `npm install`, `npm run ingest` (7 documents, 37 passages, 0 embeddings), `npm test` 88 of 88, `npm run check:contrast` 61 of 61, link check as above, server running at http://localhost:3000.
 
+## After phase 7: live deploy fixes
+
+- Palette changed to peach and plum with a warm dark theme (owner's choice). Static files now revalidate on every visit, so deploys show at once.
+- Live deploy on Render: reports fell back to mock with "Layer 1 failed twice: The AI model took too long to answer." `gemini-3.8-flash` did not answer within 40 seconds. Each step now has 90 seconds and a report 300; the browser waits 5.5 minutes; `GEMINI_THINKING_LEVEL` (for example `low`) is sent as `thinkingConfig` to make thinking models answer faster. Not yet confirmed against the real model.
+
 ## Unverified or open
 
 - No real Gemini call has been made: there is no key on this machine. The live path is tested only with stub clients. `npm run demo:check` makes one real generation and one real embedding call once a key is set.
