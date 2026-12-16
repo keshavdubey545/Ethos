@@ -72,7 +72,7 @@
               <div><h4>What happens</h4><p>Passages and their numbers are saved in {{brand.name}}'s database, with the name of the model that made the numbers.</p></div>
               <div><h4>Why it matters</h4><p>Numbers from different models cannot be compared, so when the model changes, every passage is redone. Unchanged files are left alone.</p></div>
             </div>
-            <details class="pipeline__tech"><summary>Technical detail</summary><p>SQLite, table <code>kb_chunks</code>: text, heading, source link, the numbers, the model name and the number of dimensions. Each file's hash is stored, so a second ingest redoes only what changed.</p></details>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>MongoDB, collection <code>kb_chunks</code>: text, heading, source link, the numbers, the model name and the number of dimensions. Each file's hash is stored, so a second ingest redoes only what changed.</p></details>
           </section>
           <section class="pipeline__panel" role="tabpanel" id="stage-5" aria-labelledby="stage-tab-5" tabindex="0">
             <h3 class="pipeline__title">Retrieve the passages closest to the case</h3>

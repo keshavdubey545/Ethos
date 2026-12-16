@@ -36,7 +36,7 @@
         <h2 class="headline" id="stored-title">What is stored, where, and how to delete it.</h2>
       </div>
       <div class="split__body prose">
-        <p>Everything is kept in one SQLite database file on the server that runs {{brand.name}}.</p>
+        <p>Everything is kept in one MongoDB database used by the server that runs {{brand.name}}.</p>
         <div class="table-wrap">
           <table class="data-table">
             <caption class="visually-hidden">Information {{brand.name}} stores</caption>
@@ -49,7 +49,8 @@
             </tbody>
           </table>
         </div>
-        <p>A deleted report is removed from the database. Copies of the database made before a software upgrade may still hold it until those copies are removed.</p>
+        <p>A deleted report is removed from the database. Backups kept by the database host may still hold it until they expire.</p>
+        <p>An uploaded document is read in the server's memory to take out its text, and the file is then discarded. It is never written to disk or to the database. Only the text you choose to analyse is stored, as part of the report, together with the file's name.</p>
         <p>Your browser keeps a few things on your own device: your theme choice, whether the workspace sidebar is collapsed, and an unsent case draft until you submit it. Signing in sets one cookie, <code>ethos_session</code>, which only the server can read. There are no analytics or advertising cookies.</p>
       </div>
     </div>

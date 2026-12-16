@@ -57,6 +57,13 @@ export function createRateLimiters() {
       keyGenerator: (req) => `user:${req.user.id}`,
       message: "Too many requests. Slow down for a moment.",
     }),
+    // Per signed-in user. Reading a large PDF takes real work, so uploads have their own limit.
+    uploads: makeLimiter({
+      windowMs: HOUR,
+      limit: limits.uploadsPerHour,
+      keyGenerator: (req) => `user:${req.user.id}`,
+      message: "You have reached the hourly limit for uploads. Try again later.",
+    }),
     contact: makeLimiter({
       windowMs: HOUR,
       limit: limits.contactPerHour,

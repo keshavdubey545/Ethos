@@ -46,7 +46,7 @@ function header(data, report) {
       el("div", { class: "report__badges" }, sourceBadge(report.source, report.modelName), groundingBadge(report)),
       el("p", { class: "report__limits" }, LIMITATIONS),
       report.notice ? el("p", { class: "report__notice" }, report.notice) : null,
-      el("p", { class: "report__meta muted tabular" }, `Report ${report.reportId} · ${formatDateTime(report.createdAt)}`),
+      el("p", { class: "report__meta muted tabular" }, `Report ${report.reportId} · ${formatDateTime(report.createdAt)}${report.case?.fileName ? ` · From the uploaded file ${report.case.fileName}` : ""}`),
     ),
     el("div", { class: "report__actions" }, presentButton(data), el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close")),
   );

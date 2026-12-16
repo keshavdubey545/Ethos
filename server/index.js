@@ -19,6 +19,7 @@ import { reportsRouter } from "./routes/reports.js";
 import { exportRouter } from "./routes/export.js";
 import { knowledgeRouter } from "./routes/knowledge.js";
 import { contactRouter } from "./routes/contact.js";
+import { documentsRouter } from "./routes/documents.js";
 import { embedMissingPassages, syncKnowledgeFiles } from "./services/ingest.js";
 import { createLlm } from "./services/llm.js";
 import { createEmbedder } from "./services/embedder.js";
@@ -95,6 +96,7 @@ function mountApi(app, limiters) {
   app.use("/api", analyzeRouter(limiters));
   app.use("/api", reportsRouter());
   app.use("/api", exportRouter());
+  app.use("/api", documentsRouter(limiters));
   app.use("/api", apiNotFound);
 }
 
@@ -140,7 +142,10 @@ export function createApp(options = {}) {
   // Requests wait until the indexes and knowledge base are ready (a moment after start).
   app.use((req, res, next) => app.locals.ready.then(() => next(), next));
   app.use(cookieParser());
-  app.use(express.json({ limit: inputLimits.bodyLimit }));
+  // Request bodies are small, except the one route that carries an uploaded document.
+  const uploadJson = express.json({ limit: inputLimits.uploadBodyLimit });
+  const smallJson = express.json({ limit: inputLimits.bodyLimit });
+  app.use((req, res, next) => (req.path === "/api/documents/extract" ? uploadJson : smallJson)(req, res, next));
 
   serveFonts(app);
   // The browser reads framework facts from the same file as the server, so they live in one place.

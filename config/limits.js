@@ -20,7 +20,8 @@ export const inputLimits = {
   titleMax: 120,
   descriptionMin: 10,
   descriptionMax: 3000,
-  quickCheckMax: 5000,
+  // Room for the text of an uploaded document, which the person reviews before analysing.
+  quickCheckMax: 15000,
   combinedCaseMax: 5000,
   listItems: 10,
   listItemMax: 100,
@@ -33,7 +34,11 @@ export const inputLimits = {
   emailMax: 254,
   passwordMinChars: 8,
   passwordMaxBytes: 72, // bcrypt ignores anything past 72 bytes
-  bodyLimit: "50kb",
+  bodyLimit: "100kb",
+  // Uploads: the file itself, and the JSON body that carries it as base64 (about a third larger).
+  uploadMaxBytes: 5 * 1024 * 1024,
+  uploadBodyLimit: "8mb",
+  fileNameMax: 200,
 };
 
 // Rate limits, read when the app is built so tests can change them.
@@ -45,6 +50,7 @@ export function readRateLimits() {
     signupsPerHour: intFromEnv("RATE_SIGNUPS_PER_HOUR", 60),
     analysesPerHour: intFromEnv("RATE_ANALYSES_PER_HOUR", 10),
     readsPerMinute: intFromEnv("RATE_READS_PER_MIN", 120),
+    uploadsPerHour: intFromEnv("RATE_UPLOADS_PER_HOUR", 30),
     contactPerHour: intFromEnv("RATE_CONTACT_PER_HOUR", 5),
   };
 }

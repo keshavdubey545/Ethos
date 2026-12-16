@@ -205,8 +205,8 @@ describe("9. Input limits", () => {
     expect(res.body.user.name).toBe("Ana");
   });
 
-  it("bodies over 50kb are refused", async () => {
-    const res = await register(makeTestApp(), "big@example.com", { name: "x".repeat(60 * 1024) });
+  it("bodies over 100kb are refused (only the upload route allows more)", async () => {
+    const res = await register(makeTestApp(), "big@example.com", { name: "x".repeat(110 * 1024) });
     expect(res.status).toBe(413);
   });
 });

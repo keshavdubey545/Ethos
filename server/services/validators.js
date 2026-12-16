@@ -154,10 +154,15 @@ function validateQuickCheck(body) {
   if (domain.error) return { error: { field: "domain", message: domain.error } };
   const firstLine = text.value.split("\n")[0];
   const title = firstLine.length > 60 ? `${firstLine.slice(0, 57).trimEnd()}...` : firstLine;
+  const fileName = cleanText(body.fileName, "the file name", { max: inputLimits.fileNameMax });
+  if (fileName.error) return { error: { field: "file", message: fileName.error } };
   const caseData = { mode: "quick", contentType: body.contentType, domain: domain.value, text: text.value };
+  // The name of the uploaded document the text came from, kept so the report can show it.
+  if (fileName.value) caseData.fileName = fileName.value;
   return {
     value: {
       mode: "quick",
+      fileName: fileName.value || null,
       title: title.length >= inputLimits.titleMin ? title : `Quick Check: ${CONTENT_TYPES[body.contentType]}`,
       domain: domain.value,
       contentType: body.contentType,
@@ -234,6 +239,7 @@ export function caseToText(caseData) {
   if (caseData.mode === "quick") {
     const lines = [`Content type: ${CONTENT_TYPES[caseData.contentType]}`];
     if (caseData.domain) lines.push(`Domain: ${caseData.domain}`);
+    if (caseData.fileName) lines.push(`Uploaded file: ${caseData.fileName}`);
     return `${lines.join("\n")}\n\nText:\n${caseData.text}`;
   }
   const rows = [
