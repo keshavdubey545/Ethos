@@ -42,20 +42,25 @@ async function retrieveForAllLayers(db, embedder, caseText, log) {
     let queryVector = null;
     if (embedder?.isConfigured()) {
       try {
-        [queryVector] = await embedder.embedTexts([caseText], "query", () => recordAiCall(db, "embedding"));
+        [queryVector] = await embedder.embedTexts([caseText], "query", () => countCall(db, "embedding"));
       } catch (error) {
         if (log) console.warn(`[retrieval] case embedding failed, using keywords: ${error.message}`);
       }
     }
     const byLayer = {};
     for (const layer of [1, 2, 3, 4]) {
-      byLayer[layer] = retrieve(db, { queryText: caseText, queryVector, embeddingModel: embedder?.modelName ?? null, layer, log }).passages;
+      byLayer[layer] = (await retrieve(db, { queryText: caseText, queryVector, embeddingModel: embedder?.modelName ?? null, layer, log })).passages;
     }
     return byLayer;
   } catch (error) {
     if (log) console.warn(`[retrieval] failed, continuing without sources: ${error.message}`);
     return { 1: [], 2: [], 3: [], 4: [] };
   }
+}
+
+// Counts one AI call for today. Counting must never stop an analysis, so a failed write is ignored.
+export function countCall(db, kind) {
+  recordAiCall(db, kind).catch(() => {});
 }
 
 // Runs one layer: ask, check, and ask once more if the reply is unusable.
@@ -78,10 +83,13 @@ async function runLayer(llm, layer, prompt, allowedIds, budget, hooks) {
 // Runs the four live layers in order. Layer 4 receives the checked results of layers 1 to 3.
 async function runLiveLayers(db, llm, reportId, caseText, passagesByLayer) {
   const budget = createTimeBudget();
-  const hooks = { onWaiting: (waiting) => setWaiting(db, reportId, waiting), onSend: () => recordAiCall(db, "generation") };
+  const hooks = {
+    onWaiting: (waiting) => setWaiting(db, reportId, waiting).catch(() => {}),
+    onSend: () => countCall(db, "generation"),
+  };
   const results = {};
   for (const layer of [1, 2, 3, 4]) {
-    setLayer(db, reportId, layer);
+    await setLayer(db, reportId, layer);
     const earlier = layer === 4 ? { theories: results[1].theories, ...results[2], ...results[3] } : null;
     const passages = passagesByLayer[layer];
     const prompt = layerPrompt(layer, caseText, passages, earlier);
@@ -186,7 +194,7 @@ export async function runAnalysis(db, services, reportId, input) {
   const { llm, embedder, log = false } = services;
   try {
     const caseText = caseToText(input.case);
-    setLayer(db, reportId, 0);
+    await setLayer(db, reportId, 0);
     const passagesByLayer = await retrieveForAllLayers(db, embedder, caseText, log);
     let layers = null;
     let notice = null;
@@ -210,21 +218,30 @@ export async function runAnalysis(db, services, reportId, input) {
       passagesByLayer,
       notice,
     });
-    completeReport(db, reportId, report);
+    await completeReport(db, reportId, report);
     return report;
   } catch (error) {
     if (log) console.error(`[analysis] ${reportId} failed: ${error.message}`);
-    failReport(db, reportId, "The analysis could not be completed. Try again.");
+    await failReport(db, reportId, "The analysis could not be completed. Try again.").catch(() => {});
     return null;
   }
 }
 
 // Saves a new report as running and starts its analysis in the background.
 // Returns the id at once, and `done`, a promise that settles when the analysis ends (used by tests).
-export function startAnalysis(db, services, userId, input) {
+export async function startAnalysis(db, services, userId, input) {
   const id = newReportId();
-  insertReport(db, { id, userId, title: input.title, inputText: input.inputText, case: input.case, contentType: input.contentType, domain: input.domain });
-  pruneReports(db, userId, engineSettings.reportsKeptPerUser);
+  await insertReport(db, {
+    id,
+    userId,
+    title: input.title,
+    inputText: input.inputText,
+    case: input.case,
+    contentType: input.contentType,
+    domain: input.domain,
+    fileName: input.fileName,
+  });
+  await pruneReports(db, userId, engineSettings.reportsKeptPerUser);
   const done = runAnalysis(db, services, id, input);
   return { id, done };
 }

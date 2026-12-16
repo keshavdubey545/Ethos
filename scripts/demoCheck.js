@@ -2,19 +2,15 @@
 // PASS, WARN (works, but worth fixing) or FAIL (fix before the demo), each with how to fix it.
 // With a key set it makes one real generation call and one real embedding call and times them.
 import "dotenv/config";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { frameworks } from "../config/frameworks.js";
 import { engineSettings, readRateLimits } from "../config/limits.js";
-import { openDatabase } from "../server/db/database.js";
+import { COLLECTIONS, openDatabase, prepareDatabase } from "../server/db/database.js";
 import { aiUsageToday, chunksNeedingEmbedding, countChunks, recordAiCall } from "../server/db/knowledge.js";
 import { isPlaceholderSecret } from "../server/middleware/requireAuth.js";
 import { createEmbedder } from "../server/services/embedder.js";
 import { createLlm, createTimeBudget } from "../server/services/llm.js";
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CALLS_PER_REPORT = 4; // one report makes four generation calls
+const CALLS_PER_REPORT = 5; // one report makes five generation calls, one per analysis step
 const STALE_DAYS = 90;
 const results = [];
 
@@ -34,29 +30,36 @@ function checkEnvironment() {
   } else report("PASS", "JWT_SECRET", "set");
 }
 
-// Opens the database and makes sure it can be written to.
-function checkDatabase() {
-  const databasePath = process.env.DATABASE_PATH ?? path.join(rootDir, "data", "ethos.sqlite");
+// Connects to MongoDB and makes sure it can be written to.
+async function checkDatabase() {
+  const uri = (process.env.MONGODB_URI ?? "").trim();
+  if (!uri) {
+    report("FAIL", "Database", "MONGODB_URI is not set", "Create a free MongoDB Atlas cluster and put its connection string in MONGODB_URI.");
+    return null;
+  }
+  const { client, db } = openDatabase(uri, process.env.MONGODB_DB ?? "ethos");
   try {
-    fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-    const db = openDatabase(databasePath);
-    // Taking the write lock and letting it go proves writes are possible without changing anything.
-    db.exec("BEGIN IMMEDIATE; ROLLBACK;");
-    report("PASS", "Database", `writable at ${databasePath}`);
-    return db;
+    await prepareDatabase(db);
+    // Writing and deleting one small record proves writes work without leaving anything behind.
+    const probe = db.collection(COLLECTIONS.counters);
+    await probe.insertOne({ _id: "demo-check-probe" });
+    await probe.deleteOne({ _id: "demo-check-probe" });
+    report("PASS", "Database", `connected and writable (database "${db.databaseName}")`);
+    return { client, db };
   } catch (error) {
-    report("FAIL", "Database", `cannot open or write ${databasePath} (${error.message})`, "Check that the data folder exists and this user may write to it, or set DATABASE_PATH.");
+    report("FAIL", "Database", `cannot connect or write (${error.message})`, "Check MONGODB_URI, the database user's password, and that Atlas Network Access allows this machine.");
+    await client.close();
     return null;
   }
 }
 
 // The knowledge base: passages loaded, and embedded with the current model.
-function checkKnowledge(db) {
-  const passages = countChunks(db);
+async function checkKnowledge(db) {
+  const passages = await countChunks(db);
   if (passages === 0) return report("FAIL", "Knowledge base", "no passages", "Run npm run ingest.");
   const model = process.env.EMBEDDING_MODEL;
   if (!model) return report("WARN", "Knowledge base", `${passages} passages, no embeddings (keyword search only)`, "Set EMBEDDING_MODEL and run npm run ingest.");
-  const missing = chunksNeedingEmbedding(db, model).length;
+  const missing = (await chunksNeedingEmbedding(db, model)).length;
   if (missing > 0) return report("FAIL", "Knowledge base", `${missing} of ${passages} passages have no embedding from ${model}`, "Run npm run ingest.");
   report("PASS", "Knowledge base", `${passages} passages, all embedded with ${model}`);
 }
@@ -78,7 +81,7 @@ async function checkGeneration(db) {
     schema: { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"] },
   };
   try {
-    const { value, seconds } = await timed(() => llm.generate(request, createTimeBudget(), { onSend: () => recordAiCall(db, "generation") }));
+    const { value, seconds } = await timed(() => llm.generate(request, createTimeBudget(), { onSend: () => recordAiCall(db, "generation").catch(() => {}) }));
     const parsed = JSON.parse(value);
     if (parsed.ok !== true) return report("FAIL", "Generation call", `answered in ${seconds}s but not as expected: ${value.slice(0, 80)}`, "Check that GEMINI_MODEL supports JSON output.");
     report("PASS", "Generation call", `${llm.modelName} answered in ${seconds}s`);
@@ -92,7 +95,7 @@ async function checkEmbedding(db) {
   const embedder = createEmbedder();
   if (!embedder.isConfigured()) return report("FAIL", "Embedding call", "NOT RUN: no key or no EMBEDDING_MODEL", "Set GEMINI_API_KEY and EMBEDDING_MODEL.");
   try {
-    const { value, seconds } = await timed(() => embedder.embedTexts(["connection test"], "query", () => recordAiCall(db, "embedding")));
+    const { value, seconds } = await timed(() => embedder.embedTexts(["connection test"], "query", () => recordAiCall(db, "embedding").catch(() => {})));
     report("PASS", "Embedding call", `${embedder.modelName} answered in ${seconds}s with ${value[0].length} numbers`);
   } catch (error) {
     report("FAIL", "Embedding call", error.message, "Check the key and the embedding model name in Google AI Studio.");
@@ -113,12 +116,6 @@ function checkRateLimits() {
   }
 }
 
-// Storage that survives a restart.
-function checkStorage() {
-  if (process.env.PERSISTENT_STORAGE === "true") return report("PASS", "PERSISTENT_STORAGE", "true");
-  report("FAIL", "PERSISTENT_STORAGE", "not \"true\"", "Use a host or disk that keeps data/ across restarts, then set PERSISTENT_STORAGE=true.");
-}
-
 // Framework facts must have been checked recently.
 function checkFrameworkDates() {
   const now = Date.now();
@@ -128,8 +125,8 @@ function checkFrameworkDates() {
 }
 
 // Today's AI usage and how many reports the rest of today's allowance covers.
-function printUsage(db) {
-  const usage = aiUsageToday(db);
+async function printUsage(db) {
+  const usage = await aiUsageToday(db);
   const limit = engineSettings.geminiDailyLimit;
   const left = Math.max(0, limit - usage.generation_calls);
   const reports = Math.floor(left / CALLS_PER_REPORT);
@@ -141,16 +138,17 @@ function printUsage(db) {
 async function main() {
   console.log("Ethos demo check\n");
   checkEnvironment();
-  const db = checkDatabase();
+  const connection = await checkDatabase();
+  const db = connection?.db;
   if (db) {
-    checkKnowledge(db);
+    await checkKnowledge(db);
     await checkGeneration(db);
     await checkEmbedding(db);
   }
   checkRateLimits();
-  checkStorage();
   checkFrameworkDates();
-  if (db) printUsage(db);
+  if (db) await printUsage(db);
+  await connection?.client.close();
   const failed = results.filter((r) => r === "FAIL").length;
   const warned = results.filter((r) => r === "WARN").length;
   console.log(`\n${failed} failed, ${warned} warnings, ${results.length - failed - warned} passed.`);

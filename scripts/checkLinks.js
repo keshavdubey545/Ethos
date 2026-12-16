@@ -3,7 +3,6 @@
 // here on a temporary database. External links are requested once each. Some official sites
 // refuse automated requests; those are reported as "check by hand", not as broken.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworks, theories } from "../config/frameworks.js";
@@ -19,13 +18,13 @@ process.env.NODE_ENV = "test";
 process.env.JWT_SECRET ??= "link-check-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
 process.env.GEMINI_API_KEY = "";
 process.env.EMBEDDING_MODEL = "";
-const { createApp } = await import("../server/index.js");
+const { createApp, startMemoryMongo } = await import("../server/index.js");
 const { pages } = await import("../server/routes/pages.js");
 
 // Starts the app on a free port with an empty temporary database. Returns its address and server.
 async function startApp() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ethos-links-"));
-  const app = createApp({ databasePath: path.join(dir, "links.sqlite") });
+  const app = createApp({ mongoUri: await startMemoryMongo() });
+  await app.locals.ready;
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
@@ -146,3 +145,5 @@ async function main() {
 }
 
 await main();
+// The temporary MongoDB runs as a separate program; ending here stops it too.
+process.exit();

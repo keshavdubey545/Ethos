@@ -56,12 +56,12 @@ export function clearSessionCookie(res) {
 }
 
 // Reads the cookie and returns the signed-in user, or null if there is no valid session.
-export function readSessionUser(req) {
+export async function readSessionUser(req) {
   const token = req.cookies?.[SESSION_COOKIE];
   if (!token) return null;
   try {
     const payload = jwt.verify(token, jwtSecret());
-    return findUserById(req.app.locals.db, Number(payload.sub)) ?? null;
+    return (await findUserById(req.app.locals.db, String(payload.sub))) ?? null;
   } catch {
     // Expired, tampered with, or signed with an old secret: treat as signed out.
     return null;
@@ -69,11 +69,15 @@ export function readSessionUser(req) {
 }
 
 // Lets the request through only with a valid session, and puts the user on req.user.
-export function requireAuth(req, res, next) {
-  const user = readSessionUser(req);
-  if (!user) {
-    return res.status(401).json({ error: "unauthorised", message: "Please sign in." });
+export async function requireAuth(req, res, next) {
+  try {
+    const user = await readSessionUser(req);
+    if (!user) {
+      return res.status(401).json({ error: "unauthorised", message: "Please sign in." });
+    }
+    req.user = user;
+    next();
+  } catch (error) {
+    next(error);
   }
-  req.user = user;
-  next();
 }

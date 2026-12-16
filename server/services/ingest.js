@@ -14,6 +14,7 @@ import {
   recordAiCall,
   removeDocumentsNotIn,
   saveDocument,
+  setDocumentHash,
   saveEmbedding,
   updateChunkText,
 } from "../db/knowledge.js";
@@ -35,8 +36,8 @@ function knowledgeFiles(dir) {
 
 // Makes the stored passages of one document match its new passages.
 // Unchanged passages keep their embeddings; changed ones are cleared; missing ones are deleted.
-function syncChunks(db, documentId, passages) {
-  const existing = chunksForDocument(db, documentId);
+async function syncChunks(db, documentId, passages) {
+  const existing = await chunksForDocument(db, documentId);
   const key = (p) => `${p.heading}\u0000${p.part}`;
   const byKey = new Map(existing.map((chunk) => [key(chunk), chunk]));
   const counts = { added: 0, changed: 0, removed: 0 };
@@ -44,53 +45,53 @@ function syncChunks(db, documentId, passages) {
     const withHash = { ...passage, textHash: sha256(passage.text) };
     const old = byKey.get(key(passage));
     if (!old) {
-      insertChunk(db, documentId, withHash);
+      await insertChunk(db, documentId, withHash);
       counts.added += 1;
     } else if (old.text_hash !== withHash.textHash || old.source_link !== passage.sourceLink) {
-      updateChunkText(db, old.id, withHash);
+      await updateChunkText(db, old.id, withHash);
       counts.changed += 1;
     }
     byKey.delete(key(passage));
   }
   for (const leftover of byKey.values()) {
-    deleteChunk(db, leftover.id);
+    await deleteChunk(db, leftover.id);
     counts.removed += 1;
   }
   return counts;
 }
 
 // Reads every knowledge file and stores its passages. Files whose fingerprint has not
-// changed are skipped. Returns a summary of what changed.
-export function syncKnowledgeFiles(db, dir = defaultKnowledgeDir) {
+// changed are skipped. Returns a summary of what changed. Safe to run again: a file is
+// marked as stored (its fingerprint saved) only after its passages are written.
+export async function syncKnowledgeFiles(db, dir = defaultKnowledgeDir) {
   const files = knowledgeFiles(dir);
   const summary = { files: files.length, unchanged: 0, added: 0, changed: 0, removed: 0, skippedTodo: [] };
-  const run = db.transaction(() => {
-    for (const fileName of files) {
-      const text = fs.readFileSync(path.join(dir, fileName), "utf8");
-      const fileHash = sha256(text);
-      if (findDocument(db, fileName)?.file_hash === fileHash) {
-        summary.unchanged += 1;
-        continue;
-      }
-      const { meta, passages, skipped } = chunkKnowledgeFile(text);
-      const documentId = saveDocument(db, {
-        fileName,
-        title: meta.title ?? fileName,
-        sourceUrl: meta.source_url ?? null,
-        licenseNote: meta.license_note ?? null,
-        version: meta.version ?? null,
-        retrievedOn: meta.retrieved_on ?? null,
-        fileHash,
-      });
-      const counts = syncChunks(db, documentId, passages);
-      summary.added += counts.added;
-      summary.changed += counts.changed;
-      summary.removed += counts.removed;
-      summary.skippedTodo.push(...skipped.map((heading) => `${fileName}: ${heading}`));
+  for (const fileName of files) {
+    const text = fs.readFileSync(path.join(dir, fileName), "utf8");
+    const fileHash = sha256(text);
+    if ((await findDocument(db, fileName))?.file_hash === fileHash) {
+      summary.unchanged += 1;
+      continue;
     }
-    summary.removedDocuments = removeDocumentsNotIn(db, files);
-  });
-  run();
+    const { meta, passages, skipped } = chunkKnowledgeFile(text);
+    const documentId = await saveDocument(db, {
+      fileName,
+      title: meta.title ?? fileName,
+      sourceUrl: meta.source_url ?? null,
+      licenseNote: meta.license_note ?? null,
+      version: meta.version ?? null,
+      retrievedOn: meta.retrieved_on ?? null,
+      fileHash: null, // set after the passages are stored
+    });
+    const counts = await syncChunks(db, documentId, passages);
+    // Only now record the fingerprint, so a run that stops half way is redone next time.
+    await setDocumentHash(db, documentId, fileHash);
+    summary.added += counts.added;
+    summary.changed += counts.changed;
+    summary.removed += counts.removed;
+    summary.skippedTodo.push(...skipped.map((heading) => `${fileName}: ${heading}`));
+  }
+  summary.removedDocuments = await removeDocumentsNotIn(db, files);
   return summary;
 }
 
@@ -103,18 +104,16 @@ export function passageTextForSearch(chunk) {
 // If EMBEDDING_MODEL changed, every passage qualifies, because vectors from different models cannot be compared.
 export async function embedMissingPassages(db, embedder) {
   if (!embedder?.isConfigured()) return { embedded: 0, skipped: "no embedding model or key" };
-  const pending = chunksNeedingEmbedding(db, embedder.modelName);
+  const pending = await chunksNeedingEmbedding(db, embedder.modelName);
   if (pending.length === 0) return { embedded: 0 };
-  const vectors = await embedder.embedTexts(pending.map(passageTextForSearch), "document", () => recordAiCall(db, "embedding"));
-  db.transaction(() => {
-    pending.forEach((chunk, index) => saveEmbedding(db, chunk.id, vectors[index], embedder.modelName));
-  })();
+  const vectors = await embedder.embedTexts(pending.map(passageTextForSearch), "document", () => recordAiCall(db, "embedding").catch(() => {}));
+  for (const [index, chunk] of pending.entries()) await saveEmbedding(db, chunk.id, vectors[index], embedder.modelName);
   return { embedded: pending.length };
 }
 
 // Full ingest: store passages, then embed them if a key is present.
 export async function ingestKnowledge(db, { dir = defaultKnowledgeDir, embedder = null } = {}) {
-  const summary = syncKnowledgeFiles(db, dir);
+  const summary = await syncKnowledgeFiles(db, dir);
   summary.embedding = await embedMissingPassages(db, embedder);
   return summary;
 }

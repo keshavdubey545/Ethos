@@ -8,6 +8,7 @@ import express from "express";
 import { brand } from "../../config/brand.js";
 import { engineSettings, inputLimits, ragSettings } from "../../config/limits.js";
 import { readSessionUser } from "../middleware/requireAuth.js";
+import { asyncRoute } from "../middleware/asyncRoute.js";
 
 const viewsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../views");
 
@@ -115,11 +116,11 @@ function sessionValues(user) {
 }
 
 // Sends the styled 404 or 500 page.
-export function sendErrorPage(res, status, req) {
+export async function sendErrorPage(res, status, req) {
   const page = errorPages[status] ?? errorPages[500];
   let user = null;
   try {
-    user = req ? readSessionUser(req) : null;
+    user = req ? await readSessionUser(req) : null;
   } catch {
     // The 500 page must still render even if the database is the thing that failed.
   }
@@ -139,12 +140,12 @@ function redirectFor(route, user) {
 
 // One GET route per page in the list above.
 for (const page of pages) {
-  pagesRouter.get(page.route, (req, res) => {
-    const user = readSessionUser(req);
+  pagesRouter.get(page.route, asyncRoute(async (req, res) => {
+    const user = await readSessionUser(req);
     const redirect = redirectFor(page.route, user);
     if (redirect) return res.redirect(303, redirect);
     const heading = page.title.split(" | ")[0];
     const values = { title: page.title, heading, description: page.description, path: page.route, ...sessionValues(user) };
     res.type("html").send(renderPage(page.view, values));
-  });
+  }));
 }

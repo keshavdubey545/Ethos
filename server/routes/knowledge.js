@@ -1,5 +1,6 @@
 // The knowledge base: public totals, and a search for signed-in users.
 import express from "express";
+import { asyncRoute } from "../middleware/asyncRoute.js";
 import { knowledgeSummary, recordAiCall } from "../db/knowledge.js";
 import { retrieve } from "../services/retriever.js";
 import { validateSearchQuery } from "../services/validators.js";
@@ -7,8 +8,8 @@ import { requireAuth } from "../middleware/requireAuth.js";
 import { sendValidationError } from "../middleware/validate.js";
 
 // GET /api/knowledge: document list and totals only. No private data.
-function summary(req, res) {
-  const { documents, totals } = knowledgeSummary(req.app.locals.db);
+async function summary(req, res) {
+  const { documents, totals } = await knowledgeSummary(req.app.locals.db);
   res.json({
     documents: documents.map((d) => ({
       title: d.title,
@@ -34,12 +35,12 @@ async function search(req, res, next) {
     let queryVector = null;
     if (embedder?.isConfigured()) {
       try {
-        [queryVector] = await embedder.embedTexts([value], "query", () => recordAiCall(db, "embedding"));
+        [queryVector] = await embedder.embedTexts([value], "query", () => recordAiCall(db, "embedding").catch(() => {}));
       } catch {
         queryVector = null; // fall back to keyword search
       }
     }
-    const result = retrieve(db, { queryText: value, queryVector, embeddingModel: embedder?.modelName ?? null, layer: 4 });
+    const result = await retrieve(db, { queryText: value, queryVector, embeddingModel: embedder?.modelName ?? null, layer: 4 });
     res.json({
       method: result.method,
       threshold: result.threshold,
@@ -53,7 +54,7 @@ async function search(req, res, next) {
 // Builds the router. The summary is public; the search needs a session and counts as a read.
 export function knowledgeRouter(limiters) {
   const router = express.Router();
-  router.get("/knowledge", summary);
+  router.get("/knowledge", asyncRoute(summary));
   router.post("/knowledge/search", requireAuth, limiters.reads, search);
   return router;
 }

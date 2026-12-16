@@ -10,7 +10,7 @@ describe("Contact form", () => {
     const app = makeTestApp();
     const res = await request(app).post("/api/contact").send(enquiry);
     expect(res.status).toBe(201);
-    const rows = app.locals.db.prepare("SELECT name, email, company FROM contact_requests").all();
+    const rows = await app.locals.db.collection("contact_requests").find({}, { projection: { _id: 0, name: 1, email: 1, company: 1 } }).toArray();
     expect(rows).toEqual([{ name: "Sam Lee", email: "sam@example.com", company: "Example Ltd" }]);
   });
 
@@ -18,7 +18,7 @@ describe("Contact form", () => {
     const app = makeTestApp();
     const res = await request(app).post("/api/contact").send({ ...enquiry, website: "http://spam.example" });
     expect(res.status).toBe(201);
-    expect(app.locals.db.prepare("SELECT COUNT(*) AS n FROM contact_requests").get().n).toBe(0);
+    expect(await app.locals.db.collection("contact_requests").countDocuments()).toBe(0);
   });
 
   it("checks every field", async () => {

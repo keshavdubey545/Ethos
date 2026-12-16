@@ -4,14 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import { openDatabase } from "../server/db/database.js";
 import { insertReport } from "../server/db/reports.js";
 import { insertUser } from "../server/db/users.js";
 import { chunkKnowledgeFile, splitIntoPassages } from "../server/services/chunker.js";
 import { defaultKnowledgeDir, ingestKnowledge, syncKnowledgeFiles } from "../server/services/ingest.js";
 import { retrieve, selectPassages } from "../server/services/retriever.js";
 import { createEmbedder } from "../server/services/embedder.js";
-import { makeLiveApp, makeTestApp, quickCheck, signedInAgent, tempDatabasePath, waitForReport } from "./helpers.js";
+import { makeLiveApp, makeTestApp, quickCheck, signedInAgent, testDb, waitForReport } from "./helpers.js";
 
 // Counts the "## " headings in every knowledge file except README.md.
 function headingCount(dir) {
@@ -28,19 +27,19 @@ function copyKnowledge() {
   return dir;
 }
 
-// Counts rows in a table.
-const count = (db, table) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
+// Counts the records in a collection.
+const count = (db, collection) => db.collection(collection).countDocuments();
 
 describe("22. Ingest", () => {
-  it("makes one passage per heading, and running it again changes nothing", () => {
-    const db = openDatabase(tempDatabasePath());
-    const first = syncKnowledgeFiles(db);
+  it("makes one passage per heading, and running it again changes nothing", async () => {
+    const db = await testDb();
+    const first = await syncKnowledgeFiles(db);
     expect(first.files).toBe(7);
-    expect(count(db, "kb_chunks")).toBe(headingCount(defaultKnowledgeDir));
-    expect(count(db, "kb_chunks")).toBe(37);
-    const again = syncKnowledgeFiles(db);
+    expect(await count(db, "kb_chunks")).toBe(headingCount(defaultKnowledgeDir));
+    expect(await count(db, "kb_chunks")).toBe(37);
+    const again = await syncKnowledgeFiles(db);
     expect(again).toMatchObject({ unchanged: 7, added: 0, changed: 0, removed: 0 });
-    expect(count(db, "kb_chunks")).toBe(37);
+    expect(await count(db, "kb_chunks")).toBe(37);
   });
 
   it("keeps the title and heading, and takes the Source line out of the text", () => {
@@ -52,13 +51,13 @@ describe("22. Ingest", () => {
     expect(passages.every((p) => !p.text.includes("Source:"))).toBe(true);
   });
 
-  it("skips TODO sections, updates changed sections, removes deleted ones, and leaves users and reports alone", () => {
+  it("skips TODO sections, updates changed sections, removes deleted ones, and leaves users and reports alone", async () => {
     const dir = copyKnowledge();
-    const db = openDatabase(tempDatabasePath());
-    const userId = insertUser(db, { name: "A", email: "a@example.com", passwordHash: "x" }).id;
-    insertReport(db, { id: "r1", userId, title: "Kept", inputText: "text", case: {}, contentType: null, domain: null });
-    db.prepare("UPDATE reports SET status = 'complete' WHERE id = 'r1'").run();
-    syncKnowledgeFiles(db, dir);
+    const db = await testDb();
+    const userId = (await insertUser(db, { name: "A", email: "a@example.com", passwordHash: "x" })).id;
+    await insertReport(db, { id: "r1", userId, title: "Kept", inputText: "text", case: {}, contentType: null, domain: null });
+    await db.collection("reports").updateOne({ _id: "r1" }, { $set: { status: "complete" } });
+    await syncKnowledgeFiles(db, dir);
 
     const file = path.join(dir, "altai.md");
     const original = fs.readFileSync(file, "utf8");
@@ -68,13 +67,14 @@ describe("22. Ingest", () => {
     sections[2] = sections[2].replace("\n", "\nTODO: rewrite this.\n");
     fs.writeFileSync(file, sections.slice(0, -1).join("## "));
 
-    const summary = syncKnowledgeFiles(db, dir);
+    const summary = await syncKnowledgeFiles(db, dir);
     expect(summary.changed).toBe(1);
     expect(summary.removed).toBe(2);
     expect(summary.skippedTodo).toHaveLength(1);
-    expect(count(db, "kb_chunks")).toBe(35);
-    expect(count(db, "users")).toBe(1);
-    expect(db.prepare("SELECT title, status FROM reports").all()).toEqual([{ title: "Kept", status: "complete" }]);
+    expect(await count(db, "kb_chunks")).toBe(35);
+    expect(await count(db, "users")).toBe(1);
+    const reports = await db.collection("reports").find({}, { projection: { _id: 0, title: 1, status: 1 } }).toArray();
+    expect(reports).toEqual([{ title: "Kept", status: "complete" }]);
   });
 
   it("splits only long sections, with overlap", () => {
@@ -86,7 +86,7 @@ describe("22. Ingest", () => {
   });
 
   it("embeds passages with a stub embedder and re-embeds when the model changes", async () => {
-    const db = openDatabase(tempDatabasePath());
+    const db = await testDb();
     const fakeClient = (dims) => ({
       models: { embedContent: async ({ contents }) => ({ embeddings: contents.map(() => ({ values: Array(dims).fill(0.5) })) }) },
     });
@@ -96,17 +96,17 @@ describe("22. Ingest", () => {
     expect(same.embedding.embedded).toBe(0);
     const switched = await ingestKnowledge(db, { embedder: createEmbedder({ client: fakeClient(4), model: "model-b" }) });
     expect(switched.embedding.embedded).toBe(37);
-    expect(db.prepare("SELECT DISTINCT embedding_model, embedding_dimension FROM kb_chunks").all()).toEqual([
-      { embedding_model: "model-b", embedding_dimension: 4 },
-    ]);
+    const chunks = await db.collection("kb_chunks").find().toArray();
+    const kinds = [...new Set(chunks.map((c) => `${c.embedding_model}/${c.embedding_dimension}`))];
+    expect(kinds).toEqual(["model-b/4"]);
   });
 });
 
 describe("23. Retrieval", () => {
-  it("works by keywords without vectors and searches only the layer's sources", () => {
-    const db = openDatabase(tempDatabasePath());
-    syncKnowledgeFiles(db);
-    const result = retrieve(db, { queryText: "Employment recruiting CV screening candidate ranking high-risk Annex III duties", layer: 3 });
+  it("works by keywords without vectors and searches only the layer's sources", async () => {
+    const db = await testDb();
+    await syncKnowledgeFiles(db);
+    const result = await retrieve(db, { queryText: "Employment recruiting CV screening candidate ranking high-risk Annex III duties", layer: 3 });
     expect(result.method).toBe("keyword");
     expect(result.passages.length).toBeGreaterThan(0);
     expect(result.passages[0].fileName).toBe("eu-ai-act.md");
@@ -123,7 +123,14 @@ describe("23. Retrieval", () => {
 
   it("lets the analysis carry on when retrieval fails", async () => {
     const { app } = makeLiveApp();
-    app.locals.db.exec("DROP TABLE kb_chunks");
+    await app.locals.ready;
+    // From now on, reading passages fails, as if that collection were broken.
+    const db = app.locals.db;
+    const realCollection = db.collection.bind(db);
+    db.collection = (name, ...rest) => {
+      if (name === "kb_chunks") throw new Error("passages unavailable");
+      return realCollection(name, ...rest);
+    };
     const agent = await signedInAgent(app);
     const start = await agent.post("/api/analyze").send(quickCheck());
     const done = await waitForReport(agent, start.body.id);

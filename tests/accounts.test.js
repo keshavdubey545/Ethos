@@ -1,9 +1,9 @@
 // Tests 1 to 10 from the build prompt: accounts, sessions and input safety.
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, inject } from "vitest";
 import request from "supertest";
 import { createApp } from "../server/index.js";
 import { insertUser } from "../server/db/users.js";
-import { makeTestApp, sessionCookie, tempDatabasePath } from "./helpers.js";
+import { freshDbName, makeTestApp, readyTestApp, sessionCookie } from "./helpers.js";
 
 const PASSWORD = "correct horse battery";
 
@@ -40,19 +40,29 @@ describe("2. Duplicate email", () => {
     expect(second.body.message).toBe("An account with this email already exists. Sign in instead.");
 
     const db = app.locals.db;
-    const rows = db.prepare("SELECT id, name, email FROM users").all();
-    expect(rows).toEqual([{ id: first.body.user.id, name: "First", email: "ana@example.com" }]);
+    const rows = await db.collection("users").find({}, { projection: { name: 1, email: 1 } }).toArray();
+    expect(rows).toEqual([{ _id: first.body.user.id, name: "First", email: "ana@example.com" }]);
     const login = await request(app).post("/api/auth/login").send({ email: "ana@example.com", password: PASSWORD });
     expect(login.status).toBe(200);
   });
 });
 
 describe("3. Database constraint", () => {
-  it("blocks a duplicate even without the route's own check", () => {
-    const app = makeTestApp();
+  it("blocks a duplicate even without the route's own check", async () => {
+    const app = await readyTestApp();
     const db = app.locals.db;
-    insertUser(db, { name: null, email: "dup@example.com", passwordHash: "x" });
-    expect(() => insertUser(db, { name: null, email: "dup@example.com", passwordHash: "y" })).toThrow(/UNIQUE/);
+    await insertUser(db, { name: null, email: "dup@example.com", passwordHash: "x" });
+    await expect(insertUser(db, { name: null, email: "dup@example.com", passwordHash: "y" })).rejects.toMatchObject({ code: 11000 });
+  });
+
+  it("keeps accounts when the server restarts against the same database", async () => {
+    const dbName = freshDbName();
+    const first = makeTestApp({ dbName });
+    await register(first, "kept@example.com");
+    await first.locals.close();
+    const restarted = makeTestApp({ dbName });
+    const login = await request(restarted).post("/api/auth/login").send({ email: "kept@example.com", password: PASSWORD });
+    expect(login.status).toBe(200);
   });
 });
 
@@ -130,14 +140,26 @@ describe("8. Production secret", () => {
     process.env.NODE_ENV = "production";
     for (const secret of ["change-me", "", "short"]) {
       process.env.JWT_SECRET = secret;
-      expect(() => createApp({ databasePath: tempDatabasePath() })).toThrow(/JWT_SECRET/);
+      expect(() => createApp({ mongoUri: inject("mongoUri"), dbName: freshDbName() })).toThrow(/JWT_SECRET/);
     }
   });
 
   it("starts with a real secret", () => {
     process.env.NODE_ENV = "production";
     process.env.JWT_SECRET = "a-real-secret-that-is-long-enough-0123456789";
-    expect(() => createApp({ databasePath: tempDatabasePath() })).not.toThrow();
+    expect(() => createApp({ mongoUri: inject("mongoUri"), dbName: freshDbName() })).not.toThrow();
+  });
+
+  it("refuses to start in production without MONGODB_URI", () => {
+    process.env.NODE_ENV = "production";
+    process.env.JWT_SECRET = "a-real-secret-that-is-long-enough-0123456789";
+    const savedUri = process.env.MONGODB_URI;
+    delete process.env.MONGODB_URI;
+    try {
+      expect(() => createApp({ dbName: freshDbName() })).toThrow(/MONGODB_URI/);
+    } finally {
+      if (savedUri !== undefined) process.env.MONGODB_URI = savedUri;
+    }
   });
 });
 

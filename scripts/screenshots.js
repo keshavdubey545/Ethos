@@ -5,7 +5,6 @@
 // mock report, so it never touches real accounts or reports.
 import crypto from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -21,13 +20,13 @@ process.env.NODE_ENV = "test";
 process.env.JWT_SECRET ??= crypto.randomBytes(48).toString("hex");
 process.env.GEMINI_API_KEY = "";
 process.env.EMBEDDING_MODEL = "";
-const { createApp } = await import("../server/index.js");
+const { createApp, startMemoryMongo } = await import("../server/index.js");
 const { pages } = await import("../server/routes/pages.js");
 
 // Starts the app on a free port with an empty temporary database.
 async function startApp() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ethos-shots-"));
-  const app = createApp({ databasePath: path.join(dir, "shots.sqlite") });
+  const app = createApp({ mongoUri: await startMemoryMongo() });
+  await app.locals.ready;
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
@@ -122,3 +121,5 @@ async function main() {
 }
 
 await main();
+// The temporary MongoDB runs as a separate program; ending here stops it too.
+process.exit();

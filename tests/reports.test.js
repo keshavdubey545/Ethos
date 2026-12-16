@@ -1,11 +1,10 @@
 // Tests 25 to 28: report ownership, the library, Markdown export and interrupted reports.
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import { openDatabase } from "../server/db/database.js";
 import { insertReport } from "../server/db/reports.js";
 import { insertUser } from "../server/db/users.js";
 import { escapeMarkdown } from "../server/services/exporters.js";
-import { fullCase, makeLiveApp, makeTestApp, quickCheck, signedInAgent, tempDatabasePath, waitForReport } from "./helpers.js";
+import { freshDbName, fullCase, makeLiveApp, makeTestApp, quickCheck, signedInAgent, waitForReport } from "./helpers.js";
 
 // Starts an analysis and waits for it.
 async function finishedReport(agent, body = quickCheck()) {
@@ -30,20 +29,30 @@ describe("25. Ownership", () => {
 });
 
 // Adds finished reports straight to the database, oldest first, for library tests.
-function seedReports(db, userId, total) {
+async function seedReports(db, userId, total) {
   for (let i = 1; i <= total; i += 1) {
-    insertReport(db, { id: `seed-${i}`, userId, title: `Seeded case ${i}`, inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: i % 2 ? "finance" : "hiring" });
+    await insertReport(db, { id: `seed-${i}`, userId, title: `Seeded case ${i}`, inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: i % 2 ? "finance" : "hiring" });
     const createdAt = new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString();
-    db.prepare("UPDATE reports SET status = 'failed', overall_score = ?, created_at = ? WHERE id = ?").run(i % 100, createdAt, `seed-${i}`);
+    await db.collection("reports").updateOne({ _id: `seed-${i}` }, { $set: { status: "failed", overall_score: i % 100, created_at: createdAt } });
   }
+}
+
+// The id of the one user in a test database.
+async function onlyUserId(db) {
+  return (await db.collection("users").findOne())._id;
+}
+
+// The id of the user with this email.
+async function userIdFor(db, email) {
+  return (await db.collection("users").findOne({ email }))._id;
 }
 
 describe("26. Case Library", () => {
   it("pages newest first, filters, and deletes", async () => {
     const app = makeTestApp();
     const agent = await signedInAgent(app);
-    const userId = app.locals.db.prepare("SELECT id FROM users").get().id;
-    seedReports(app.locals.db, userId, 25);
+    const userId = await onlyUserId(app.locals.db);
+    await seedReports(app.locals.db, userId, 25);
 
     const first = await agent.get("/api/reports");
     expect(first.body).toMatchObject({ total: 25, limit: 20, offset: 0 });
@@ -65,8 +74,8 @@ describe("26. Case Library", () => {
   it("keeps only the newest 100 reports per user", async () => {
     const app = makeTestApp();
     const agent = await signedInAgent(app);
-    const userId = app.locals.db.prepare("SELECT id FROM users").get().id;
-    seedReports(app.locals.db, userId, 100);
+    const userId = await onlyUserId(app.locals.db);
+    await seedReports(app.locals.db, userId, 100);
     const done = await finishedReport(agent);
     const list = await agent.get("/api/reports?limit=50");
     expect(list.body.total).toBe(100);
@@ -107,14 +116,16 @@ describe("27. Markdown export", () => {
 });
 
 describe("28. Interrupted reports", () => {
-  it("become failed at startup", () => {
-    const file = tempDatabasePath();
-    const db = openDatabase(file);
-    const userId = insertUser(db, { name: null, email: "a@example.com", passwordHash: "x" }).id;
-    insertReport(db, { id: "stuck", userId, title: "Stuck", inputText: "text", case: {}, contentType: null, domain: null });
-    db.close();
-    const reopened = openDatabase(file);
-    const row = reopened.prepare("SELECT status, error_message FROM reports WHERE id = 'stuck'").get();
+  it("become failed at startup", async () => {
+    const dbName = freshDbName();
+    const first = makeTestApp({ dbName });
+    await first.locals.ready;
+    const userId = (await insertUser(first.locals.db, { name: null, email: "a@example.com", passwordHash: "x" })).id;
+    await insertReport(first.locals.db, { id: "stuck", userId, title: "Stuck", inputText: "text", case: {}, contentType: null, domain: null });
+    await first.locals.close();
+    const restarted = makeTestApp({ dbName });
+    await restarted.locals.ready;
+    const row = await restarted.locals.db.collection("reports").findOne({ _id: "stuck" });
     expect(row.status).toBe("failed");
     expect(row.error_message).toMatch(/restarted/);
   });
@@ -141,12 +152,12 @@ describe("Workspace support", () => {
 
 describe("Portfolio strip summary", () => {
   // Adds one finished report with the given scores straight to the database.
-  function seedScored(db, userId, id, scores) {
-    insertReport(db, { id, userId, title: id, inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: "hiring" });
+  async function seedScored(db, userId, id, scores) {
+    await insertReport(db, { id, userId, title: id, inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: "hiring" });
     const overall = Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 5);
-    db.prepare(
-      "UPDATE reports SET status = 'complete', overall_score = ?, score_fairness = ?, score_privacy = ?, score_transparency = ?, score_safety = ?, score_accountability = ? WHERE id = ?",
-    ).run(overall, scores.fairness, scores.privacy, scores.transparency, scores.safety, scores.accountability, id);
+    const fields = { status: "complete", overall_score: overall };
+    for (const [axis, score] of Object.entries(scores)) fields[`score_${axis}`] = score;
+    await db.collection("reports").updateOne({ _id: id }, { $set: fields });
   }
 
   it("counts only the user's finished reports by level and names the area with the highest average", async () => {
@@ -154,13 +165,13 @@ describe("Portfolio strip summary", () => {
     const owner = await signedInAgent(app, "owner@example.com");
     const other = await signedInAgent(app, "other@example.com");
     const db = app.locals.db;
-    const ownerId = db.prepare("SELECT id FROM users WHERE email = ?").get("owner@example.com").id;
-    const otherId = db.prepare("SELECT id FROM users WHERE email = ?").get("other@example.com").id;
+    const ownerId = await userIdFor(db, "owner@example.com");
+    const otherId = await userIdFor(db, "other@example.com");
     // Overall 20 (low) and 60 (high); privacy averages (10 + 80) / 2 = 45, the highest.
-    seedScored(db, ownerId, "p-1", { fairness: 20, privacy: 10, transparency: 30, safety: 20, accountability: 20 });
-    seedScored(db, ownerId, "p-2", { fairness: 60, privacy: 80, transparency: 40, safety: 60, accountability: 60 });
-    seedScored(db, otherId, "p-3", { fairness: 90, privacy: 90, transparency: 90, safety: 90, accountability: 90 });
-    insertReport(db, { id: "p-4", userId: ownerId, title: "still running", inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: "hiring" });
+    await seedScored(db, ownerId, "p-1", { fairness: 20, privacy: 10, transparency: 30, safety: 20, accountability: 20 });
+    await seedScored(db, ownerId, "p-2", { fairness: 60, privacy: 80, transparency: 40, safety: 60, accountability: 60 });
+    await seedScored(db, otherId, "p-3", { fairness: 90, privacy: 90, transparency: 90, safety: 90, accountability: 90 });
+    await insertReport(db, { id: "p-4", userId: ownerId, title: "still running", inputText: "text", case: { mode: "quick" }, contentType: "policy", domain: "hiring" });
 
     const res = await owner.get("/api/reports/summary");
     expect(res.status).toBe(200);

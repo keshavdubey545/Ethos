@@ -7,7 +7,7 @@ import express from "express";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { inputLimits } from "../config/limits.js";
-import { openDatabase } from "./db/database.js";
+import { openDatabase, prepareDatabase } from "./db/database.js";
 import { pagesRouter, sendErrorPage } from "./routes/pages.js";
 import { authRouter } from "./routes/auth.js";
 import { apiNotFound, errorHandler } from "./middleware/errorHandler.js";
@@ -19,7 +19,6 @@ import { reportsRouter } from "./routes/reports.js";
 import { exportRouter } from "./routes/export.js";
 import { knowledgeRouter } from "./routes/knowledge.js";
 import { contactRouter } from "./routes/contact.js";
-import { countChunks } from "./db/knowledge.js";
 import { embedMissingPassages, syncKnowledgeFiles } from "./services/ingest.js";
 import { createLlm } from "./services/llm.js";
 import { createEmbedder } from "./services/embedder.js";
@@ -56,14 +55,23 @@ function serveFonts(app) {
   app.use("/fonts/source-serif-4", express.static(fontDir("source-serif-4"), options));
 }
 
-// Many free hosts wipe local files on restart, which would delete every account and report.
-function warnAboutStorage() {
-  if (process.env.NODE_ENV === "production" && process.env.PERSISTENT_STORAGE !== "true") {
-    console.warn(
-      "WARNING: PERSISTENT_STORAGE is not \"true\". If this host erases local files on restart, " +
-        "all accounts and reports in the SQLite file will be lost.",
-    );
+// The MongoDB address. Production refuses to start without one, because a database that
+// lives only in memory would lose every account and report on restart.
+function mongoUriFromEnv() {
+  const uri = (process.env.MONGODB_URI ?? "").trim();
+  if (!uri && process.env.NODE_ENV === "production") {
+    throw new Error("MONGODB_URI is missing. Set it to your MongoDB connection string before starting in production.");
   }
+  return uri;
+}
+
+// In development with no MONGODB_URI, starts a throwaway MongoDB in memory so the app still runs.
+// mongodb-memory-server is a development package, so it is loaded only here.
+export async function startMemoryMongo() {
+  const { MongoMemoryServer } = await import("mongodb-memory-server");
+  const server = await MongoMemoryServer.create();
+  console.warn("WARNING: MONGODB_URI is not set. Using a temporary in-memory MongoDB: everything is lost when the server stops.");
+  return server.getUri();
 }
 
 // Applies the per-user read limit to GET requests only.
@@ -90,12 +98,12 @@ function mountApi(app, limiters) {
   app.use("/api", apiNotFound);
 }
 
-// Loads the knowledge base on first start (when there are no passages), then embeds
-// passages in the background if an embedding model and key are set.
-function prepareKnowledgeBase(db, embedder, log) {
-  if (countChunks(db) === 0) {
-    const summary = syncKnowledgeFiles(db);
-    if (log) console.log(`Knowledge base loaded: ${summary.added} passages from ${summary.files} files.`);
+// Loads any new or changed knowledge files (unchanged files are skipped by their fingerprint),
+// then embeds passages in the background if an embedding model and key are set.
+async function prepareKnowledgeBase(db, embedder, log) {
+  const summary = await syncKnowledgeFiles(db);
+  if (log && summary.added + summary.changed > 0) {
+    console.log(`Knowledge base updated: ${summary.added} passages added, ${summary.changed} changed, from ${summary.files} files.`);
   }
   if (embedder.isConfigured()) {
     embedMissingPassages(db, embedder)
@@ -105,26 +113,32 @@ function prepareKnowledgeBase(db, embedder, log) {
 }
 
 // Creates the Express app without starting it.
-// options.databasePath lets tests use a temporary database; options.llm and options.embedder
-// let tests replace the Gemini services with stubs.
+// options.mongoUri and options.dbName choose the database (tests use a fresh one each time);
+// otherwise MONGODB_URI and MONGODB_DB are used. options.llm and options.embedder let tests
+// replace the Gemini services with stubs. app.locals.ready settles once the database is ready.
 export function createApp(options = {}) {
   assertSafeJwtSecret();
-  warnAboutStorage();
+  const uri = options.mongoUri ?? mongoUriFromEnv();
+  if (!uri) throw new Error("No MongoDB address. Set MONGODB_URI (or run `npm start`, which starts a temporary one).");
 
   const app = express();
   app.disable("x-powered-by");
   // TRUST_PROXY tells Express how many proxies sit in front, so req.ip is the real visitor.
   app.set("trust proxy", Number.parseInt(process.env.TRUST_PROXY || "0", 10));
-  app.locals.db = openDatabase(options.databasePath ?? process.env.DATABASE_PATH ?? path.join(rootDir, "data", "ethos.sqlite"));
+  const { client, db } = openDatabase(uri, options.dbName ?? process.env.MONGODB_DB ?? "ethos");
+  app.locals.db = db;
+  app.locals.close = () => client.close();
   // One llm per app, so every analysis shares one Gemini queue.
   app.locals.services = {
     llm: options.llm ?? createLlm(),
     embedder: options.embedder ?? createEmbedder(),
     log: process.env.NODE_ENV !== "test",
   };
-  prepareKnowledgeBase(app.locals.db, app.locals.services.embedder, app.locals.services.log);
+  app.locals.ready = prepareDatabase(db).then(() => prepareKnowledgeBase(db, app.locals.services.embedder, app.locals.services.log));
 
   app.use(securityHeaders());
+  // Requests wait until the indexes and knowledge base are ready (a moment after start).
+  app.use((req, res, next) => app.locals.ready.then(() => next(), next));
   app.use(cookieParser());
   app.use(express.json({ limit: inputLimits.bodyLimit }));
 
@@ -138,7 +152,7 @@ export function createApp(options = {}) {
   mountApi(app, createRateLimiters());
 
   app.use(pagesRouter);
-  app.use((req, res) => sendErrorPage(res, 404, req));
+  app.use((req, res, next) => sendErrorPage(res, 404, req).catch(next));
   app.use(errorHandler);
   return app;
 }
@@ -148,9 +162,18 @@ function isRunDirectly() {
   return process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 }
 
-if (isRunDirectly()) {
+// Starts the server: connects to MongoDB (or a temporary one in development) and listens.
+async function startServer() {
   const port = Number.parseInt(process.env.PORT || "3000", 10);
-  createApp().listen(port, () => {
-    console.log(`Ethos is running at http://localhost:${port}`);
+  const mongoUri = mongoUriFromEnv() || (await startMemoryMongo());
+  const app = createApp({ mongoUri });
+  await app.locals.ready;
+  app.listen(port, () => console.log(`Ethos is running at http://localhost:${port}`));
+}
+
+if (isRunDirectly()) {
+  startServer().catch((error) => {
+    console.error(`Ethos could not start: ${error.message}`);
+    process.exit(1);
   });
 }

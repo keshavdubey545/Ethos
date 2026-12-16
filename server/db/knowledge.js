@@ -1,129 +1,176 @@
-// SQL for the knowledge base: documents, their passages and the daily AI usage count.
+// Database calls for the knowledge base (documents and their passages) and the daily AI usage count.
+import { COLLECTIONS, newId, nextNumber, now, toRow } from "./database.js";
+
+// The two knowledge collections.
+const documents = (db) => db.collection(COLLECTIONS.documents);
+const chunks = (db) => db.collection(COLLECTIONS.chunks);
 
 // Finds a knowledge document by its file name.
-export function findDocument(db, fileName) {
-  return db.prepare("SELECT * FROM kb_documents WHERE file_name = ?").get(fileName);
+export async function findDocument(db, fileName) {
+  return toRow(await documents(db).findOne({ file_name: fileName }));
 }
 
 // Adds a document, or updates it when the file has changed. Returns its id.
-export function saveDocument(db, doc) {
-  const existing = findDocument(db, doc.fileName);
-  if (!existing) {
-    const result = db
-      .prepare(
-        "INSERT INTO kb_documents (file_name, title, source_url, license_note, version, retrieved_on, file_hash) " +
-          "VALUES (?, ?, ?, ?, ?, ?, ?)",
-      )
-      .run(doc.fileName, doc.title, doc.sourceUrl, doc.licenseNote, doc.version, doc.retrievedOn, doc.fileHash);
-    return Number(result.lastInsertRowid);
+export async function saveDocument(db, doc) {
+  const fields = {
+    title: doc.title,
+    source_url: doc.sourceUrl,
+    license_note: doc.licenseNote,
+    version: doc.version,
+    retrieved_on: doc.retrievedOn,
+    file_hash: doc.fileHash,
+    updated_at: now(),
+  };
+  const existing = await findDocument(db, doc.fileName);
+  if (existing) {
+    await documents(db).updateOne({ _id: existing.id }, { $set: fields });
+    return existing.id;
   }
-  db.prepare(
-    "UPDATE kb_documents SET title = ?, source_url = ?, license_note = ?, version = ?, retrieved_on = ?, file_hash = ?, " +
-      "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-  ).run(doc.title, doc.sourceUrl, doc.licenseNote, doc.version, doc.retrievedOn, doc.fileHash, existing.id);
-  return existing.id;
+  const id = newId();
+  await documents(db).insertOne({ _id: id, file_name: doc.fileName, added_at: now(), ...fields });
+  return id;
 }
 
-// Removes documents whose files no longer exist. Their passages go with them (ON DELETE CASCADE).
-export function removeDocumentsNotIn(db, fileNames) {
-  const all = db.prepare("SELECT id, file_name FROM kb_documents").all();
-  const gone = all.filter((doc) => !fileNames.includes(doc.file_name));
-  for (const doc of gone) db.prepare("DELETE FROM kb_documents WHERE id = ?").run(doc.id);
-  return gone.length;
+// Records a document's file fingerprint once all its passages are stored.
+export async function setDocumentHash(db, documentId, fileHash) {
+  await documents(db).updateOne({ _id: documentId }, { $set: { file_hash: fileHash } });
+}
+
+// Removes documents whose files no longer exist, together with their passages.
+export async function removeDocumentsNotIn(db, fileNames) {
+  const gone = await documents(db).find({ file_name: { $nin: fileNames } }, { projection: { _id: 1 } }).toArray();
+  const ids = gone.map((doc) => doc._id);
+  if (ids.length > 0) {
+    await chunks(db).deleteMany({ document_id: { $in: ids } });
+    await documents(db).deleteMany({ _id: { $in: ids } });
+  }
+  return ids.length;
 }
 
 // Lists the passages of one document.
-export function chunksForDocument(db, documentId) {
-  return db.prepare("SELECT * FROM kb_chunks WHERE document_id = ?").all(documentId);
+export async function chunksForDocument(db, documentId) {
+  return (await chunks(db).find({ document_id: documentId }).toArray()).map(toRow);
 }
 
 // Adds a new passage.
-export function insertChunk(db, documentId, passage) {
-  db.prepare(
-    "INSERT INTO kb_chunks (document_id, heading, part, text, source_link, text_hash) VALUES (?, ?, ?, ?, ?, ?)",
-  ).run(documentId, passage.heading, passage.part, passage.text, passage.sourceLink, passage.textHash);
+export async function insertChunk(db, documentId, passage) {
+  await chunks(db).insertOne({
+    _id: await nextNumber(db, "kb_chunks"),
+    document_id: documentId,
+    heading: passage.heading,
+    part: passage.part,
+    text: passage.text,
+    source_link: passage.sourceLink,
+    text_hash: passage.textHash,
+    embedding: null,
+    embedding_model: null,
+    embedding_dimension: null,
+  });
 }
 
 // Replaces a passage's text. Its old embedding no longer matches, so it is cleared.
-export function updateChunkText(db, chunkId, passage) {
-  db.prepare(
-    "UPDATE kb_chunks SET text = ?, source_link = ?, text_hash = ?, embedding = NULL, embedding_model = NULL, " +
-      "embedding_dimension = NULL WHERE id = ?",
-  ).run(passage.text, passage.sourceLink, passage.textHash, chunkId);
+export async function updateChunkText(db, chunkId, passage) {
+  await chunks(db).updateOne(
+    { _id: chunkId },
+    { $set: { text: passage.text, source_link: passage.sourceLink, text_hash: passage.textHash, embedding: null, embedding_model: null, embedding_dimension: null } },
+  );
 }
 
 // Deletes one passage.
-export function deleteChunk(db, chunkId) {
-  db.prepare("DELETE FROM kb_chunks WHERE id = ?").run(chunkId);
+export async function deleteChunk(db, chunkId) {
+  await chunks(db).deleteOne({ _id: chunkId });
 }
 
 // Every passage with its document's title and file name, for retrieval and embedding.
-export function allChunks(db) {
-  return db
-    .prepare(
-      "SELECT c.id, c.heading, c.part, c.text, c.source_link, c.embedding, c.embedding_model, " +
-        "d.file_name, d.title, d.source_url FROM kb_chunks c JOIN kb_documents d ON d.id = c.document_id " +
-        "ORDER BY d.file_name, c.id",
-    )
-    .all();
+// The embedding stays a JSON text, as before, so the retriever reads it the same way.
+export async function allChunks(db) {
+  const docs = await documents(db).find({}, { projection: { file_name: 1, title: 1, source_url: 1 } }).toArray();
+  const byId = new Map(docs.map((doc) => [doc._id, doc]));
+  const rows = await chunks(db).find({}).toArray();
+  return rows
+    .filter((chunk) => byId.has(chunk.document_id))
+    .map((chunk) => {
+      const doc = byId.get(chunk.document_id);
+      return {
+        id: chunk._id,
+        heading: chunk.heading,
+        part: chunk.part,
+        text: chunk.text,
+        source_link: chunk.source_link,
+        embedding: chunk.embedding,
+        embedding_model: chunk.embedding_model,
+        file_name: doc.file_name,
+        title: doc.title,
+        source_url: doc.source_url,
+      };
+    })
+    // By file, keeping the order passages were stored in (the order of headings in the file).
+    .sort((a, b) => a.file_name.localeCompare(b.file_name));
 }
 
 // Passages that have no embedding from the given model yet.
-export function chunksNeedingEmbedding(db, modelName) {
-  return allChunks(db).filter((chunk) => chunk.embedding_model !== modelName || !chunk.embedding);
+export async function chunksNeedingEmbedding(db, modelName) {
+  return (await allChunks(db)).filter((chunk) => chunk.embedding_model !== modelName || !chunk.embedding);
 }
 
 // Stores one passage's embedding together with the model that made it.
-export function saveEmbedding(db, chunkId, vector, modelName) {
-  db.prepare("UPDATE kb_chunks SET embedding = ?, embedding_model = ?, embedding_dimension = ? WHERE id = ?").run(
-    JSON.stringify(vector),
-    modelName,
-    vector.length,
-    chunkId,
+export async function saveEmbedding(db, chunkId, vector, modelName) {
+  await chunks(db).updateOne(
+    { _id: chunkId },
+    { $set: { embedding: JSON.stringify(vector), embedding_model: modelName, embedding_dimension: vector.length } },
   );
 }
 
 // Counts passages, for the startup check.
-export function countChunks(db) {
-  return db.prepare("SELECT COUNT(*) AS n FROM kb_chunks").get().n;
+export async function countChunks(db) {
+  return chunks(db).countDocuments();
 }
 
 // Public facts about the knowledge base: documents and totals only, nothing private.
-export function knowledgeSummary(db) {
-  const documents = db
-    .prepare(
-      "SELECT d.title, d.file_name, d.version, d.source_url, d.retrieved_on, d.added_at, d.updated_at, " +
-        "COUNT(c.id) AS passages, COUNT(c.embedding) AS embedded " +
-        "FROM kb_documents d LEFT JOIN kb_chunks c ON c.document_id = d.id GROUP BY d.id ORDER BY d.title",
-    )
-    .all();
-  const models = db.prepare("SELECT DISTINCT embedding_model FROM kb_chunks WHERE embedding_model IS NOT NULL").all();
+export async function knowledgeSummary(db) {
+  const docs = await documents(db).find().sort({ title: 1 }).toArray();
+  const rows = await chunks(db).find({}, { projection: { document_id: 1, embedding_model: 1 } }).toArray();
+  const list = docs.map((doc) => {
+    const own = rows.filter((row) => row.document_id === doc._id);
+    return {
+      title: doc.title,
+      file_name: doc.file_name,
+      version: doc.version,
+      source_url: doc.source_url,
+      retrieved_on: doc.retrieved_on,
+      added_at: doc.added_at,
+      updated_at: doc.updated_at,
+      passages: own.length,
+      embedded: own.filter((row) => row.embedding_model).length,
+    };
+  });
+  const models = [...new Set(rows.map((row) => row.embedding_model).filter(Boolean))];
   return {
-    documents,
+    documents: list,
     totals: {
-      documents: documents.length,
-      passages: documents.reduce((sum, d) => sum + d.passages, 0),
-      embeddedPassages: documents.reduce((sum, d) => sum + d.embedded, 0),
-      embeddingModels: models.map((m) => m.embedding_model),
-      lastUpdated: documents.reduce((latest, d) => (d.updated_at > latest ? d.updated_at : latest), "") || null,
+      documents: list.length,
+      passages: list.reduce((sum, d) => sum + d.passages, 0),
+      embeddedPassages: list.reduce((sum, d) => sum + d.embedded, 0),
+      embeddingModels: models,
+      lastUpdated: list.reduce((latest, d) => (d.updated_at > latest ? d.updated_at : latest), "") || null,
     },
   };
 }
 
-// Today's date as YYYY-MM-DD in UTC, the key of the ai_usage table.
+// Today's date as YYYY-MM-DD in UTC, the key of the ai_usage collection.
 function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
 // Adds one to today's count of generation or embedding calls.
-export function recordAiCall(db, kind) {
-  const column = kind === "embedding" ? "embedding_calls" : "generation_calls";
-  db.prepare("INSERT INTO ai_usage (day) VALUES (?) ON CONFLICT(day) DO NOTHING").run(today());
-  // The column name comes from the line above, never from a visitor.
-  db.prepare(`UPDATE ai_usage SET ${column} = ${column} + 1 WHERE day = ?`).run(today());
+export async function recordAiCall(db, kind) {
+  const field = kind === "embedding" ? "embedding_calls" : "generation_calls";
+  // The field name comes from the line above, never from a visitor.
+  await db.collection(COLLECTIONS.usage).updateOne({ _id: today() }, { $inc: { [field]: 1 } }, { upsert: true });
 }
 
 // Today's counts, for demo:check.
-export function aiUsageToday(db) {
-  return db.prepare("SELECT * FROM ai_usage WHERE day = ?").get(today()) ?? { day: today(), generation_calls: 0, embedding_calls: 0 };
+export async function aiUsageToday(db) {
+  const doc = await db.collection(COLLECTIONS.usage).findOne({ _id: today() });
+  return { day: today(), generation_calls: doc?.generation_calls ?? 0, embedding_calls: doc?.embedding_calls ?? 0 };
 }

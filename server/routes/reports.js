@@ -1,6 +1,7 @@
 // The Case Library: list, read, save roadmap progress and delete reports.
 // Every query includes the user's id, so other users' reports answer 404.
 import express from "express";
+import { asyncRoute } from "../middleware/asyncRoute.js";
 import { deleteReport, findReport, listReports, portfolioSummary, saveCompletedItems } from "../db/reports.js";
 import { LAYER_NAMES } from "../services/analysisEngine.js";
 import { residualRisk } from "../services/scoring.js";
@@ -21,19 +22,19 @@ export function sendReportNotFound(res) {
 }
 
 // GET /api/reports: summaries, newest first, with optional search and filters.
-function list(req, res) {
+async function list(req, res) {
   const limit = queryInt(req.query.limit, DEFAULT_PAGE, 1, MAX_PAGE);
   const offset = queryInt(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
   const q = typeof req.query.q === "string" ? stripControlChars(req.query.q).trim().slice(0, 100) : "";
   const domain = DOMAINS.includes(req.query.domain) ? req.query.domain : "";
   const level = typeof req.query.level === "string" ? req.query.level : "";
-  const result = listReports(req.app.locals.db, req.user.id, { limit, offset, q, domain, level });
+  const result = await listReports(req.app.locals.db, req.user.id, { limit, offset, q, domain, level });
   res.json({ ...result, limit, offset });
 }
 
 // GET /api/reports/summary: totals by level and the weakest area, for the portfolio strip.
-function summary(req, res) {
-  res.json(portfolioSummary(req.app.locals.db, req.user.id));
+async function summary(req, res) {
+  res.json(await portfolioSummary(req.app.locals.db, req.user.id));
 }
 
 // Reads the saved list of ticked roadmap items.
@@ -46,8 +47,8 @@ function completedIds(row) {
 }
 
 // GET /api/reports/:id: progress while running, the full report when complete.
-function getOne(req, res) {
-  const row = findReport(req.app.locals.db, req.params.id, req.user.id);
+async function getOne(req, res) {
+  const row = await findReport(req.app.locals.db, req.params.id, req.user.id);
   if (!row) return sendReportNotFound(res);
   const base = {
     id: row.id,
@@ -68,9 +69,9 @@ function getOne(req, res) {
 }
 
 // PUT /api/reports/:id/progress: saves ticked roadmap items and returns the new residual risk.
-function saveProgress(req, res) {
+async function saveProgress(req, res) {
   const db = req.app.locals.db;
-  const row = findReport(db, req.params.id, req.user.id);
+  const row = await findReport(db, req.params.id, req.user.id);
   if (!row) return sendReportNotFound(res);
   if (row.status !== "complete") return res.status(409).json({ error: "not_complete", message: "This report has not finished yet." });
   const report = JSON.parse(row.report_json);
@@ -80,23 +81,23 @@ function saveProgress(req, res) {
     return res.status(400).json({ error: "invalid", field: "completed_item_ids", message: "Send a list of roadmap item ids from this report." });
   }
   const unique = [...new Set(ids)];
-  saveCompletedItems(db, row.id, req.user.id, unique);
+  await saveCompletedItems(db, row.id, req.user.id, unique);
   res.json({ completedItemIds: unique, residualRisk: residualRisk(report.overallRiskScore, report.roadmap, unique) });
 }
 
 // DELETE /api/reports/:id
-function remove(req, res) {
-  if (!deleteReport(req.app.locals.db, req.params.id, req.user.id)) return sendReportNotFound(res);
+async function remove(req, res) {
+  if (!(await deleteReport(req.app.locals.db, req.params.id, req.user.id))) return sendReportNotFound(res);
   res.json({ deleted: true });
 }
 
 // Builds the router. Needs a signed-in user (mounted after requireAuth).
 export function reportsRouter() {
   const router = express.Router();
-  router.get("/reports", list);
-  router.get("/reports/summary", summary); // before /reports/:id, or "summary" would be read as an id
-  router.get("/reports/:id", getOne);
-  router.put("/reports/:id/progress", saveProgress);
-  router.delete("/reports/:id", remove);
+  router.get("/reports", asyncRoute(list));
+  router.get("/reports/summary", asyncRoute(summary)); // before /reports/:id, or "summary" would be read as an id
+  router.get("/reports/:id", asyncRoute(getOne));
+  router.put("/reports/:id/progress", asyncRoute(saveProgress));
+  router.delete("/reports/:id", asyncRoute(remove));
   return router;
 }

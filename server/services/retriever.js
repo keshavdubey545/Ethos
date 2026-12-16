@@ -115,8 +115,8 @@ function toPassage({ chunk, score }) {
 
 // Finds the passages for one layer (1 to 4), or for all sources when layer is omitted.
 // queryVector is used only if every candidate has an embedding from the same model.
-export function retrieve(db, { queryText, queryVector = null, embeddingModel = null, layer = 4, log = false }) {
-  const everyChunk = allChunks(db);
+export async function retrieve(db, { queryText, queryVector = null, embeddingModel = null, layer = 4, log = false }) {
+  const everyChunk = await allChunks(db);
   const files = LAYER_SOURCES[layer];
   const candidates = files ? everyChunk.filter((chunk) => files.includes(chunk.file_name)) : everyChunk;
   const vectorsUsable =
