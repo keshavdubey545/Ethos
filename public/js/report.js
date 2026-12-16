@@ -1,14 +1,15 @@
-// The report: a full-screen dialog with a header and six tabs. Esc closes it, focus stays
+// The report: a full-screen dialog with a header and seven tabs. Esc closes it, focus stays
 // inside while it is open (showModal makes the rest of the page inert) and returns on close.
 import { apiRequest } from "./api.js";
 import { announce, el, formatDateTime, skeleton, sourceBadge } from "./dom.js";
 import { openPresentation } from "./report/present.js";
-import { briefTab, risksTab, roadmapTab, standardsTab, theoriesTab } from "./report/tabs.js";
+import { briefTab, legalTab, risksTab, roadmapTab, standardsTab, theoriesTab } from "./report/tabs.js";
 
 const TABS = [
   ["brief", "Board brief"],
   ["theories", "Theories"],
   ["standards", "Standards"],
+  ["legal", "Legal"],
   ["risks", "Risks and trade-offs"],
   ["roadmap", "Roadmap"],
   ["export", "Export"],
@@ -92,6 +93,7 @@ function tabs(data) {
     brief: () => briefTab(report, originalTextOf(report.case ?? data.case)),
     theories: () => theoriesTab(report),
     standards: () => standardsTab(report),
+    legal: () => legalTab(report),
     risks: () => risksTab(report),
     roadmap: () => roadmapTab(report, data.completedItemIds ?? [], (ids, undo) => saveProgress(data.id, ids, undo)),
     export: () => exportTab(data.id, report),

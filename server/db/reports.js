@@ -65,7 +65,7 @@ export async function setWaiting(db, id, waiting) {
 }
 
 // Saves a finished report with its scores.
-export async function completeReport(db, id, report, lastLayer = 4) {
+export async function completeReport(db, id, report, lastLayer = 5) {
   const score = (axis) => report.axes.find((a) => a.axis === axis).score;
   await reports(db).updateOne(
     { _id: id },

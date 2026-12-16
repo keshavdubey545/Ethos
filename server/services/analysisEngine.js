@@ -1,4 +1,4 @@
-// Runs one analysis: retrieve passages, call the model for four layers in order, check every
+// Runs one analysis: retrieve passages, call the model for five layers in order, check every
 // reply, then compute the scores. If any live layer fails, the whole report comes from the
 // rule-based mock instead. Live and mock results are never mixed in one report.
 import crypto from "node:crypto";
@@ -7,6 +7,7 @@ import { engineSettings } from "../../config/limits.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, insertReport, pruneReports, setLayer, setWaiting } from "../db/reports.js";
 import { DailyLimitError, createTimeBudget } from "./llm.js";
+import { buildLegalSection } from "./legal.js";
 import { mockLayers } from "./mockAnalyzer.js";
 import { SYSTEM_INSTRUCTION, layerPrompt } from "./prompts.js";
 import { retrieve } from "./retriever.js";
@@ -22,7 +23,10 @@ import {
 } from "./scoring.js";
 import { caseToText } from "./validators.js";
 
-export const LAYER_NAMES = ["Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Synthesis"];
+export const LAYER_NAMES = ["Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Legal perspective", "Synthesis"];
+export const LAYERS = [1, 2, 3, 4, 5];
+const SYNTHESIS = 5;
+const noPassages = () => Object.fromEntries(LAYERS.map((layer) => [layer, []]));
 
 export const MOCK_NOTICES = {
   noModel: "No AI model is configured, so this is a mock analysis.",
@@ -35,7 +39,7 @@ function newReportId() {
   return crypto.randomBytes(9).toString("base64url");
 }
 
-// Embeds the case once (if an embedding model is set) and finds passages for each of the four layers.
+// Embeds the case once (if an embedding model is set) and finds passages for each of the five layers.
 // If anything fails, the analysis carries on without sources.
 async function retrieveForAllLayers(db, embedder, caseText, log) {
   try {
@@ -48,13 +52,13 @@ async function retrieveForAllLayers(db, embedder, caseText, log) {
       }
     }
     const byLayer = {};
-    for (const layer of [1, 2, 3, 4]) {
+    for (const layer of LAYERS) {
       byLayer[layer] = (await retrieve(db, { queryText: caseText, queryVector, embeddingModel: embedder?.modelName ?? null, layer, log })).passages;
     }
     return byLayer;
   } catch (error) {
     if (log) console.warn(`[retrieval] failed, continuing without sources: ${error.message}`);
-    return { 1: [], 2: [], 3: [], 4: [] };
+    return noPassages();
   }
 }
 
@@ -80,7 +84,7 @@ async function runLayer(llm, layer, prompt, allowedIds, budget, hooks) {
   throw new Error(`Layer ${layer} failed twice: ${lastProblem}`);
 }
 
-// Runs the four live layers in order. Layer 4 receives the checked results of layers 1 to 3.
+// Runs the five live layers in order. Layer 5 receives the checked results of layers 1 to 4.
 async function runLiveLayers(db, llm, reportId, caseText, passagesByLayer) {
   const budget = createTimeBudget();
   const hooks = {
@@ -88,9 +92,9 @@ async function runLiveLayers(db, llm, reportId, caseText, passagesByLayer) {
     onSend: () => countCall(db, "generation"),
   };
   const results = {};
-  for (const layer of [1, 2, 3, 4]) {
+  for (const layer of LAYERS) {
     await setLayer(db, reportId, layer);
-    const earlier = layer === 4 ? { theories: results[1].theories, ...results[2], ...results[3] } : null;
+    const earlier = layer === SYNTHESIS ? { theories: results[1].theories, ...results[2], ...results[3], ...results[4] } : null;
     const passages = passagesByLayer[layer];
     const prompt = layerPrompt(layer, caseText, passages, earlier);
     results[layer] = await runLayer(llm, layer, prompt, new Set(passages.map((p) => p.id)), budget, hooks);
@@ -143,9 +147,9 @@ function sourcesUsed(passagesByLayer, layers) {
   }));
 }
 
-// Builds the final report from four checked layers (live or mock). Every score here is computed by Ethos.
+// Builds the final report from five checked layers (live or mock). Every score here is computed by Ethos.
 export function assembleReport({ reportId, input, layers, source, modelName, passagesByLayer, notice = null }) {
-  const synthesis = layers[4];
+  const synthesis = layers[SYNTHESIS];
   const axes = inOrder(synthesis.axes, "axis", AXES.map((a) => a.id)).map((a) => ({
     ...a,
     score: cleanScore(a.score),
@@ -179,6 +183,7 @@ export function assembleReport({ reportId, input, layers, source, modelName, pas
       unesco: inOrder(layers[3].unesco, "name", NAMES.unesco),
       oecd: inOrder(layers[3].oecd, "name", NAMES.oecd),
     },
+    legal: buildLegalSection(input.case, input.inputText, layers[4]),
     risks,
     tradeOffs,
     roadmap: normaliseReductions(roadmap, overall),
@@ -218,7 +223,7 @@ export async function runAnalysis(db, services, reportId, input) {
       passagesByLayer,
       notice,
     });
-    await completeReport(db, reportId, report);
+    await completeReport(db, reportId, report, SYNTHESIS);
     return report;
   } catch (error) {
     if (log) console.error(`[analysis] ${reportId} failed: ${error.message}`);

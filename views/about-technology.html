@@ -89,10 +89,10 @@
           <section class="pipeline__panel" role="tabpanel" id="stage-6" aria-labelledby="stage-tab-6" tabindex="0">
             <h3 class="pipeline__title">Analyse the case with those passages in view</h3>
             <div class="pipeline__cols">
-              <div><h4>What happens</h4><p>The AI model reads the case with the passages beside it, in four steps: ethical theories, operational standards, governance principles, then a synthesis.</p></div>
+              <div><h4>What happens</h4><p>The AI model reads the case with the passages beside it, in five steps: ethical theories, operational standards, governance principles, a legal perspective for India and the EU, then a synthesis.</p></div>
               <div><h4>Why it matters</h4><p>The model is told to treat the case and passages as data, to say "not stated" when the case is silent, and never to state legal dates. {{brand.name}} works out every score itself, from the model's checked answers.</p></div>
             </div>
-            <details class="pipeline__tech"><summary>Technical detail</summary><p>A Gemini model, named in <code>GEMINI_MODEL</code>. Each step returns JSON that is checked against a schema, with a 90-second limit and one retry. The whole report has 300 seconds. If any step still fails, the whole report comes from a rule-based fallback and is labelled as a mock analysis. Live and mock results are never mixed.</p></details>
+            <details class="pipeline__tech"><summary>Technical detail</summary><p>A Gemini model, named in <code>GEMINI_MODEL</code>. Each step returns JSON that is checked against a schema, with a 90-second limit and one retry. The whole report has 360 seconds. If any step still fails, the whole report comes from a rule-based fallback and is labelled as a mock analysis. Live and mock results are never mixed.</p></details>
           </section>
           <section class="pipeline__panel" role="tabpanel" id="stage-7" aria-labelledby="stage-tab-7" tabindex="0">
             <h3 class="pipeline__title">Cite every claim that relies on a passage</h3>

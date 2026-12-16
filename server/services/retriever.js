@@ -4,12 +4,13 @@ import { ragSettings } from "../../config/limits.js";
 import { allChunks } from "../db/knowledge.js";
 import { passageTextForSearch } from "./ingest.js";
 
-// Which knowledge files each analysis layer reads. Layer 4 (synthesis) reads all of them.
+// Which knowledge files each analysis layer reads. Layer 5 (synthesis) reads all of them.
 export const LAYER_SOURCES = {
   1: ["normative-ethical-theories.md"],
   2: ["nist-ai-rmf.md", "ieee-7000.md"],
   3: ["eu-ai-act.md", "altai.md", "unesco-recommendation.md", "oecd-ai-principles.md"],
-  4: null,
+  4: ["india-dpdp.md", "india-ai-oversight.md", "eu-data-protection-enforcement.md", "eu-ai-act.md"],
+  5: null,
 };
 
 // Common words that say nothing about the topic.
@@ -113,7 +114,7 @@ function toPassage({ chunk, score }) {
   };
 }
 
-// Finds the passages for one layer (1 to 4), or for all sources when layer is omitted.
+// Finds the passages for one layer (1 to 5). Layer 5 searches every source.
 // queryVector is used only if every candidate has an embedding from the same model.
 export async function retrieve(db, { queryText, queryVector = null, embeddingModel = null, layer = 4, log = false }) {
   const everyChunk = await allChunks(db);

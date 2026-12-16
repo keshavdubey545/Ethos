@@ -40,7 +40,7 @@ async function search(req, res, next) {
         queryVector = null; // fall back to keyword search
       }
     }
-    const result = await retrieve(db, { queryText: value, queryVector, embeddingModel: embedder?.modelName ?? null, layer: 4 });
+    const result = await retrieve(db, { queryText: value, queryVector, embeddingModel: embedder?.modelName ?? null, layer: 5 });
     res.json({
       method: result.method,
       threshold: result.threshold,

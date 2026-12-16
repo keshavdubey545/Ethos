@@ -3,6 +3,7 @@
 // key phrases) and fills every section with the same shape as a live report. Same input, same output.
 import { AXES, NAMES } from "./schemas.js";
 import { clamp, overallScore, riskLevel } from "./scoring.js";
+import { mockLegalLayer } from "./legal.js";
 
 const MOCK_CONFIDENCE = 0.4; // low on purpose: a rule-based reading always deserves human review
 
@@ -26,6 +27,7 @@ const PATTERNS = {
   prohibitedSignal: /\b(social scor\w*|subliminal|emotion recognition|predict\w* (whether|if|which) (a |an )?(person|individual)\w* will (commit|offend))/,
   ownership: /\b(responsible|owner\w*|accountab\w*|governance|policy|policies|committee)/,
   stakeholders: /\b(stakeholder\w*|consult\w*|co-design\w*|user research|workshop\w*)/,
+  financial: /\b(credit|loan\w*|lend\w*|insur\w*|bank\w*)/,
 };
 
 // Words worth highlighting in the original text when they appear, with the reason.
@@ -220,7 +222,7 @@ const AXIS_PLAYBOOK = {
   accountability: { title: "No one answers for decisions", affected: "The organisation and the people affected", action: "Name an accountable owner and require human review of negative decisions", owner: "Executive sponsor", effort: "low" },
 };
 
-// Layer 4: summary, axes, risks, trade-offs, plan, flagged phrases and assumptions.
+// Layer 5: summary, axes, risks, trade-offs, plan, flagged phrases and assumptions.
 function mockSynthesis(axes, s, inputText) {
   const axisList = AXES.map(({ id }) => ({ axis: id, score: axes[id], explanation: AXIS_REASONS[id](s), confidence: MOCK_CONFIDENCE, citations: [] }));
   const ranked = [...axisList].sort((a, b) => b.score - a.score);
@@ -284,14 +286,16 @@ function mockTradeOffs(s) {
   return list.map((item, i) => ({ id: `T${i + 1}`, ...item }));
 }
 
-// Builds all four layers from rules. Returns the same shape as the four live layers.
+// Builds all five layers from rules. Returns the same shape as the five live layers.
 export function mockLayers(caseData, inputText) {
   const s = readSignals(caseData, inputText);
   const axes = axisScores(s);
+  const governance = mockGovernance(axes, s);
   return {
     1: { theories: mockTheories(axes, s) },
     2: mockOperational(s),
-    3: mockGovernance(axes, s),
-    4: mockSynthesis(axes, s, inputText),
+    3: governance,
+    4: mockLegalLayer(s, governance.euAiAct.tier, caseData.domain),
+    5: mockSynthesis(axes, s, inputText),
   };
 }

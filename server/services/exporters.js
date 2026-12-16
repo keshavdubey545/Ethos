@@ -110,6 +110,24 @@ function standardsSection(report) {
   return lines;
 }
 
+// The legal perspective: each law with its relevance and questions, then the authorities.
+// Reports made before the legal step have no legal section, so nothing is written for them.
+function legalSection(report) {
+  const legal = report.legal;
+  if (!legal) return [];
+  const lines = ["", "## Legal perspective", "", `> ${e(legal.note)}`, ""];
+  if (!legal.regionsStated) lines.push("The case does not say where the system is used, so laws for both India and the EU are listed.", "");
+  for (const law of legal.laws) {
+    lines.push(`### ${e(law.shortName)}: ${e(law.relevance)}`, "", `${e(law.reasoning)}${citeText(law)}`, "");
+    for (const question of law.clarityQuestions) lines.push(`- To settle: ${e(question)}`);
+    lines.push("", `${e(law.name)}. ${e(law.status)}${law.penalties ? ` ${e(law.penalties)}` : ""} Checked ${law.checkedOn}. ${link(law.url)}`, "");
+  }
+  lines.push("### Authorities to know about", "");
+  if (legal.authorities.length === 0) lines.push("No listed law seems to apply, so no authority is suggested.");
+  for (const a of legal.authorities) lines.push(`- ${e(a.name)} (through ${e(a.forLaws.join(", "))}): ${e(a.role)} ${link(a.url)}`);
+  return lines;
+}
+
 // Risks, trade-offs and the roadmap with ticked items.
 function risksAndRoadmapSection(report, completedIds) {
   const lines = ["", "## Risks", "", "| ID | Risk | Area | Likelihood | Impact |", "|---|---|---|---|---|"];
@@ -153,6 +171,7 @@ export function reportToMarkdown(row, report, completedIds = []) {
     ...briefSection(report, completedIds),
     ...theoriesSection(report),
     ...standardsSection(report),
+    ...legalSection(report),
     ...risksAndRoadmapSection(report, completedIds),
     ...closingSections(report),
   ].join("\n");

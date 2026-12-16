@@ -173,6 +173,7 @@ export function briefTab(report, inputText) {
           .slice(0, 3)
           .map((m) => el("li", {}, el("span", { class: `priority priority--${m.priority}` }, m.priority), " ", m.action, el("span", { class: "muted" }, ` Owner: ${m.owner}`))),
       ),
+      legalBriefLine(report),
       el(
         "p",
         { class: `review-notice${report.humanReviewRecommended ? " review-notice--strong" : ""}` },
@@ -314,6 +315,89 @@ export function standardsTab(report) {
     section(getFramework("altai").name, principleTable("ALTAI requirements", s.altai, report), frameworkFooter("altai")),
     section(getFramework("unesco").name, principleTable("UNESCO principles", s.unesco, report), frameworkFooter("unesco")),
     section(getFramework("oecd").name, principleTable("OECD principles", s.oecd, report), frameworkFooter("oecd")),
+  );
+}
+
+// ---------- Legal perspective ----------
+
+const REGION_NAMES = { india: "India", eu: "the EU" };
+
+// One line for the Board brief: which laws seem to apply. Reports made before the legal step have none.
+function legalBriefLine(report) {
+  if (!report.legal) return null;
+  const likely = report.legal.laws.filter((law) => law.relevance === "likely applies").map((law) => law.shortName);
+  const maybe = report.legal.laws.filter((law) => law.relevance === "may apply").map((law) => law.shortName);
+  const parts = [];
+  if (likely.length) parts.push(`likely applies: ${likely.join(", ")}`);
+  if (maybe.length) parts.push(`may apply: ${maybe.join(", ")}`);
+  return el("p", { class: "brief__legal" }, el("strong", {}, "Legal perspective. "), parts.length ? `${capitalise(parts.join("; "))}.` : "No listed law seems to apply.", " See the Legal tab.");
+}
+
+// The relevance word as a small label. These are not risk levels, so they use no risk colours.
+function relevanceLabel(relevance) {
+  return el("span", { class: `relevance relevance--${relevance.replaceAll(" ", "-")}` }, capitalise(relevance));
+}
+
+// One law: relevance, reasoning, questions to settle, and the checked facts from config/laws.js.
+function lawPanel(law, report) {
+  return el(
+    "article",
+    { class: "law panel" },
+    el("div", { class: "law__head" }, el("h3", { class: "law__name" }, law.shortName), relevanceLabel(law.relevance)),
+    el("p", { class: "law__full muted" }, `${law.name}. ${law.kind}.`),
+    el("p", {}, law.reasoning),
+    citations(law, report),
+    law.clarityQuestions.length ? el("div", {}, el("h4", { class: "theory__sub" }, "Questions to settle"), el("ul", { class: "plain-list" }, law.clarityQuestions.map((q) => el("li", {}, q)))) : null,
+    el(
+      "details",
+      { class: "explain" },
+      el("summary", {}, "Status and official source"),
+      el("p", {}, law.status),
+      law.penalties ? el("p", {}, law.penalties) : null,
+      el(
+        "p",
+        { class: "framework-foot muted" },
+        `Checked ${formatDate(law.checkedOn)}. `,
+        el("a", { href: law.url, target: "_blank", rel: "noopener" }, `Official source: ${law.shortName}`, el("span", { class: "visually-hidden" }, " (opens in a new tab)")),
+      ),
+    ),
+  );
+}
+
+// The authorities that the laws judged likely or possibly applicable involve.
+function authorityList(authorities) {
+  if (authorities.length === 0) return el("p", { class: "muted" }, "No listed law seems to apply, so no authority is suggested.");
+  return el(
+    "ul",
+    { class: "authorities" },
+    authorities.map((a) =>
+      el(
+        "li",
+        { class: "authority" },
+        el("p", { class: "authority__name" }, a.name),
+        el("p", {}, a.role),
+        el("p", { class: "muted" }, `Involved through: ${a.forLaws.join(", ")}. `, el("a", { href: a.url, target: "_blank", rel: "noopener" }, a.urlLabel, el("span", { class: "visually-hidden" }, " (opens in a new tab)"))),
+      ),
+    ),
+  );
+}
+
+// The Legal tab: laws for the case's regions, then the authorities to know about.
+export function legalTab(report) {
+  const legal = report.legal;
+  if (!legal) {
+    return el("p", { class: "muted" }, "This report was made before Ethos added the legal perspective. Duplicate the case and run it again to get one.");
+  }
+  const regionText = legal.regionsStated
+    ? `Laws for ${legal.regions.map((r) => REGION_NAMES[r]).join(" and ")}, where the case says the system is used.`
+    : "The case does not say where the system is used, so Ethos shows laws for both India and the EU.";
+  return el(
+    "div",
+    {},
+    el("p", { class: "review-notice" }, legal.note),
+    el("p", { class: "legal-regions muted" }, regionText),
+    section("Laws", el("div", { class: "laws" }, legal.laws.map((law) => lawPanel(law, report)))),
+    section("Authorities to know about", authorityList(legal.authorities)),
   );
 }
 

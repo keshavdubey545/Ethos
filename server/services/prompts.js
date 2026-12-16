@@ -1,5 +1,6 @@
 // The words sent to the model: the fixed system instruction and one prompt per layer.
 // Case text and retrieved passages are always wrapped in marked blocks as data, never as instructions.
+import { laws } from "../../config/laws.js";
 import { AXES, NAMES } from "./schemas.js";
 
 export const SYSTEM_INSTRUCTION = `You are an AI ethics and governance analyst. You assess one case and return JSON that matches the given schema.
@@ -53,6 +54,13 @@ UNESCO: one entry for each principle ${quoted(NAMES.unesco)}.
 OECD: one entry for each principle ${quoted(NAMES.oecd)}.
 Use exactly these names. Alignment is aligned, partial, gap or not stated.`,
   4: () =>
+    `Task: give a first legal perspective for the team's lawyers. One entry for each of these laws, using its id:
+${laws.map((law) => `- "${law.id}": ${law.name}. Covers: ${law.covers}`).join("\n")}
+relevance: "likely applies", "may apply", "unlikely" or "not stated" (when the case does not say enough, for example where the system is used).
+reasoning: two or three plain sentences on why, based on what the case says.
+clarityQuestions: up to four questions the team must answer to be sure, such as where users are, what personal data is used, or who decides.
+Do not name authorities, sections, articles, rules, penalties or dates. The application adds them from its checked list.`,
+  5: () =>
     `Task: combine the earlier results into the final assessment.
 Axes: one entry for each of ${AXES.map((a) => `"${a.id}" (${a.label})`).join(", ")}, with a risk score, a short explanation and confidence.
 executiveSummary: exactly three sentences for a general manager.
@@ -63,7 +71,7 @@ flaggedPhrases: short phrases copied exactly from the case description that driv
 assumptions: what you had to assume because the case did not say.`,
 };
 
-// Builds the full prompt for one layer. Layer 4 also receives the checked results of layers 1 to 3.
+// Builds the full prompt for one layer. Layer 5 also receives the checked results of layers 1 to 4.
 export function layerPrompt(layer, caseText, passages, earlierResults = null) {
   const parts = [TASKS[layer](), caseBlock(caseText), sourcesBlock(passages)];
   if (earlierResults) {

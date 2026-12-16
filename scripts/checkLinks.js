@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworks, theories } from "../config/frameworks.js";
+import { authorities, laws } from "../config/laws.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TIMEOUT_MS = 20_000;
@@ -49,6 +50,7 @@ function scriptLinks() {
     if (f.update?.url) links.push({ url: f.update.url, from: "config/frameworks.js (update)" });
   }
   for (const t of theories) for (const link of t.links) links.push({ url: link.url, from: "config/frameworks.js (theories)" });
+  for (const item of [...laws, ...authorities]) links.push({ url: item.url, from: "config/laws.js" });
   const knowledgeDir = path.join(rootDir, "knowledge");
   for (const file of fs.readdirSync(knowledgeDir).filter((n) => n.endsWith(".md"))) {
     const text = fs.readFileSync(path.join(knowledgeDir, file), "utf8");

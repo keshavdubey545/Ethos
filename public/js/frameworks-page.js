@@ -1,6 +1,7 @@
-// /frameworks: the EU AI Act timeline, the six frameworks and the three schools of ethics,
-// all drawn from config/frameworks.js so the facts live in one file.
+// /frameworks: the EU AI Act timeline, the six frameworks, the laws in the legal perspective and
+// the three schools of ethics, drawn from config/frameworks.js and config/laws.js so the facts live in one place.
 import { frameworks, getFramework, theories } from "/config/frameworks.js";
+import { authorities, laws } from "/config/laws.js";
 import { lenses } from "./data/lens.js";
 import { clear, el, formatDate } from "./dom.js";
 
@@ -120,6 +121,37 @@ function frameworkEntry(framework) {
   );
 }
 
+// One law from the legal perspective: what it covers, its status, the check date and its official link.
+function lawEntry(law) {
+  const involved = law.authorities.map((id) => authorities.find((a) => a.id === id)?.name).filter(Boolean);
+  return el(
+    "article",
+    { class: "framework", id: law.id, "aria-labelledby": `${law.id}-title` },
+    el(
+      "div",
+      { class: "framework__head" },
+      el("h3", { class: "framework__title", id: `${law.id}-title` }, law.shortName),
+      el("p", { class: "framework__name" }, law.name),
+      el("p", { class: "muted" }, law.covers),
+    ),
+    el(
+      "div",
+      { class: "framework__body" },
+      el(
+        "dl",
+        { class: "facts" },
+        el("div", {}, el("dt", {}, "Where"), el("dd", {}, law.region === "india" ? "India" : "European Union")),
+        el("div", {}, el("dt", {}, "Kind"), el("dd", {}, law.kind)),
+        el("div", {}, el("dt", {}, "Status"), el("dd", {}, law.status)),
+        el("div", {}, el("dt", {}, "Checked"), el("dd", { class: "tabular" }, formatDate(law.checkedOn))),
+      ),
+      el("h4", { class: "framework__sub" }, "Authorities involved"),
+      el("ul", { class: "framework__parts" }, involved.map((name) => el("li", {}, name))),
+      el("a", { class: "text-link", href: law.url, target: "_blank", rel: "noopener" }, `Official source: ${law.shortName}`, el("span", { class: "visually-hidden" }, " (opens in a new tab)")),
+    ),
+  );
+}
+
 // The three schools of ethics, each with its question and reference links.
 function drawTheories(list) {
   for (const theory of theories) {
@@ -214,5 +246,6 @@ function drawWhenSeen(node) {
 
 drawTimeline(document.querySelector("[data-timeline]"));
 frameworks.forEach((framework) => document.querySelector("[data-framework-list]").append(frameworkEntry(framework)));
+laws.forEach((law) => document.querySelector("[data-law-list]").append(lawEntry(law)));
 drawTheories(document.querySelector("[data-theory-list]"));
 initExplorer(document.querySelector("[data-explorer]"));

@@ -52,6 +52,17 @@ function buildSlides(data) {
           el("p", { class: "present__small" }, "An indication for legal review, not a legal conclusion."),
         )
       : null,
+    report.legal
+      ? slide(
+          "Legal perspective",
+          el(
+            "ul",
+            { class: "present__areas" },
+            report.legal.laws.map((law) => el("li", {}, el("span", {}, law.shortName), el("span", { class: `relevance relevance--${law.relevance.replaceAll(" ", "-")}` }, law.relevance))),
+          ),
+          el("p", { class: "present__small" }, report.legal.note),
+        )
+      : null,
     slide(
       "Top actions",
       el(

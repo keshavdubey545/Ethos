@@ -45,7 +45,7 @@ export async function readyTestApp(options = {}) {
   return app;
 }
 
-// Finds which layer (1 to 4) a request is for, from the schema it sends.
+// Finds which layer (1 to 5) a request is for, from the schema it sends.
 export function layerOf(config) {
   return Number(Object.keys(MODEL_SCHEMAS).find((layer) => MODEL_SCHEMAS[layer] === config.responseJsonSchema));
 }
@@ -61,7 +61,7 @@ export function goodLayerReply(layer, prompt) {
   const reply = structuredClone(layers[layer]);
   const firstSource = sourceIdsIn(prompt)[0];
   if (layer === 1) reply.theories[0].summary = "LIVE answer from the stub model.";
-  if (layer === 4 && firstSource) reply.axes[0].citations = [firstSource];
+  if (layer === 5 && firstSource) reply.axes[0].citations = [firstSource];
   return JSON.stringify(reply);
 }
 

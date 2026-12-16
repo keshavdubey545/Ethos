@@ -62,9 +62,10 @@ export const ragSettings = {
 export const engineSettings = {
   // Thinking models can take over 40 seconds on a large JSON answer, so each step gets 90.
   layerTimeoutMs: 90_000,
-  reportTimeoutMs: 300_000,
+  // Five steps: the whole report gets six minutes from its first call.
+  reportTimeoutMs: 360_000,
   pollIntervalMs: 1500,
-  pollMaxMs: 330_000,
+  pollMaxMs: 390_000,
   geminiMaxRpm: intFromEnv("GEMINI_MAX_RPM", 5),
   geminiDailyLimit: intFromEnv("GEMINI_DAILY_LIMIT", 20),
   // true when the Gemini key belongs to a Cloud project with billing. Changes the data-use notice.

@@ -36,7 +36,7 @@ describe("11. Quick Check", () => {
     expect(result.report.standards.unesco).toHaveLength(10);
     expect(result.report.standards.oecd).toHaveLength(5);
     expect(result.report.limitations).toBe("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
-    expect(client.calls.map((c) => c.layer)).toEqual([1, 2, 3, 4]);
+    expect(client.calls.map((c) => c.layer)).toEqual([1, 2, 3, 4, 5]);
   });
 });
 
@@ -124,13 +124,13 @@ describe("20 and 21. Checking model output", () => {
     const { app } = makeLiveApp((layer, prompt) => {
       offered[layer] = sourceIdsIn(prompt);
       const reply = JSON.parse(goodLayerReply(layer, prompt));
-      if (layer === 4) {
+      if (layer === 5) {
         reply.flaggedPhrases = [
           { text: "LOANS AND CREDIT", reason: "in the text, different case" },
           { text: "phrase that is nowhere", reason: "invented" },
         ];
         reply.axes[1].citations = ["K99999"];
-        reply.axes[2].citations = [offered[4][0], "K88888"];
+        reply.axes[2].citations = [offered[5][0], "K88888"];
       }
       return JSON.stringify(reply);
     });
@@ -141,10 +141,10 @@ describe("20 and 21. Checking model output", () => {
     const phrase = result.report.flaggedPhrases[0];
     expect(phrase.text).toBe("loans and credit");
     expect(text.slice(phrase.start, phrase.end)).toBe(phrase.text);
-    expect(offered[4].length).toBeGreaterThan(0);
+    expect(offered[5].length).toBeGreaterThan(0);
     expect(result.report.axes[1].citations).toEqual([]);
     expect(result.report.axes[1].unsourced).toBe(true);
-    expect(result.report.axes[2].citations).toEqual([offered[4][0]]);
+    expect(result.report.axes[2].citations).toEqual([offered[5][0]]);
     expect(JSON.stringify(result.report)).not.toContain("K99999");
     expect(result.report.ragUsed).toBe(true);
     expect(result.report.sources.every((s) => s.title.startsWith("Ethos summary of "))).toBe(true);
@@ -193,7 +193,7 @@ describe("Schemas sent to the model", () => {
 
   it("keep the same fields, so replies still fit the full check", async () => {
     const { LAYER_SCHEMAS, MODEL_SCHEMAS } = await import("../server/services/schemas.js");
-    for (const layer of [1, 2, 3, 4]) {
+    for (const layer of [1, 2, 3, 4, 5]) {
       expect(Object.keys(MODEL_SCHEMAS[layer].properties)).toEqual(Object.keys(LAYER_SCHEMAS[layer].properties));
     }
   });

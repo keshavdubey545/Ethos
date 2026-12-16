@@ -1,6 +1,7 @@
 // The shape of an Ethos report, defined once. The same schemas are sent to the model
 // (as its required JSON output) and used here to check what comes back.
 import { frameworks, theories } from "../../config/frameworks.js";
+import { LAW_IDS, RELEVANCE } from "../../config/laws.js";
 import { stripControlChars } from "./validators.js";
 
 /**
@@ -20,12 +21,13 @@ import { stripControlChars } from "./validators.js";
  * @typedef {{ schemaVersion: number, reportId: string, createdAt: string, source: "live"|"mock", modelName: string|null,
  *   ragUsed: boolean, case: object, executiveSummary: string, overallRiskScore: number, overallRiskLevel: string,
  *   highestAxis: { axis: string, label: string, score: number, level: string }, humanReviewRecommended: boolean,
- *   axes: AxisScore[], theories: TheoryAnalysis[], standards: StandardsAssessment, risks: Risk[], tradeOffs: TradeOff[],
+ *   axes: AxisScore[], theories: TheoryAnalysis[], standards: StandardsAssessment, legal: object, risks: Risk[], tradeOffs: TradeOff[],
  *   roadmap: MitigationItem[], flaggedPhrases: { text: string, reason: string, start: number, end: number }[],
  *   assumptions: string[], sources: { id: string, title: string, url: string, excerpt: string }[] }} AnalysisReport
  */
 
-export const SCHEMA_VERSION = 1;
+// Version 2 added the legal perspective (layer 4); reports from version 1 have no legal section.
+export const SCHEMA_VERSION = 2;
 
 // The five risk axes, in display order.
 export const AXES = [
@@ -47,6 +49,7 @@ export const NAMES = {
   altai: names("altai"),
   unesco: names("unesco"),
   oecd: names("oecd"),
+  laws: LAW_IDS,
 };
 
 // Small builders that keep the schemas below readable.
@@ -95,8 +98,17 @@ export const layer3Schema = object({
   oecd: exactly(principleCheck(NAMES.oecd), NAMES.oecd.length),
 });
 
-// Layer 4: synthesis of the first three layers into scores, risks and a plan.
+// Layer 4: how relevant each law in config/laws.js seems, and what the team must clarify.
+// The model never names authorities, sections, dates or penalties; Ethos adds those from config/laws.js.
 export const layer4Schema = object({
+  legal: exactly(
+    object({ law: oneOf(NAMES.laws), relevance: oneOf(RELEVANCE), reasoning: text, clarityQuestions: textList(4), citations }),
+    NAMES.laws.length,
+  ),
+});
+
+// Layer 5: synthesis of the earlier layers into scores, risks and a plan.
+export const layer5Schema = object({
   executiveSummary: text,
   axes: exactly(object({ axis: oneOf(AXIS_IDS), score, explanation: text, confidence, citations }), 5),
   risks: {
@@ -133,7 +145,7 @@ export const layer4Schema = object({
   assumptions: textList(6),
 });
 
-export const LAYER_SCHEMAS = { 1: layer1Schema, 2: layer2Schema, 3: layer3Schema, 4: layer4Schema };
+export const LAYER_SCHEMAS = { 1: layer1Schema, 2: layer2Schema, 3: layer3Schema, 4: layer4Schema, 5: layer5Schema };
 
 // Gemini refuses schemas with "too many states": long enum names, list lengths and number ranges.
 // So the model gets a lighter copy of each schema (same fields and types), and every reply is
@@ -216,7 +228,8 @@ function coverageErrors(layer, data) {
     1: [["theories", "theory", NAMES.theories]],
     2: [["nist", "function", NAMES.nist], ["ieee7000", "area", NAMES.ieee7000]],
     3: [["altai", "name", NAMES.altai], ["unesco", "name", NAMES.unesco], ["oecd", "name", NAMES.oecd]],
-    4: [["axes", "axis", AXIS_IDS]],
+    4: [["legal", "law", NAMES.laws]],
+    5: [["axes", "axis", AXIS_IDS]],
   }[layer];
   return checks.filter(([list, key, allowed]) => !coversEachOnce(data[list], key, allowed)).map(([list]) => `${list} must name each item once`);
 }
