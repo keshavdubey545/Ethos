@@ -6,7 +6,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 
 ## Last run
 
-16 Dec 2026, Node 26.13.1, Windows 11: **109 of 109 passed** in 11 files (after MongoDB, the legal perspective and document upload).
+17 Dec 2026, Node 26.13.1, Windows 11: **115 of 115 passed** in 12 files (after MongoDB, the legal perspective, document upload and Dispute Check).
 
 | # | Test | File | Result |
 |---|---|---|---|
@@ -43,6 +43,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 | - | Flagged phrases ending inside a word highlight the whole word | `scoring.test.js` | Pass |
 | - | Accounts survive an app restart against the same database; production refuses to start without `MONGODB_URI` | `accounts.test.js` | Pass |
 | - | Legal: authorities only from `config/laws.js`; schema rejects an invented, missing or misspelled law or relevance word; regions from the case; RBI only for finance; no authorities when every law is unlikely; Markdown export; mock India lending case; `/config/laws.js` served | `legal.test.js` | Pass |
+| - | Dispute Check: mock report with routes and facts only from `config/disputes.js`, no scores, left out of the portfolio, no roadmap, Markdown export; refuses an unknown kind and a missing confirmation; live reply keeps only routes of the chosen kind and known citations; a reply that predicts a result is refused, retried, then mock; dispute and AI-system passages never mix; Quick Check unchanged | `disputes.test.js` | Pass |
 | - | Upload: PDF, Word and text read; renamed program, wrong extension, binary text and a blank (scanned) PDF refused; over 5 MB, bad base64, no file name and signed-out refused; nothing stored; long text cut to 15,000 and flagged; file name kept in the report and export | `documents.test.js` | Pass |
 
 ## Not run

@@ -4,13 +4,18 @@ import { ragSettings } from "../../config/limits.js";
 import { allChunks } from "../db/knowledge.js";
 import { passageTextForSearch } from "./ingest.js";
 
-// Which knowledge files each analysis layer reads. Layer 5 (synthesis) reads all of them.
+// Knowledge files for Dispute Check. AI-system reports never read them.
+export const DISPUTE_SOURCES = ["india-consumer-disputes.md", "india-workplace-disputes.md", "india-online-disputes.md"];
+
+// Which knowledge files each analysis layer reads. Layer 5 (synthesis) reads every AI-system file,
+// and "dispute" is the one step of a Dispute Check.
 export const LAYER_SOURCES = {
   1: ["normative-ethical-theories.md"],
   2: ["nist-ai-rmf.md", "ieee-7000.md"],
   3: ["eu-ai-act.md", "altai.md", "unesco-recommendation.md", "oecd-ai-principles.md"],
   4: ["india-dpdp.md", "india-ai-oversight.md", "eu-data-protection-enforcement.md", "eu-ai-act.md"],
   5: null,
+  dispute: DISPUTE_SOURCES,
 };
 
 // Common words that say nothing about the topic.
@@ -114,12 +119,15 @@ function toPassage({ chunk, score }) {
   };
 }
 
-// Finds the passages for one layer (1 to 5). Layer 5 searches every source.
+// Finds the passages for one layer (1 to 5, or "dispute"). Layer 5 searches every AI-system source.
 // queryVector is used only if every candidate has an embedding from the same model.
 export async function retrieve(db, { queryText, queryVector = null, embeddingModel = null, layer = 4, log = false }) {
   const everyChunk = await allChunks(db);
   const files = LAYER_SOURCES[layer];
-  const candidates = files ? everyChunk.filter((chunk) => files.includes(chunk.file_name)) : everyChunk;
+  // "all" (the knowledge search page) reads everything; layer 5 reads every file except the dispute ones.
+  let candidates = everyChunk;
+  if (files) candidates = everyChunk.filter((chunk) => files.includes(chunk.file_name));
+  else if (layer !== "all") candidates = everyChunk.filter((chunk) => !DISPUTE_SOURCES.includes(chunk.file_name));
   const vectorsUsable =
     queryVector && candidates.length > 0 && candidates.every((c) => c.embedding && c.embedding_model === embeddingModel);
   const method = vectorsUsable ? "vector" : "keyword";

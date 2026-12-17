@@ -65,3 +65,5 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 17. **Can we upload our own documents?** Yes: a PDF, Word or text file in Quick Check. Ethos reads the text in memory, shows it for you to check, and does not keep the file.
 
 18. **Where is the data kept?** In a MongoDB database. [Owner: say which Atlas region you chose.]
+
+19. **Can Ethos help with a dispute between people or companies?** Only to prepare: Dispute Check covers consumer, workplace and online disputes in India. It explains the issues, the official routes such as the National Consumer Helpline or SAMADHAN, and what to bring to a lawyer. It never says who is right.

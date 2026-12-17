@@ -1,5 +1,6 @@
 // Checks and cleans everything a visitor sends. The browser forms use the same limits,
 // but the server never trusts the browser, so every rule is enforced again here.
+import { DISPUTE_TYPE_IDS } from "../../config/disputes.js";
 import { inputLimits } from "../../config/limits.js";
 
 export const DOMAINS = [
@@ -227,11 +228,36 @@ function validateFullCase(body) {
   };
 }
 
-// Validates the body of POST /api/analyze: either a Quick Check or a full case.
+// Validates a Dispute Check: the kind of dispute, what happened, the outcome wanted, and the
+// person's confirmation that they understand it is not legal advice.
+function validateDispute(body) {
+  if (!DISPUTE_TYPE_IDS.includes(body.disputeType)) return { error: { field: "disputeType", message: "Choose the kind of dispute from the list." } };
+  const description = cleanText(body.description, "what happened", { min: inputLimits.descriptionMin, max: inputLimits.disputeMax, required: true });
+  if (description.error) return { error: { field: "description", message: description.error } };
+  const outcome = cleanText(body.outcome, "the outcome you want");
+  if (outcome.error) return { error: { field: "outcome", message: outcome.error } };
+  if (body.acknowledged !== true) return { error: { field: "acknowledged", message: "Confirm that you understand this is not legal advice." } };
+  const firstLine = description.value.split("\n")[0];
+  const title = firstLine.length > 60 ? `${firstLine.slice(0, 57).trimEnd()}...` : firstLine;
+  const caseData = { mode: "dispute", disputeType: body.disputeType, description: description.value, outcome: outcome.value };
+  return {
+    value: {
+      mode: "dispute",
+      title: title.length >= inputLimits.titleMin ? title : "Dispute Check",
+      domain: null,
+      contentType: null,
+      inputText: description.value,
+      case: caseData,
+    },
+  };
+}
+
+// Validates the body of POST /api/analyze: a Quick Check, a full case or a Dispute Check.
 export function validateAnalysisInput(body) {
   if (body?.mode === "quick") return validateQuickCheck(body);
   if (body?.mode === "case") return validateFullCase(body);
-  return { error: { field: "mode", message: "Send mode \"quick\" or \"case\"." } };
+  if (body?.mode === "dispute") return validateDispute(body);
+  return { error: { field: "mode", message: "Send mode \"quick\", \"case\" or \"dispute\"." } };
 }
 
 // Writes a case as plain labelled text for the CASE block. Empty fields are left out.

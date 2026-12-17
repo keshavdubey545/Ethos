@@ -24,6 +24,7 @@ flowchart LR
   I[ingest.js + chunker.js] -->|knowledge/*.md| DB
   I --> EM[embedder.js] --> G
   R --> DOC[documents.js: PDF, Word, text read in memory, never stored]
+  AN --> DE[disputeEngine.js: Dispute Check, routes from config/disputes.js]
 ```
 
 One Node process serves both the pages and the API. All Gemini calls go through `server/services/llm.js` (generation) and `server/services/embedder.js` (embeddings). Everything is stored in one MongoDB database (MongoDB Atlas free tier in production).
@@ -79,6 +80,14 @@ Without a key and model, every report comes from the rule-based mock and is labe
 6. **Cite.** Passages are sent with ids like `K3`. The model may cite only those ids. The report lists every passage sent, marks the cited ones, and links each to its official page.
 
 `/about/technology` shows this on the live site, and signed-in users can try the search there.
+
+## Dispute Check
+
+A separate workspace view (`#dispute-check`) for a dispute in India between a person and a seller, an employer, a bank or an online platform. The person chooses the kind of dispute (consumer, workplace, or online, payment and data), describes what happened, may add the outcome they want, and must confirm that they understand it is not legal advice.
+
+One model call (`server/services/disputeEngine.js`) reads passages from three dispute knowledge files and returns a neutral summary, the issues, the facts a lawyer will ask for, documents to gather and questions for a lawyer. It is told never to say who is right or predict a result, and a reply that does ("you will win", "you are entitled to" and similar) is refused and retried, then replaced by the mock. Each issue may name route ids only from the chosen kind of dispute. Ethos then adds every official route, fact, fee, number, time limit and law from `config/disputes.js`, which were read on official Government of India pages on 17 Dec 2026: the National Consumer Helpline, e-Jagriti, SAMADHAN, labour.gov.in, SHe-Box, the National Cyber Crime Reporting Portal, the Grievance Appellate Committee, the RBI Complaint Management System and the DPDP Rules PDF.
+
+A dispute report has no risk scores and no roadmap, so it is left out of the portfolio strip and the level filter. Its tabs are Overview, Official routes, Prepare and Export.
 
 ## The five layers and the system instruction
 
@@ -237,12 +246,16 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 - MongoDB replaced SQLite at the owner's request (16 Dec 2026), mainly so accounts survive Render's free-plan restarts. Owner-approved new libraries: `mongodb`, `unpdf`, `mammoth`, and for tests `mongodb-memory-server` (it downloads a MongoDB program the first time the tests run). No data was moved: the old SQLite data was wiped on every Render restart anyway.
 - The legal perspective covers India and the EU only, at the owner's choice. Its regions come from words in the case (India, Indian states and cities; the EU, its member states); when the case names neither, both are shown and the report says the regions were not stated. RBI's guidance is shown only for finance cases. Authorities are listed only for laws marked "likely applies" or "may apply".
 - Each law's relevance is "an indication for your lawyers, not legal advice", and the Legal tab says so. Relevance words use plum and neutral styles, never risk colours, because they are not risk levels.
+- Dispute Check covers India only and three kinds of dispute (consumer, workplace, online, payment and data), at the owner's choice of "Option A": issues, official routes and what to prepare, never who is right. The route order ("the usual order") and the general documents and lawyer questions are Ethos's own practical advice, not legal facts; every forum, number, fee and time limit comes from an official page.
+- The workplace route says the case may belong to a state labour department rather than the central one, without naming which; that depends on the employer and was not researched state by state.
 - Uploads travel as base64 inside JSON (one route allows an 8 MB body; every other route keeps a 100 KB limit), so no upload library is needed. The text fills the Quick Check box for the person to check and edit before analysing; the report keeps only the file name.
 
 
 ## Not completed or not verified
 
 - Legal sources checked on 16 Dec 2026, in the browser on official sites: the DPDP Rules 2025 (MeitY PDF, G.S.R. 846(E), 13 November 2025), the CERT-In and RBI pages, the European Commission's GDPR, EDPB, AI Office, AI Act enforcement and market surveillance pages. **Not verified** because the official sites could not be read from here (blocked, empty or unreachable): the text of the DPDP Act 2023 itself, the IT Act 2000 text (no section numbers are used for it), the IT (Intermediary Guidelines) Rules 2021 and any AI amendments, MeitY's AI governance guidelines, the GDPR's article on automated decisions, the DPDP Rules corrigendum of 16 December 2025, and the Data Protection Board's own website. None of these are quoted or cited.
+- Dispute Check facts not verified, so not used: the Consumer Protection Act's time limit for complaints, the Central Consumer Protection Authority, when the labour codes came into force, conciliation steps under the Industrial Relations Code, the RBI Ombudsman scheme's waiting period and time limits, and the IT Rules' deadlines for platform grievance officers. The official pages could not be read (blocked, timed out, or loaded without text) or did not state them.
+- Dispute Check needs a lawyer's review before real people rely on it. The dispute knowledge files (`india-consumer-disputes.md`, `india-workplace-disputes.md`, `india-online-disputes.md`) are Ethos summaries.
 - The legal knowledge files (`knowledge/india-dpdp.md`, `india-ai-oversight.md`, `eu-data-protection-enforcement.md`) are Ethos's summaries and need the owner's, and ideally a lawyer's, read-through.
 - MongoDB Atlas itself was not used here: every check ran on the in-memory MongoDB. Persistence on Render is NOT RUN until the owner sets `MONGODB_URI` there.
 - Uploads were tried in the browser with a generated Word file; PDF and text files only through the tests. A real scanned PDF and a password-protected PDF were not tried (the scanned case is tested with a blank page).
@@ -280,3 +293,4 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 17. **Why MongoDB instead of SQLite?** The free Render plan erases the server's disk on every restart, which wiped the SQLite file and every account. MongoDB Atlas keeps the data on its own servers, so restarts lose nothing. Every database function kept its name and return shape and became `async`, so routes only gained `await`.
 18. **How does the legal perspective avoid inventing law?** The model only picks a relevance word for each law id it is given and writes reasoning and questions. Names, statuses, dates, links and authorities come from `config/laws.js`, and `legal.js` picks the authorities by fixed rules. A reply naming a law that is not on the list fails the schema check.
 19. **What happens to an uploaded file?** The browser sends it as base64 JSON. `documents.js` checks the extension and the first bytes (a PDF starts with `%PDF-`, a .docx with the ZIP signature), reads the text in memory with `unpdf` or `mammoth`, and returns only the text. The file is never written anywhere.
+20. **How does Dispute Check avoid giving legal advice?** It never says who is right: the instruction forbids it and `validateDisputeReply` refuses replies that predict a result. Routes, fees, numbers and time limits come only from `config/disputes.js`, every report starts with the note that Ethos does not say who is right, and the person must confirm they understand it is not legal advice before sending.

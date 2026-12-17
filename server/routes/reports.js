@@ -4,6 +4,7 @@ import express from "express";
 import { asyncRoute } from "../middleware/asyncRoute.js";
 import { deleteReport, findReport, listReports, portfolioSummary, saveCompletedItems } from "../db/reports.js";
 import { LAYER_NAMES } from "../services/analysisEngine.js";
+import { DISPUTE_STAGES } from "../services/disputeEngine.js";
 import { residualRisk } from "../services/scoring.js";
 import { DOMAINS, stripControlChars } from "../services/validators.js";
 
@@ -50,20 +51,23 @@ function completedIds(row) {
 async function getOne(req, res) {
   const row = await findReport(req.app.locals.db, req.params.id, req.user.id);
   if (!row) return sendReportNotFound(res);
+  const caseData = row.case_json ? JSON.parse(row.case_json) : null;
+  const stages = caseData?.mode === "dispute" ? DISPUTE_STAGES : LAYER_NAMES;
   const base = {
     id: row.id,
     title: row.title,
     status: row.status,
     layer: row.current_layer,
-    layerName: LAYER_NAMES[row.current_layer] ?? null,
+    layerName: stages[row.current_layer] ?? null,
     waiting: row.waiting_for_slot === 1,
     createdAt: row.created_at,
     // The case as entered, so the workspace can duplicate it.
-    case: row.case_json ? JSON.parse(row.case_json) : null,
+    case: caseData,
   };
   if (row.status === "failed") return res.json({ ...base, error: row.error_message });
   if (row.status !== "complete") return res.json(base);
   const report = JSON.parse(row.report_json);
+  if (report.kind === "dispute") return res.json({ ...base, report });
   const done = completedIds(row);
   res.json({ ...base, report, completedItemIds: done, residualRisk: residualRisk(report.overallRiskScore, report.roadmap, done) });
 }
@@ -75,6 +79,7 @@ async function saveProgress(req, res) {
   if (!row) return sendReportNotFound(res);
   if (row.status !== "complete") return res.status(409).json({ error: "not_complete", message: "This report has not finished yet." });
   const report = JSON.parse(row.report_json);
+  if (report.kind === "dispute") return res.status(409).json({ error: "no_roadmap", message: "A Dispute Check has no roadmap." });
   const ids = req.body?.completed_item_ids;
   const known = new Set(report.roadmap.map((item) => item.id));
   if (!Array.isArray(ids) || ids.length > known.size || ids.some((id) => !known.has(id))) {

@@ -531,7 +531,7 @@ Work in phases. Each ends with a running app, passing tests and a git commit. Do
 
 Before phase 5, write a one-paragraph design plan for the home page. Ask whether it could belong to any other software company. If it could, change it.
 
-**README:** what Ethos is, architecture diagram (Mermaid), setup in under ten steps, environment variables, the RAG pipeline in plain words, the five layers and the system instruction, scoring, frameworks with sources and check dates, database collections, security, hosting and backups, limits, assumptions, what is not completed or not verified, and 19 questions and answers that help the owner explain the code.
+**README:** what Ethos is, architecture diagram (Mermaid), setup in under ten steps, environment variables, the RAG pipeline in plain words, the five layers and the system instruction, scoring, frameworks with sources and check dates, database collections, security, hosting and backups, limits, assumptions, what is not completed or not verified, and 20 questions and answers that help the owner explain the code.
 
 **Finish** by running install, ingest, tests, contrast check, link check and the server. Then report in three short lists: what works and how you verified it, what was not run or not finished, and what the owner must do before the pitch (API key, read through the knowledge-base summaries, founder details, legal pages, name check).
 
@@ -566,6 +566,10 @@ Later feedback asked to connect MongoDB, to add a law angle that gives clarity o
 - Report: a Legal tab (the note, regions, each law with its relevance word, reasoning, questions and a "Status and official source" disclosure, then the authorities with official links), one line in the Board brief, one presentation screen and a section in the Markdown export. Relevance words use plum and neutral styles, never risk colours. The frameworks page lists the laws from the same file.
 
 **Document upload.** Quick Check gets an optional "Upload a document" field (5 MB). The browser reads the file and sends `{fileName, dataBase64}` as JSON to `POST /api/documents/extract` (signed in, rate limited by `RATE_UPLOADS_PER_HOUR`, default 30). The server checks the extension and the first bytes (`%PDF-` for PDF, the ZIP signature for .docx, no zero bytes and valid UTF-8 for text), reads the text in memory with `unpdf` or `mammoth`, strips control characters and returns it. The file is never written to disk or the database. A PDF with no text gets "No text was found. A scanned document is a picture of pages, so copy its text in by hand instead." The text fills the Quick Check box for the person to check before analysing; the report keeps the file name and shows it in the header and the export. The Trust and privacy pages say uploads are not kept.
+
+---
+
+**Dispute Check (India).** A separate workspace view for a dispute between a person and a seller, an employer, a bank or an online platform: consumer, workplace, or online, payment and data. The person picks the kind, describes what happened, may add the outcome they want, and must tick that they understand it is not legal advice. One model call returns a neutral summary, issues (each naming route ids from that kind only), missing facts, documents and questions for a lawyer; it must never say who is right or predict a result, and a reply that does is refused. `config/disputes.js` holds every official route with its checked facts (forums, helplines, fees, time limits) and the laws named on those pages, read on official Government of India sites; anything not readable there is left out. The report has no scores or roadmap (tabs: Overview, Official routes, Prepare, Export) and its knowledge files are never used by AI-system reports.
 
 ---
 

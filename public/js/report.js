@@ -2,16 +2,24 @@
 // inside while it is open (showModal makes the rest of the page inert) and returns on close.
 import { apiRequest } from "./api.js";
 import { announce, el, formatDateTime, skeleton, sourceBadge } from "./dom.js";
+import { disputeOverviewTab, disputePrepareTab, disputeRoutesTab } from "./report/dispute.js";
 import { openPresentation } from "./report/present.js";
 import { briefTab, legalTab, risksTab, roadmapTab, standardsTab, theoriesTab } from "./report/tabs.js";
 
-const TABS = [
+const CASE_TABS = [
   ["brief", "Board brief"],
   ["theories", "Theories"],
   ["standards", "Standards"],
   ["legal", "Legal"],
   ["risks", "Risks and trade-offs"],
   ["roadmap", "Roadmap"],
+  ["export", "Export"],
+];
+// A Dispute Check has its own tabs and no scores.
+const DISPUTE_TABS = [
+  ["overview", "Overview"],
+  ["routes", "Official routes"],
+  ["prepare", "Prepare"],
   ["export", "Export"],
 ];
 const LIMITATIONS = "AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.";
@@ -48,7 +56,7 @@ function header(data, report) {
       report.notice ? el("p", { class: "report__notice" }, report.notice) : null,
       el("p", { class: "report__meta muted tabular" }, `Report ${report.reportId} · ${formatDateTime(report.createdAt)}${report.case?.fileName ? ` · From the uploaded file ${report.case.fileName}` : ""}`),
     ),
-    el("div", { class: "report__actions" }, presentButton(data), el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close")),
+    el("div", { class: "report__actions" }, report.kind === "dispute" ? null : presentButton(data), el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close")),
   );
 }
 
@@ -89,7 +97,11 @@ async function saveProgress(id, ids, undo) {
 // Builds the tab list and panels. Arrow keys, Home and End move between tabs.
 function tabs(data) {
   const report = data.report;
+  const TABS = report.kind === "dispute" ? DISPUTE_TABS : CASE_TABS;
   const content = {
+    overview: () => disputeOverviewTab(report),
+    routes: () => disputeRoutesTab(report),
+    prepare: () => disputePrepareTab(report),
     brief: () => briefTab(report, originalTextOf(report.case ?? data.case)),
     theories: () => theoriesTab(report),
     standards: () => standardsTab(report),

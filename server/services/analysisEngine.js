@@ -7,6 +7,7 @@ import { engineSettings } from "../../config/limits.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, insertReport, pruneReports, setLayer, setWaiting } from "../db/reports.js";
 import { DailyLimitError, createTimeBudget } from "./llm.js";
+import { runDisputeAnalysis } from "./disputeEngine.js";
 import { buildLegalSection } from "./legal.js";
 import { mockLayers } from "./mockAnalyzer.js";
 import { SYSTEM_INSTRUCTION, layerPrompt } from "./prompts.js";
@@ -196,6 +197,7 @@ export function assembleReport({ reportId, input, layers, source, modelName, pas
 // Runs the whole analysis for a report that has already been saved as running.
 // services: { llm, embedder, log }. Never throws: problems end in a mock report or a failed status.
 export async function runAnalysis(db, services, reportId, input) {
+  if (input.mode === "dispute") return runDisputeAnalysis(db, services, reportId, input);
   const { llm, embedder, log = false } = services;
   try {
     const caseText = caseToText(input.case);

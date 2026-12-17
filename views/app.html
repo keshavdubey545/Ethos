@@ -24,6 +24,9 @@
         <li><a class="nav-item" href="#quick-check" data-nav="quick-check">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8"/></svg>
           <span class="nav-item__label">Quick Check</span></a></li>
+        <li><a class="nav-item" href="#dispute-check" data-nav="dispute-check">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M6 20h12M5 8h14" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 8l-3 6h6zM19 8l-3 6h6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="nav-item__label">Dispute Check</span></a></li>
         <li><a class="nav-item" href="#library" data-nav="library">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14M5 12h14M5 19h14" stroke="currentColor" stroke-width="1.8"/></svg>
           <span class="nav-item__label">Case Library</span></a></li>
@@ -265,6 +268,45 @@
           </div>
         </div>
         <button type="submit" class="button button--primary button--large">Analyse</button>
+        {{> data-notice}}
+      </form>
+    </section>
+
+    <!-- Dispute Check -->
+    <section class="view" data-view="dispute-check" aria-labelledby="dispute-heading" hidden>
+      <header class="view__header">
+        <div>
+          <h1 id="dispute-heading" class="view__title" tabindex="-1">Dispute Check</h1>
+          <p class="view__intro">For a dispute in India with a seller, an employer, a bank or an online platform. Ethos explains the issues, the official routes and what to prepare. It does not say who is right.</p>
+        </div>
+      </header>
+      {{> input-notices}}
+      <form class="panel form" id="dispute-form" novalidate>
+        <div class="form__alert" role="alert" data-form-alert hidden></div>
+        <fieldset class="field choice-group">
+          <legend class="field__label">What kind of dispute is it?</legend>
+          <label class="choice"><input type="radio" name="disputeType" value="consumer" checked> <span>Consumer: goods or services you paid for</span></label>
+          <label class="choice"><input type="radio" name="disputeType" value="workplace"> <span>Workplace: pay, the end of a job, or harassment</span></label>
+          <label class="choice"><input type="radio" name="disputeType" value="online"> <span>Online, payment or data: fraud, a bank or app, a platform decision, personal data</span></label>
+          <p class="field__error" data-error-for="disputeType"></p>
+        </fieldset>
+        <div class="field">
+          <label class="field__label" for="dispute-description">What happened?</label>
+          <p class="field__hint" id="dispute-description-hint">Dates, amounts, who did what, and what you have already tried. Leave out names, account numbers and other details that identify people.</p>
+          <textarea class="field__input human-text quick__text" id="dispute-description" name="description" rows="10" required aria-describedby="dispute-description-hint dispute-description-count dispute-description-error"></textarea>
+          <p class="counter" id="dispute-description-count" data-counter-for="description" aria-live="polite"></p>
+          <p class="field__error" id="dispute-description-error" data-error-for="description"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="dispute-outcome">What outcome do you want? <span class="field__optional">(optional)</span></label>
+          <input class="field__input" id="dispute-outcome" name="outcome" type="text" maxlength="500" aria-describedby="dispute-outcome-error">
+          <p class="field__error" id="dispute-outcome-error" data-error-for="outcome"></p>
+        </div>
+        <div class="field">
+          <label class="choice"><input type="checkbox" name="acknowledged" aria-describedby="dispute-ack-error"> <span>I understand this is not legal advice, does not say who is right, and that I should speak to a lawyer before I act.</span></label>
+          <p class="field__error" id="dispute-ack-error" data-error-for="acknowledged"></p>
+        </div>
+        <button type="submit" class="button button--primary button--large">Check this dispute</button>
         {{> data-notice}}
       </form>
     </section>

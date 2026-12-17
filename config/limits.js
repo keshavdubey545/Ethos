@@ -23,6 +23,7 @@ export const inputLimits = {
   // Room for the text of an uploaded document, which the person reviews before analysing.
   quickCheckMax: 15000,
   combinedCaseMax: 5000,
+  disputeMax: 5000,
   listItems: 10,
   listItemMax: 100,
   freeTextMax: 500,

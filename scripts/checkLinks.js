@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworks, theories } from "../config/frameworks.js";
+import { disputeTypes } from "../config/disputes.js";
 import { authorities, laws } from "../config/laws.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,6 +52,7 @@ function scriptLinks() {
   }
   for (const t of theories) for (const link of t.links) links.push({ url: link.url, from: "config/frameworks.js (theories)" });
   for (const item of [...laws, ...authorities]) links.push({ url: item.url, from: "config/laws.js" });
+  for (const item of disputeTypes.flatMap((t) => [...t.routes, ...t.laws])) if (item.url) links.push({ url: item.url, from: "config/disputes.js" });
   const knowledgeDir = path.join(rootDir, "knowledge");
   for (const file of fs.readdirSync(knowledgeDir).filter((n) => n.endsWith(".md"))) {
     const text = fs.readFileSync(path.join(knowledgeDir, file), "utf8");

@@ -3,11 +3,14 @@
 import { apiRequest } from "./api.js";
 import { announce, clear, el, svg } from "./dom.js";
 
-const STAGES = ["Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Legal perspective", "Synthesis"];
+// An AI-system report has six stages; a Dispute Check has two.
+const CASE_STAGES = ["Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Legal perspective", "Synthesis"];
+const DISPUTE_STAGES = ["Retrieving sources", "Issues and routes"];
 const POLL_MS = 1500;
 const WINDOW_MS = 6.5 * 60 * 1000; // stop waiting after 6.5 minutes (the server allows 6), counted once the first AI call is sent
 
 let timer = null;
+let stages = CASE_STAGES;
 let currentId = null;
 let windowStart = null;
 let lastAnnounced = "";
@@ -15,10 +18,10 @@ let lastAnnounced = "";
 // The view's parts.
 const part = (name) => document.querySelector(`[data-view="progress"] [data-progress-${name}]`);
 
-// Draws the five stages, each with a lens that closes when its layer is done.
+// Draws the stages, each with a lens that closes when its layer is done.
 function drawStages() {
   const list = clear(part("stages"));
-  STAGES.forEach((label, index) => {
+  stages.forEach((label, index) => {
     list.append(
       el(
         "li",
@@ -85,8 +88,14 @@ async function poll() {
     return;
   }
   if (data.title) part("title").textContent = data.title;
+  // The first answer says what kind of report this is; redraw the stages if it is a Dispute Check.
+  const wanted = data.case?.mode === "dispute" ? DISPUTE_STAGES : CASE_STAGES;
+  if (wanted !== stages) {
+    stages = wanted;
+    drawStages();
+  }
   if (data.status === "complete") {
-    markStages(4, true);
+    markStages(stages.length, true);
     setStatus("Report ready.");
     stopProgress();
     location.replace(`#report-${id}`);
@@ -102,7 +111,7 @@ async function poll() {
     setStatus("Waiting for a free slot. Other analyses are using the AI model right now.");
   } else {
     windowStart ??= Date.now();
-    setStatus(`${STAGES[data.layer] ?? "Working"}...`);
+    setStatus(`${stages[data.layer] ?? "Working"}...`);
   }
   if (windowStart && Date.now() - windowStart > WINDOW_MS) {
     stopProgress();

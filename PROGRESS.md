@@ -113,7 +113,14 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - **Document upload** (commit 46d87aa). Quick Check reads PDF, Word (.docx) and text files up to 5 MB, in memory only; the text fills the box for review; the report keeps the file name. Quick Check limit 15,000 characters.
 - Checked in the browser on the local server: the Legal tab and brief line in a mock report (India and Germany lending case), the laws section on `/frameworks`, and a Word upload filling the Quick Check box. `npm test` 109 of 109, `npm run check:contrast` 61 of 61. `npm run check:links`: 0 broken, 297 ok, 1 to check by hand (the UNESCO page did not answer in time, as on earlier runs). `npm run screenshots`: 114 images; the Quick Check upload field checked at 360px.
 
+## Dispute Check (17 Dec 2026)
+
+- New workspace view for disputes in India: consumer, workplace, and online, payment or data. One model call explains the issues; routes, facts and laws come only from `config/disputes.js`, checked on official Government of India pages. It never says who is right. Three new knowledge files (13 files, 64 passages). Mock fallback by word rules.
+- Checked in the browser: the form, a mock workplace report (Overview and Official routes tabs), the library entry, and the phone bottom bar with five items (fixed to fit one row). `npm test` 115 of 115, contrast 61 of 61, link check 0 broken (3 to check by hand: two European Commission pages answered 429, SAMADHAN did not answer the script but opens in a browser).
+
 ## Unverified or open
+
+- Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.
 
 - MongoDB Atlas and persistence on Render: NOT RUN until the owner sets `MONGODB_URI` on Render.
 - Indian and EU legal texts that could not be read from official sites are listed in the README under "Not completed or not verified".

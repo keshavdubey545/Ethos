@@ -64,8 +64,13 @@ export async function setWaiting(db, id, waiting) {
   await reports(db).updateOne({ _id: id }, { $set: { waiting_for_slot: waiting ? 1 : 0 } });
 }
 
-// Saves a finished report with its scores.
+// Saves a finished report with its scores. A Dispute Check has no risk scores.
 export async function completeReport(db, id, report, lastLayer = 5) {
+  if (report.kind === "dispute") {
+    const set = { status: "complete", current_layer: lastLayer, waiting_for_slot: 0, report_json: JSON.stringify(report), source: report.source };
+    await reports(db).updateOne({ _id: id }, { $set: set });
+    return;
+  }
   const score = (axis) => report.axes.find((a) => a.axis === axis).score;
   await reports(db).updateOne(
     { _id: id },

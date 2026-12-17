@@ -1,10 +1,11 @@
 // The signed-in workspace: a sidebar, one view at a time chosen by the address hash
-// (#new-case, #quick-check, #library, #profile, #engine, #sources, #progress-<id>, #report-<id>),
+// (#new-case, #quick-check, #dispute-check, #library, #profile, #engine, #sources, #progress-<id>, #report-<id>),
 // and the report dialog on top.
 import { apiRequest } from "./api.js";
 import { announce } from "./dom.js";
 import { initCaseBuilder, showCaseBuilder } from "./caseBuilder.js";
 import { initQuickCheck, showQuickCheck } from "./quickCheck.js";
+import { initDisputeCheck, showDisputeCheck } from "./disputeCheck.js";
 import { showProgress, stopProgress } from "./progress.js";
 import { initLibrary, showLibrary } from "./library.js";
 import { initProfile, showProfile } from "./profile.js";
@@ -19,6 +20,7 @@ const DEFAULT_VIEW = "new-case";
 const views = {
   "new-case": () => showCaseBuilder(),
   "quick-check": () => showQuickCheck(),
+  "dispute-check": () => showDisputeCheck(),
   progress: (id) => showProgress(id),
   library: () => showLibrary(),
   profile: () => showProfile(),
@@ -151,6 +153,7 @@ async function start() {
   await loadUser();
   initCaseBuilder();
   initQuickCheck();
+  initDisputeCheck();
   initLibrary();
   initProfile();
   window.addEventListener("hashchange", () => route(true));

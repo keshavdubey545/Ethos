@@ -1758,8 +1758,25 @@ select.field__input {
   gap: 16px;
 }
 
-.law > * + * {
+.law > * + *,
+.route > * + *,
+.issue > * + * {
   margin-top: 10px;
+}
+
+/* ---------- Dispute Check ---------- */
+
+.issues {
+  display: grid;
+  gap: 16px;
+}
+
+.issue__title {
+  font-size: 17px;
+}
+
+.status--dispute {
+  color: var(--primary);
 }
 
 .law__head {
@@ -2136,7 +2153,7 @@ select.field__input {
   }
 
   .sidebar__nav {
-    flex: 3;
+    flex: 4;
     min-width: 0;
     overflow: visible;
   }
@@ -2146,15 +2163,15 @@ select.field__input {
   }
 
   .nav-list {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .nav-item {
     flex-direction: column;
     gap: 2px;
     min-height: 56px;
-    padding: 6px 4px;
-    font-size: 12px;
+    padding: 6px 2px;
+    font-size: 11px;
     text-align: center;
   }
 
