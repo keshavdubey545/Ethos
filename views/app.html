@@ -277,9 +277,10 @@
       <header class="view__header">
         <div>
           <h1 id="dispute-heading" class="view__title" tabindex="-1">Dispute Check</h1>
-          <p class="view__intro">For a dispute in India with a seller, an employer, a bank or an online platform. Ethos explains the issues, the official routes and what to prepare. It does not say who is right.</p>
+          <p class="view__intro">For a dispute or a crime in India: with a seller, an employer, a bank or app, an insurer or a government office, or as the victim of a crime. Ethos explains the issues, the official routes and what to prepare. It does not say who is right.</p>
         </div>
       </header>
+      <p class="review-notice review-notice--strong">{{disputes.emergency}}</p>
       {{> input-notices}}
       <form class="panel form" id="dispute-form" novalidate>
         <div class="form__alert" role="alert" data-form-alert hidden></div>
@@ -288,6 +289,9 @@
           <label class="choice"><input type="radio" name="disputeType" value="consumer" checked> <span>Consumer: goods or services you paid for</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="workplace"> <span>Workplace: pay, the end of a job, or harassment</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="online"> <span>Online, payment or data: fraud, a bank or app, a platform decision, personal data</span></label>
+          <label class="choice"><input type="radio" name="disputeType" value="crime"> <span>Crime: theft, assault, threats, violence at home, or a crime online</span></label>
+          <label class="choice"><input type="radio" name="disputeType" value="insurance"> <span>Insurance: a claim rejected, delayed or underpaid, or a policy problem</span></label>
+          <label class="choice"><input type="radio" name="disputeType" value="government"> <span>Government service: delays, a pension, a certificate, or information you asked for</span></label>
           <p class="field__error" data-error-for="disputeType"></p>
         </fieldset>
         <div class="field">

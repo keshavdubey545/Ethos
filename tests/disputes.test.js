@@ -1,8 +1,8 @@
 // Dispute Check: issues from the model, routes and facts only from config/disputes.js, never a verdict.
 import { describe, it, expect } from "vitest";
-import { DISPUTE_NOTE, disputeTypeById } from "../config/disputes.js";
+import { DISPUTE_NOTE, EMERGENCY_NOTE, disputeTypeById } from "../config/disputes.js";
 import { validateDisputeReply } from "../server/services/disputeEngine.js";
-import { retrieve } from "../server/services/retriever.js";
+import { DISPUTE_SOURCES, retrieve } from "../server/services/retriever.js";
 import { makeLiveApp, makeTestApp, quickCheck, readyTestApp, signedInAgent, sourceIdsIn, waitForReport } from "./helpers.js";
 
 // A Dispute Check request body.
@@ -108,12 +108,42 @@ describe("Dispute Check", () => {
     const app = await readyTestApp();
     const db = app.locals.db;
     const query = "consumer refund seller washing machine salary employer fraud bank personal data AI system";
-    const disputeFiles = ["india-consumer-disputes.md", "india-workplace-disputes.md", "india-online-disputes.md"];
+    const disputeFiles = DISPUTE_SOURCES;
     const synthesis = await retrieve(db, { queryText: query, layer: 5 });
     expect(synthesis.passages.some((p) => disputeFiles.includes(p.fileName))).toBe(false);
     const forDispute = await retrieve(db, { queryText: query, layer: "dispute" });
     expect(forDispute.passages.length).toBeGreaterThan(0);
     expect(forDispute.passages.every((p) => disputeFiles.includes(p.fileName))).toBe(true);
+  });
+
+  it("covers crime with the emergency note first, and insurance and government services, each with free legal aid", async () => {
+    const agent = await signedInAgent(makeTestApp());
+    const crime = (await check(agent, dispute({ disputeType: "crime", description: "Two men snatched my phone on the street last night and hit me when I tried to stop them. I cannot afford a lawyer." }))).report;
+    expect(crime.urgent).toBe(EMERGENCY_NOTE);
+    expect(crime.routes[0].id).toBe("crime-emergency");
+    expect(crime.routes.find((r) => r.id === "crime-police").suggested).toBe(true);
+    expect(crime.routes.find((r) => r.id === "legal-aid").suggested).toBe(true); // "cannot afford a lawyer"
+    const crimeMd = (await agent.get(`/api/reports/${crime.reportId}/export?format=md`)).text;
+    expect(crimeMd).toContain(EMERGENCY_NOTE);
+
+    const insurance = (await check(agent, dispute({ disputeType: "insurance", description: "My health insurance claim was rejected last month and the insurer gave no clear reason." }))).report;
+    expect(insurance.urgent).toBeNull();
+    expect(insurance.routes.find((r) => r.id === "insurance-ombudsman").suggested).toBe(true);
+    expect(insurance.routes.find((r) => r.id === "legal-aid").suggested).toBe(false);
+
+    const government = (await check(agent, dispute({ disputeType: "government", description: "My pension application has been pending at the office for eight months with no reply." }))).report;
+    expect(government.routes.map((r) => r.id)).toEqual(["gov-cpgrams", "gov-rti", "legal-aid"]);
+    expect(government.laws).toEqual([]);
+    const govMd = (await agent.get(`/api/reports/${government.reportId}/export?format=md`)).text;
+    expect(govMd).not.toContain("Laws named on the official pages");
+  });
+
+  it("refuses a reply that says someone is guilty or will be convicted", async () => {
+    const crimeType = disputeTypeById("crime");
+    for (const summary of ["The neighbour is guilty of theft.", "The accused will be convicted."]) {
+      const reply = goodReply({ summary, issues: [{ title: "Theft", explanation: "A phone was taken.", routeIds: ["crime-police"], citations: [] }] });
+      expect(validateDisputeReply(JSON.stringify(reply), crimeType, new Set()).error).toMatch(/judged the case/);
+    }
   });
 
   it("does not change Quick Check", async () => {

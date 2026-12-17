@@ -5,7 +5,15 @@ import { allChunks } from "../db/knowledge.js";
 import { passageTextForSearch } from "./ingest.js";
 
 // Knowledge files for Dispute Check. AI-system reports never read them.
-export const DISPUTE_SOURCES = ["india-consumer-disputes.md", "india-workplace-disputes.md", "india-online-disputes.md"];
+export const DISPUTE_SOURCES = [
+  "india-consumer-disputes.md",
+  "india-workplace-disputes.md",
+  "india-online-disputes.md",
+  "india-crime-reporting.md",
+  "india-insurance-disputes.md",
+  "india-government-grievances.md",
+  "india-legal-aid.md",
+];
 
 // Which knowledge files each analysis layer reads. Layer 5 (synthesis) reads every AI-system file,
 // and "dispute" is the one step of a Dispute Check.

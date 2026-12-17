@@ -167,7 +167,7 @@ function closingSections(report) {
 
 // A Dispute Check as Markdown: note, issues, routes with their official facts, laws, and what to prepare.
 function disputeToMarkdown(row, report) {
-  const lines = [...headerSection(report, row), "", `> ${e(report.note)}`, "", `## ${e(report.disputeType.name)}`, "", e(report.summary), "", "## Issues", ""];
+  const lines = [...headerSection(report, row), "", ...(report.urgent ? [`> **${e(report.urgent)}**`, ""] : []), `> ${e(report.note)}`, "", `## ${e(report.disputeType.name)}`, "", e(report.summary), "", "## Issues", ""];
   for (const issue of report.issues) {
     lines.push(`- **${e(issue.title)}**${citeText(issue)}: ${e(issue.explanation)}`);
     if (issue.routes.length) lines.push(`  Routes: ${issue.routes.map((r) => e(r.name)).join("; ")}`);
@@ -179,7 +179,7 @@ function disputeToMarkdown(row, report) {
     if (route.url) lines.push(`- Official page: ${link(route.url)}`);
     lines.push("");
   }
-  lines.push("## Laws named on the official pages", "");
+  if (report.laws.length) lines.push("## Laws named on the official pages", "");
   for (const law of report.laws) lines.push(`- ${e(law.name)}. ${link(law.url)}`);
   const list = (title, items) => (items.length ? ["", `## ${title}`, "", ...items.map((item) => `- ${e(item)}`)] : []);
   lines.push(...list("Facts a lawyer will ask for", report.missingFacts), ...list("Documents to gather", report.documents), ...list("Questions for a lawyer", report.questionsForLawyer));

@@ -66,4 +66,4 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 
 18. **Where is the data kept?** In a MongoDB database. [Owner: say which Atlas region you chose.]
 
-19. **Can Ethos help with a dispute between people or companies?** Only to prepare: Dispute Check covers consumer, workplace and online disputes in India. It explains the issues, the official routes such as the National Consumer Helpline or SAMADHAN, and what to bring to a lawyer. It never says who is right.
+19. **Can Ethos help with a dispute between people or companies?** Only to prepare: Dispute Check covers consumer, workplace, online, insurance and government-service disputes in India, and helps victims of a crime find the official routes (112, an FIR, the women's helpline, cybercrime). It explains the issues, the official routes such as the National Consumer Helpline or SAMADHAN, and what to bring to a lawyer. It never says who is right.

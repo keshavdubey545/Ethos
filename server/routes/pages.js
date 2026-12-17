@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { brand } from "../../config/brand.js";
+import { EMERGENCY_NOTE } from "../../config/disputes.js";
 import { engineSettings, inputLimits, ragSettings } from "../../config/limits.js";
 import { readSessionUser } from "../middleware/requireAuth.js";
 import { asyncRoute } from "../middleware/asyncRoute.js";
@@ -98,6 +99,8 @@ export function renderPage(viewName, values) {
     // The data-use notice on /trust and beside every submit button. Worded from the Gemini API
     // Additional Terms of Service (effective 23 March 2026), read on 15 December 2026.
     "gemini.notice": geminiNotice(),
+    // The emergency line on the Dispute Check form, from config/disputes.js.
+    "disputes.emergency": EMERGENCY_NOTE,
     "gemini.termsUrl": engineSettings.geminiPaidTier ? GEMINI_TERMS_PAID : GEMINI_TERMS_UNPAID,
     // Form limits for the workspace scripts, as JSON in a data attribute (escaped like any value).
     limitsJson: JSON.stringify(inputLimits),

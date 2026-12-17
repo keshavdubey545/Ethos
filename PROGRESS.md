@@ -118,6 +118,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - New workspace view for disputes in India: consumer, workplace, and online, payment or data. One model call explains the issues; routes, facts and laws come only from `config/disputes.js`, checked on official Government of India pages. It never says who is right. Three new knowledge files (13 files, 64 passages). Mock fallback by word rules.
 - Checked in the browser: the form, a mock workplace report (Overview and Official routes tabs), the library entry, and the phone bottom bar with five items (fixed to fit one row). `npm test` 115 of 115, contrast 61 of 61, link check 0 broken (3 to check by hand: two European Commission pages answered 429, SAMADHAN did not answer the script but opens in a browser).
 
+## Dispute Check: more kinds (17 Dec 2026)
+
+- Three more kinds: crime (for victims: 112, an FIR with Zero FIR and e-reporting, the NCW Women Helpline 14490, cybercrime), insurance (insurer, then the Insurance Ombudsman) and government service (CPGRAMS, RTI Online). Free legal aid from NALSA is a route for every kind. An emergency line about 112 sits on the form and at the top of crime reports. Four new knowledge files (17 files, 74 passages).
+- Checked: `npm test` 117 of 117, contrast 61 of 61, link check 0 broken (3 to check by hand), a mock crime report in the browser (emergency note, routes).
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

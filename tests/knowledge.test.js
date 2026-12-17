@@ -34,12 +34,12 @@ describe("22. Ingest", () => {
   it("makes one passage per heading, and running it again changes nothing", async () => {
     const db = await testDb();
     const first = await syncKnowledgeFiles(db);
-    expect(first.files).toBe(13);
+    expect(first.files).toBe(17);
     expect(await count(db, "kb_chunks")).toBe(headingCount(defaultKnowledgeDir));
-    expect(await count(db, "kb_chunks")).toBe(64);
+    expect(await count(db, "kb_chunks")).toBe(74);
     const again = await syncKnowledgeFiles(db);
-    expect(again).toMatchObject({ unchanged: 13, added: 0, changed: 0, removed: 0 });
-    expect(await count(db, "kb_chunks")).toBe(64);
+    expect(again).toMatchObject({ unchanged: 17, added: 0, changed: 0, removed: 0 });
+    expect(await count(db, "kb_chunks")).toBe(74);
   });
 
   it("keeps the title and heading, and takes the Source line out of the text", () => {
@@ -71,7 +71,7 @@ describe("22. Ingest", () => {
     expect(summary.changed).toBe(1);
     expect(summary.removed).toBe(2);
     expect(summary.skippedTodo).toHaveLength(1);
-    expect(await count(db, "kb_chunks")).toBe(62);
+    expect(await count(db, "kb_chunks")).toBe(72);
     expect(await count(db, "users")).toBe(1);
     const reports = await db.collection("reports").find({}, { projection: { _id: 0, title: 1, status: 1 } }).toArray();
     expect(reports).toEqual([{ title: "Kept", status: "complete" }]);
@@ -91,11 +91,11 @@ describe("22. Ingest", () => {
       models: { embedContent: async ({ contents }) => ({ embeddings: contents.map(() => ({ values: Array(dims).fill(0.5) })) }) },
     });
     const first = await ingestKnowledge(db, { embedder: createEmbedder({ client: fakeClient(3), model: "model-a" }) });
-    expect(first.embedding.embedded).toBe(64);
+    expect(first.embedding.embedded).toBe(74);
     const same = await ingestKnowledge(db, { embedder: createEmbedder({ client: fakeClient(3), model: "model-a" }) });
     expect(same.embedding.embedded).toBe(0);
     const switched = await ingestKnowledge(db, { embedder: createEmbedder({ client: fakeClient(4), model: "model-b" }) });
-    expect(switched.embedding.embedded).toBe(64);
+    expect(switched.embedding.embedded).toBe(74);
     const chunks = await db.collection("kb_chunks").find().toArray();
     const kinds = [...new Set(chunks.map((c) => `${c.embedding_model}/${c.embedding_dimension}`))];
     expect(kinds).toEqual(["model-b/4"]);
@@ -145,7 +145,7 @@ describe("Knowledge routes", () => {
   it("GET /api/knowledge is public and gives totals only", async () => {
     const res = await request(makeTestApp()).get("/api/knowledge");
     expect(res.status).toBe(200);
-    expect(res.body.totals).toMatchObject({ documents: 13, passages: 64, embeddedPassages: 0 });
+    expect(res.body.totals).toMatchObject({ documents: 17, passages: 74, embeddedPassages: 0 });
     expect(res.body.documents[0]).toHaveProperty("label");
     expect(JSON.stringify(res.body)).not.toMatch(/email|password/i);
   });

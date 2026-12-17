@@ -12,6 +12,38 @@ export const DISPUTE_NOTE =
   "Speak to a lawyer before you act, especially about time limits.";
 
 const DPDP_RULES_PDF = "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf";
+const PIB_VICTIM_RIGHTS = "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2150269";
+
+// Shown on the Dispute Check form and at the top of every crime report.
+export const EMERGENCY_NOTE = "If you or someone else is in danger now, call 112, India's single emergency number for police, fire and medical help.";
+
+// Free legal aid from the Legal Services Authorities. Offered as a route for every kind of dispute.
+const LEGAL_AID_ROUTE = {
+  id: "legal-aid",
+  name: "Free legal aid: Legal Services Authorities (NALSA)",
+  what: "Free legal services in civil and criminal matters under the Legal Services Authorities Act, 1987, for people who cannot afford a lawyer and meet its criteria.",
+  facts: [
+    "Section 12 of the Act lists who is entitled: a member of a Scheduled Caste or Scheduled Tribe; a victim of trafficking or begar; a woman or a child; a person with a mental illness or other disability; a victim of a mass disaster, ethnic violence, caste atrocity, flood, drought, earthquake or industrial disaster; an industrial workman; a person in custody; or a person whose yearly income is below the limit set by their State.",
+    "There is no bar on the kind of case, if the Legal Services Authority is satisfied that the person has a genuine case. Aid can include a lawyer, court fees and drafting, or advice only.",
+    "Legal Services Authorities also hold Lok Adalats to settle disputes by agreement, whether a case is already in court or not yet filed.",
+    "NALSA helpline: 15100 (toll-free).",
+  ],
+  url: "https://nalsa.gov.in/legal-aid/",
+  urlLabel: "nalsa.gov.in (Legal Aid)",
+};
+
+// Cyber fraud and cybercrime: used by both the online and the crime kinds of dispute.
+const CYBERCRIME_ROUTE = {
+  id: "online-cybercrime",
+  name: "Cyber fraud and cybercrime: helpline 1930 and the national portal",
+  what: "For financial cyber fraud, hacking, online harassment, identity misuse and other cybercrime.",
+  facts: [
+    "Any victim of financial cyber fraud can dial the helpline 1930.",
+    "Other cybercrime, including crime against women and children, can be reported on the National Cyber Crime Reporting Portal, run by the Ministry of Home Affairs.",
+  ],
+  url: "https://cybercrime.gov.in/",
+  urlLabel: "cybercrime.gov.in",
+};
 
 // Ethos's own general advice, not legal facts: shown for every kind of dispute.
 export const GENERAL_DOCUMENTS = [
@@ -61,6 +93,7 @@ export const disputeTypes = [
         url: "https://e-jagriti.gov.in/faq",
         urlLabel: "e-jagriti.gov.in (FAQ)",
       },
+      LEGAL_AID_ROUTE,
     ],
     laws: [{ name: "Consumer Protection Act, 2019", url: "https://e-jagriti.gov.in/faq", urlLabel: "e-jagriti.gov.in (FAQ)" }],
   },
@@ -100,6 +133,7 @@ export const disputeTypes = [
         url: "https://shebox.wcd.gov.in/faq",
         urlLabel: "shebox.wcd.gov.in (FAQ)",
       },
+      LEGAL_AID_ROUTE,
     ],
     laws: [
       { name: "The Code on Wages, 2019", url: "https://www.labour.gov.in/offerings/schemes-and-services/details/labour-codes-gzNzQzMtQWa", urlLabel: "labour.gov.in" },
@@ -114,17 +148,7 @@ export const disputeTypes = [
     name: "Online, payment or data dispute",
     description: "Fraud, a problem with a bank or payment app, a social media or app decision, or misuse of your personal data.",
     routes: [
-      {
-        id: "online-cybercrime",
-        name: "Cyber fraud and cybercrime: helpline 1930 and the national portal",
-        what: "For financial cyber fraud, hacking, online harassment, identity misuse and other cybercrime.",
-        facts: [
-          "Any victim of financial cyber fraud can dial the helpline 1930.",
-          "Other cybercrime, including crime against women and children, can be reported on the National Cyber Crime Reporting Portal, run by the Ministry of Home Affairs.",
-        ],
-        url: "https://cybercrime.gov.in/",
-        urlLabel: "cybercrime.gov.in",
-      },
+      CYBERCRIME_ROUTE,
       {
         id: "online-bank",
         name: "Bank or payment problem: your bank, then the RBI Ombudsman",
@@ -160,12 +184,129 @@ export const disputeTypes = [
         url: DPDP_RULES_PDF,
         urlLabel: "DPDP Rules, 2025 (Gazette of India, MeitY)",
       },
+      LEGAL_AID_ROUTE,
     ],
     laws: [
       { name: "Digital Personal Data Protection Act, 2023 and Rules, 2025", url: DPDP_RULES_PDF, urlLabel: "DPDP Rules, 2025 (MeitY)" },
       { name: "Reserve Bank – Integrated Ombudsman Scheme, 2026", url: "https://cms.rbi.org.in/", urlLabel: "cms.rbi.org.in" },
       { name: "Information Technology Act, 2000 and its grievance rules for platforms", url: "https://gac.gov.in/", urlLabel: "gac.gov.in" },
     ],
+  },
+  {
+    id: "crime",
+    name: "Crime",
+    description: "You were the victim of a crime: theft, assault, threats, violence at home, or a crime online.",
+    urgent: EMERGENCY_NOTE,
+    routes: [
+      {
+        id: "crime-emergency",
+        name: "Emergency: dial 112",
+        what: "India's single emergency number, for situations that need police, fire, medical or other emergency help.",
+        facts: [
+          "112 takes emergency requests by voice call, SMS, e-mail, a panic SOS signal and its web portal.",
+          "The 112 India app sends an alert with your location and makes an emergency call at the press of a button.",
+          "Older numbers such as 100 (police), 101 (fire and rescue), 108 (ambulance) and 181 (women and child care) are being joined into 112.",
+        ],
+        url: "https://112.gov.in/about",
+        urlLabel: "112.gov.in",
+      },
+      {
+        id: "crime-police",
+        name: "Report it to the police: a First Information Report (FIR)",
+        what: "Report the offence to the police so that an FIR is registered and the case is investigated.",
+        facts: [
+          "With Zero FIR, you can file an FIR at any police station, whatever area the crime happened in.",
+          "You may report an incident by electronic communication, without going to a police station.",
+          "The victim is entitled to a free copy of the FIR, and to an update on the progress of the case within 90 days.",
+          "The victim and the accused are entitled to copies of the FIR, the police report and other documents within 14 days.",
+          "Women, people under 15 or over 60, and people with a disability or acute illness are not required to attend a police station.",
+        ],
+        url: PIB_VICTIM_RIGHTS,
+        urlLabel: "pib.gov.in (Ministry of Home Affairs)",
+      },
+      {
+        id: "crime-women",
+        name: "Violence against a woman: NCW Women Helpline 14490",
+        what: "The National Commission for Women's helpline for women affected by violence, including at home.",
+        facts: [
+          "Toll-free 14490, 24 hours a day, linked to the NCW's existing helpline 7827170170. Any woman or girl above 18 can call.",
+          "It registers complaints and offers counselling, referral to other services and information on government schemes.",
+          "For registered complaints, the NCW may follow up the police investigation, mediate or counsel, or form an Inquiry Committee for serious crimes.",
+        ],
+        url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2280625",
+        urlLabel: "pib.gov.in (NCW Women Helpline)",
+      },
+      CYBERCRIME_ROUTE,
+      LEGAL_AID_ROUTE,
+    ],
+    laws: [
+      { name: "Bharatiya Nyaya Sanhita, 2023", url: PIB_VICTIM_RIGHTS, urlLabel: "pib.gov.in (Ministry of Home Affairs)" },
+      { name: "Bharatiya Nagarik Suraksha Sanhita, 2023", url: PIB_VICTIM_RIGHTS, urlLabel: "pib.gov.in (Ministry of Home Affairs)" },
+    ],
+  },
+  {
+    id: "insurance",
+    name: "Insurance dispute",
+    description: "A problem with an insurance company or broker: a claim rejected, delayed or underpaid, or a policy problem.",
+    routes: [
+      {
+        id: "insurance-company",
+        name: "Complain to the insurance company or broker",
+        what: "Complain in writing to the insurer's or broker's grievance office, and keep a copy and the date. The Ombudsman needs this step first.",
+        facts: [],
+        url: null,
+        urlLabel: null,
+      },
+      {
+        id: "insurance-ombudsman",
+        name: "Insurance Ombudsman",
+        what: "A free complaint route for policyholders against insurance companies, their intermediaries and brokers, under the Insurance Ombudsman Rules, 2017.",
+        facts: [
+          "You can go to the Ombudsman if the insurer or broker has not replied within one month of your complaint, or you are not satisfied with its reply.",
+          "The complaint must be made within one year of the insurer's rejection, or of the end of that one month if it did not reply.",
+          "The compensation you ask for must not be more than ₹50 lakh.",
+          "The Ombudsman charges no fee. You can complain online, by e-mail, by post or in person at an Ombudsman office.",
+          "The Ombudsman does not sell insurance or pay money to policyholders. Anyone claiming to be from it who asks for money or details may be a fraudster.",
+        ],
+        url: "https://www.cioins.co.in/",
+        urlLabel: "cioins.co.in (Council for Insurance Ombudsmen)",
+      },
+      LEGAL_AID_ROUTE,
+    ],
+    laws: [{ name: "Insurance Ombudsman Rules, 2017", url: "https://www.cioins.co.in/", urlLabel: "cioins.co.in" }],
+  },
+  {
+    id: "government",
+    name: "Government service dispute",
+    description: "A problem with a government office or service: delays, a pension, a certificate, or information you asked for.",
+    routes: [
+      {
+        id: "gov-cpgrams",
+        name: "CPGRAMS: the national public grievance portal",
+        what: "An online platform, open 24x7, for grievances to public authorities about any service they deliver.",
+        facts: [
+          "It is connected to all Ministries and Departments of the Government of India and to the States. A mobile app is available, including through UMANG.",
+          "You can track your grievance with its registration number. If you rate the resolution 'Poor', you can file an appeal.",
+          "It does not take up RTI matters, court cases, religious matters, or government employees' service matters unless they have used the proper channels first.",
+          "The Government charges no fee for filing a grievance.",
+        ],
+        url: "https://pgportal.gov.in/",
+        urlLabel: "pgportal.gov.in",
+      },
+      {
+        id: "gov-rti",
+        name: "Ask for information: RTI Online",
+        what: "A portal to file Right to Information requests and first appeals online, with online payment.",
+        facts: [
+          "It is only for Ministries, Departments and other public authorities of the Central Government. Requests to State Government authorities, including the Government of NCT of Delhi, are returned without refund.",
+          "A second appeal goes to the Central Information Commission, whose filing portal is linked to RTI Online.",
+        ],
+        url: "https://rtionline.gov.in/",
+        urlLabel: "rtionline.gov.in",
+      },
+      LEGAL_AID_ROUTE,
+    ],
+    laws: [],
   },
 ];
 

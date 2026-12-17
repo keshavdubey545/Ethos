@@ -36,6 +36,7 @@ export function disputeOverviewTab(report) {
   return el(
     "div",
     {},
+    report.urgent ? el("p", { class: "review-notice review-notice--strong" }, report.urgent) : null,
     el("p", { class: "review-notice" }, report.note),
     el("p", { class: "legal-regions muted" }, `${report.disputeType.name}, India.${report.case?.outcome ? ` Outcome wanted: ${report.case.outcome}` : ""}`),
     section("Summary", el("p", { class: "human-text" }, report.summary)),
@@ -67,12 +68,14 @@ export function disputeRoutesTab(report) {
   return el(
     "div",
     {},
-    el("p", { class: "muted" }, `The usual order is from first to last. Facts were checked on official Government of India pages on ${formatDate(report.checkedOn)}. Rules change, so confirm them on the official page before you act.`),
+    el("p", { class: "muted" }, `The usual order is from first to last; free legal aid can help at any stage. Facts were checked on official Government of India pages on ${formatDate(report.checkedOn)}. Rules change, so confirm them on the official page before you act.`),
     el("div", { class: "laws" }, report.routes.map((route, i) => routePanel(route, i + 1))),
-    section(
-      "Laws named on the official pages",
-      el("ul", { class: "plain-list" }, report.laws.map((law) => el("li", {}, `${law.name}. `, officialLink(law.url, law.urlLabel)))),
-    ),
+    report.laws.length
+      ? section(
+          "Laws named on the official pages",
+          el("ul", { class: "plain-list" }, report.laws.map((law) => el("li", {}, `${law.name}. `, officialLink(law.url, law.urlLabel)))),
+        )
+      : null,
   );
 }
 
