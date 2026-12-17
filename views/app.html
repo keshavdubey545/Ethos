@@ -27,6 +27,9 @@
         <li><a class="nav-item" href="#dispute-check" data-nav="dispute-check">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M6 20h12M5 8h14" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 8l-3 6h6zM19 8l-3 6h6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <span class="nav-item__label">Dispute Check</span></a></li>
+        <li><a class="nav-item" href="#decision-check" data-nav="decision-check">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V11M12 11 6 5M12 11l6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="11" r="1.6" fill="currentColor"/></svg>
+          <span class="nav-item__label">Decision Check</span></a></li>
         <li><a class="nav-item" href="#library" data-nav="library">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14M5 12h14M5 19h14" stroke="currentColor" stroke-width="1.8"/></svg>
           <span class="nav-item__label">Case Library</span></a></li>
@@ -319,6 +322,46 @@
           <p class="field__error" id="dispute-ack-error" data-error-for="acknowledged"></p>
         </div>
         <button type="submit" class="button button--primary button--large">Check this dispute</button>
+        {{> data-notice}}
+      </form>
+    </section>
+
+    <!-- Decision Check -->
+    <section class="view" data-view="decision-check" aria-labelledby="decision-heading" hidden>
+      <header class="view__header">
+        <div>
+          <h1 id="decision-heading" class="view__title" tabindex="-1">Decision Check</h1>
+          <p class="view__intro">For a decision made by people, not by an AI system: a manager, a doctor, a school, a company. Ethos predicts the consequences, gives each ethical theory's view, scores the ethical risk, suggests alternatives and computes a verdict.</p>
+        </div>
+        <div class="menu-wrap menu-wrap--below">
+          <button type="button" class="button button--secondary" data-decision-sample-button aria-expanded="false" aria-controls="decision-sample-menu">Load a sample case</button>
+          <div class="popover" id="decision-sample-menu" data-decision-sample-menu hidden>
+            <p class="popover__note">Illustrative examples. The people and organisations are invented.</p>
+          </div>
+        </div>
+      </header>
+      {{> input-notices}}
+      <form class="panel form" id="decision-form" novalidate>
+        <div class="form__alert" role="alert" data-form-alert hidden></div>
+        <fieldset class="field choice-group">
+          <legend class="field__label">Has the decision been made?</legend>
+          <label class="choice"><input type="radio" name="status" value="considering" checked> <span>No, it is being considered</span></label>
+          <label class="choice"><input type="radio" name="status" value="made"> <span>Yes, it has been made</span></label>
+          <p class="field__error" data-error-for="status"></p>
+        </fieldset>
+        <div class="field">
+          <label class="field__label" for="decision-description">What is the decision?</label>
+          <p class="field__hint" id="decision-description-hint">What was decided or is being considered, why, and the situation around it. Leave out names and details that identify people.</p>
+          <textarea class="field__input human-text quick__text" id="decision-description" name="description" rows="10" required aria-describedby="decision-description-hint decision-description-count decision-description-error"></textarea>
+          <p class="counter" id="decision-description-count" data-counter-for="description" aria-live="polite"></p>
+          <p class="field__error" id="decision-description-error" data-error-for="description"></p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="decision-affected">Who is affected? <span class="field__optional">(optional)</span></label>
+          <input class="field__input" id="decision-affected" name="affected" type="text" maxlength="500" aria-describedby="decision-affected-error">
+          <p class="field__error" id="decision-affected-error" data-error-for="affected"></p>
+        </div>
+        <button type="submit" class="button button--primary button--large">Check this decision</button>
         {{> data-notice}}
       </form>
     </section>

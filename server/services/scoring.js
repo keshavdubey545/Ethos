@@ -91,3 +91,35 @@ export function locateFlaggedPhrases(originalText, phrases) {
   }
   return found.sort((a, b) => a.start - b.start);
 }
+
+// ---------- Decision Check: the verdict on a human decision ----------
+
+// The five areas of ethical risk in a human decision. Scores mean risk: higher is worse.
+export const DECISION_AREAS = [
+  { id: "harm", label: "Harm to people" },
+  { id: "fairness", label: "Fairness" },
+  { id: "honesty", label: "Honesty and openness" },
+  { id: "autonomy", label: "Respect for choice and dignity" },
+  { id: "accountability", label: "Accountability" },
+];
+
+export const VERDICT_WORDS = { ethical: "Ethical", questionable: "Questionable", unethical: "Unethical" };
+
+// The verdict, computed by Ethos from the area scores and the three theories' stances, never by the model.
+// Unethical: overall risk 50 or more, or two or more theories oppose the decision.
+// Ethical: overall risk below 25, no theory opposes, and at least two support it.
+// Questionable: everything in between.
+export function decisionVerdict(overall, stances) {
+  const opposes = stances.filter((stance) => stance === "opposes").length;
+  const supports = stances.filter((stance) => stance === "supports").length;
+  let verdict = "questionable";
+  if (overall >= 50 || opposes >= 2) verdict = "unethical";
+  else if (overall < 25 && opposes === 0 && supports >= 2) verdict = "ethical";
+  const reason = `Overall ethical risk ${overall} of 100 (${riskLevel(overall)}). Of three ethical theories, ${supports} support the decision, ${opposes} oppose it and ${stances.length - supports - opposes} are mixed.`;
+  return { verdict, label: VERDICT_WORDS[verdict], reason };
+}
+
+// The rule above in words, shown on every Decision Check report.
+export const VERDICT_RULE =
+  "Ethos computes the verdict, not the AI: Unethical if the overall ethical risk is 50 or more, or if two or more theories oppose the decision. " +
+  "Ethical if the overall risk is below 25, no theory opposes it and at least two support it. Otherwise Questionable.";

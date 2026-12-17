@@ -2,6 +2,7 @@
 // inside while it is open (showModal makes the rest of the page inert) and returns on close.
 import { apiRequest } from "./api.js";
 import { announce, el, formatDateTime, skeleton, sourceBadge } from "./dom.js";
+import { decisionAlternativesTab, decisionConsequencesTab, decisionTheoriesTab, decisionVerdictTab } from "./report/decision.js";
 import { disputeOverviewTab, disputePrepareTab, disputeRoutesTab } from "./report/dispute.js";
 import { openPresentation } from "./report/present.js";
 import { briefTab, legalTab, risksTab, roadmapTab, standardsTab, theoriesTab } from "./report/tabs.js";
@@ -13,6 +14,14 @@ const CASE_TABS = [
   ["legal", "Legal"],
   ["risks", "Risks and trade-offs"],
   ["roadmap", "Roadmap"],
+  ["export", "Export"],
+];
+// A Decision Check: the verdict and scores, then the predictions behind them.
+const DECISION_TABS = [
+  ["verdict", "Verdict"],
+  ["consequences", "Consequences"],
+  ["views", "Theories"],
+  ["alternatives", "Alternatives"],
   ["export", "Export"],
 ];
 // A Dispute Check has its own tabs and no scores.
@@ -56,7 +65,7 @@ function header(data, report) {
       report.notice ? el("p", { class: "report__notice" }, report.notice) : null,
       el("p", { class: "report__meta muted tabular" }, `Report ${report.reportId} · ${formatDateTime(report.createdAt)}${report.case?.fileName ? ` · From the uploaded file ${report.case.fileName}` : ""}`),
     ),
-    el("div", { class: "report__actions" }, report.kind === "dispute" ? null : presentButton(data), el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close")),
+    el("div", { class: "report__actions" }, report.kind ? null : presentButton(data), el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close")),
   );
 }
 
@@ -97,8 +106,12 @@ async function saveProgress(id, ids, undo) {
 // Builds the tab list and panels. Arrow keys, Home and End move between tabs.
 function tabs(data) {
   const report = data.report;
-  const TABS = report.kind === "dispute" ? DISPUTE_TABS : CASE_TABS;
+  const TABS = { dispute: DISPUTE_TABS, decision: DECISION_TABS }[report.kind] ?? CASE_TABS;
   const content = {
+    verdict: () => decisionVerdictTab(report),
+    consequences: () => decisionConsequencesTab(report),
+    views: () => decisionTheoriesTab(report),
+    alternatives: () => decisionAlternativesTab(report),
     overview: () => disputeOverviewTab(report),
     routes: () => disputeRoutesTab(report),
     prepare: () => disputePrepareTab(report),

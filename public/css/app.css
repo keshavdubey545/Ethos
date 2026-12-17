@@ -339,6 +339,40 @@
   position: relative;
 }
 
+/* Decision Check: the verdict panel and the list of areas. */
+.verdict {
+  border-left: 6px solid var(--primary);
+}
+
+.verdict > * + * {
+  margin-top: 8px;
+}
+
+.verdict__label {
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.verdict__word {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--primary);
+}
+
+.areas {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area > * + * {
+  margin-top: 6px;
+}
+
 /* Each side's case in a Dispute Check: two columns, one on narrow screens. */
 .sides {
   display: grid;
@@ -2171,7 +2205,7 @@ select.field__input {
   }
 
   .sidebar__nav {
-    flex: 4;
+    flex: 5;
     min-width: 0;
     overflow: visible;
   }
@@ -2181,7 +2215,7 @@ select.field__input {
   }
 
   .nav-list {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
 
   .nav-item {

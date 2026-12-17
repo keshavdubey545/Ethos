@@ -6,7 +6,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 
 ## Last run
 
-17 Dec 2026, Node 26.13.1, Windows 11: **120 of 120 passed** in 12 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case and sample cases).
+17 Dec 2026, Node 26.13.1, Windows 11: **125 of 125 passed** in 13 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case, sample cases and Decision Check).
 
 | # | Test | File | Result |
 |---|---|---|---|
@@ -44,6 +44,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 | - | Accounts survive an app restart against the same database; production refuses to start without `MONGODB_URI` | `accounts.test.js` | Pass |
 | - | Legal: authorities only from `config/laws.js`; schema rejects an invented, missing or misspelled law or relevance word; regions from the case; RBI only for finance; no authorities when every law is unlikely; Markdown export; mock India lending case; `/config/laws.js` served | `legal.test.js` | Pass |
 | - | Dispute Check: mock report with routes and facts only from `config/disputes.js`, no scores, left out of the portfolio, no roadmap, Markdown export; refuses an unknown kind and a missing confirmation; live reply keeps only routes of the chosen kind and known citations; a reply that predicts a result is refused, retried, then mock; dispute and AI-system passages never mix; crime reports start with the 112 note, insurance and government kinds have their own routes, free legal aid is suggested when cost is mentioned, a kind with no laws exports no laws heading; one sample case per kind, each accepted and recognised by the mock rules; each side's case shown and exported, a reply that weighs the sides or leaves them out refused; family and housing carry their notes on State and personal law; replies saying someone is guilty or will be convicted are refused; Quick Check unchanged | `disputes.test.js` | Pass |
+| - | Decision Check: verdict rule in all its cases; live reply gives scores and verdict from `scoring.js`, unknown citations removed, verdict in the library, left out of the portfolio, no roadmap, Markdown export; replies that skip or repeat a theory or area, or score above 100, refused; mock with a verdict; input validation; every sample accepted | `decisions.test.js` | Pass |
 | - | Upload: PDF, Word and text read; renamed program, wrong extension, binary text and a blank (scanned) PDF refused; over 5 MB, bad base64, no file name and signed-out refused; nothing stored; long text cut to 15,000 and flagged; file name kept in the report and export | `documents.test.js` | Pass |
 
 ## Not run

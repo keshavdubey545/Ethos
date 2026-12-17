@@ -2,6 +2,7 @@
 import { apiRequest } from "./api.js";
 import { announce, capitalise, clear, el, formatDate, levelBadge, levelOf, levelShape, skeleton, sourceBadge } from "./dom.js";
 import { loadCaseIntoBuilder } from "./caseBuilder.js";
+import { loadDecisionCheck } from "./decisionCheck.js";
 import { loadDisputeCheck } from "./disputeCheck.js";
 import { loadQuickCheck } from "./quickCheck.js";
 
@@ -31,9 +32,12 @@ function filtersInUse() {
   return ["q", "domain", "level"].some((name) => form.elements[name].value.trim() !== "");
 }
 
+const VERDICT_LABELS = { ethical: "Ethical", questionable: "Questionable", unethical: "Unethical" };
+
 // The line under the title of an entry: domain, date and type.
 function entryMeta(report) {
   if (report.mode === "dispute") return [formatDate(report.createdAt), "Dispute Check"].join(" · ");
+  if (report.mode === "decision") return [formatDate(report.createdAt), "Decision Check"].join(" · ");
   const bits = [report.domain ? capitalise(report.domain) : "No domain", formatDate(report.createdAt)];
   bits.push(report.mode === "quick" ? "Quick Check" : "Full case");
   return bits.join(" · ");
@@ -42,6 +46,7 @@ function entryMeta(report) {
 // The score area of an entry: level badge for finished reports, or the status.
 function entryStatus(report) {
   if (report.status === "complete" && report.mode === "dispute") return el("span", { class: "status status--dispute" }, "Issues and routes");
+  if (report.status === "complete" && report.mode === "decision") return el("span", { class: "status status--dispute" }, `Verdict: ${VERDICT_LABELS[report.verdict] ?? "not recorded"}`);
   if (report.status === "complete" && report.level) return levelBadge(report.level, report.overallScore);
   if (report.status === "failed") return el("span", { class: "status status--failed" }, "Failed");
   return el("span", { class: "status" }, "Analysing");
@@ -121,6 +126,9 @@ async function duplicate(id) {
   } else if (data.case.mode === "dispute") {
     location.hash = "#dispute-check";
     loadDisputeCheck(data.case);
+  } else if (data.case.mode === "decision") {
+    location.hash = "#decision-check";
+    loadDecisionCheck(data.case);
   } else {
     location.hash = "#new-case";
     loadCaseIntoBuilder({ ...data.case, title: `${data.case.title} (copy)`.slice(0, 120) });

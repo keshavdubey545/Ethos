@@ -3,9 +3,10 @@
 import { apiRequest } from "./api.js";
 import { announce, clear, el, svg } from "./dom.js";
 
-// An AI-system report has six stages; a Dispute Check has two.
+// An AI-system report has six stages; a Dispute Check and a Decision Check have two.
 const CASE_STAGES = ["Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Legal perspective", "Synthesis"];
 const DISPUTE_STAGES = ["Retrieving sources", "Issues and routes"];
+const DECISION_STAGES = ["Retrieving sources", "Ethics analysis"];
 const POLL_MS = 1500;
 const WINDOW_MS = 6.5 * 60 * 1000; // stop waiting after 6.5 minutes (the server allows 6), counted once the first AI call is sent
 
@@ -88,8 +89,8 @@ async function poll() {
     return;
   }
   if (data.title) part("title").textContent = data.title;
-  // The first answer says what kind of report this is; redraw the stages if it is a Dispute Check.
-  const wanted = data.case?.mode === "dispute" ? DISPUTE_STAGES : CASE_STAGES;
+  // The first answer says what kind of report this is; redraw the stages if it is not an AI-system report.
+  const wanted = { dispute: DISPUTE_STAGES, decision: DECISION_STAGES }[data.case?.mode] ?? CASE_STAGES;
   if (wanted !== stages) {
     stages = wanted;
     drawStages();

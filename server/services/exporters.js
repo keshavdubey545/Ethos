@@ -198,9 +198,31 @@ function disputeToMarkdown(row, report) {
   return lines.join("\n");
 }
 
+// A Decision Check as Markdown: verdict and how it was computed, areas, theories, consequences, alternatives.
+function decisionToMarkdown(row, report) {
+  const lines = [...headerSection(report, row), "", `## Verdict: ${e(report.verdict.label)}`, "", e(report.verdict.reason), "", `> ${e(report.verdictRule)}`, "", e(report.summary), ""];
+  lines.push("## Ethical risk by area", "", `Overall: ${report.overallRiskScore} of 100 (${report.level}).`, "");
+  for (const area of report.areas) lines.push(`- **${e(area.label)}**: ${area.score} (${area.level}). ${e(area.rationale)}`);
+  lines.push("", "## Ethical theories", "");
+  for (const theory of report.theories) lines.push(`- **${e(theory.name)}** ${theory.stance} the decision${citeText(theory)}: ${e(theory.reasoning)}`);
+  lines.push("", "## Predicted consequences", "");
+  for (const c of report.consequences) lines.push(`- **${e(c.stakeholder)}** (${c.timeframe}, ${c.direction}, ${c.likelihood}): ${e(c.effect)}`);
+  if (report.alternatives.length) {
+    lines.push("", "## Alternatives", "");
+    for (const a of report.alternatives) lines.push(`- **${e(a.option)}**: ${e(a.tradeOffs)}`);
+  }
+  if (report.questionsToConsider.length) lines.push("", "## Questions to consider", "", ...report.questionsToConsider.map((q) => `- ${e(q)}`));
+  lines.push("", "## Sources", "");
+  if (report.sources.length === 0) lines.push("No knowledge-base sources used.");
+  for (const s of report.sources) lines.push(`- ${s.id}: ${e(s.title)}, "${e(s.heading)}". ${link(s.url)}`);
+  lines.push("", `${e(brand.limitations)}`, "");
+  return lines.join("\n");
+}
+
 // The whole report as Markdown.
 export function reportToMarkdown(row, report, completedIds = []) {
   if (report.kind === "dispute") return disputeToMarkdown(row, report);
+  if (report.kind === "decision") return decisionToMarkdown(row, report);
   return [
     ...headerSection(report, row),
     ...briefSection(report, completedIds),
@@ -221,8 +243,8 @@ export function reportToJson(row, report, completedIds = []) {
       sourceLabel: sourceBadge(report),
       groundingLabel: groundingBadge(report),
       title: row.title,
-      completedItemIds: report.kind === "dispute" ? undefined : completedIds,
-      projectedResidualRisk: report.kind === "dispute" ? undefined : residualRisk(report.overallRiskScore, report.roadmap, completedIds),
+      completedItemIds: report.kind ? undefined : completedIds,
+      projectedResidualRisk: report.kind ? undefined : residualRisk(report.overallRiskScore, report.roadmap, completedIds),
       report,
     },
     null,

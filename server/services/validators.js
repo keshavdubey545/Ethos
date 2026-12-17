@@ -252,12 +252,35 @@ function validateDispute(body) {
   };
 }
 
-// Validates the body of POST /api/analyze: a Quick Check, a full case or a Dispute Check.
+// Validates a Decision Check: the decision, who it affects, and whether it has been made yet.
+function validateDecision(body) {
+  if (!["considering", "made"].includes(body.status)) return { error: { field: "status", message: "Say whether the decision has been made or is being considered." } };
+  const description = cleanText(body.description, "the decision", { min: inputLimits.descriptionMin, max: inputLimits.decisionMax, required: true });
+  if (description.error) return { error: { field: "description", message: description.error } };
+  const affected = cleanText(body.affected, "who is affected");
+  if (affected.error) return { error: { field: "affected", message: affected.error } };
+  const firstLine = description.value.split("\n")[0];
+  const title = firstLine.length > 60 ? `${firstLine.slice(0, 57).trimEnd()}...` : firstLine;
+  const caseData = { mode: "decision", status: body.status, description: description.value, affected: affected.value };
+  return {
+    value: {
+      mode: "decision",
+      title: title.length >= inputLimits.titleMin ? title : "Decision Check",
+      domain: null,
+      contentType: null,
+      inputText: description.value,
+      case: caseData,
+    },
+  };
+}
+
+// Validates the body of POST /api/analyze: a Quick Check, a full case, a Dispute Check or a Decision Check.
 export function validateAnalysisInput(body) {
   if (body?.mode === "quick") return validateQuickCheck(body);
   if (body?.mode === "case") return validateFullCase(body);
   if (body?.mode === "dispute") return validateDispute(body);
-  return { error: { field: "mode", message: "Send mode \"quick\", \"case\" or \"dispute\"." } };
+  if (body?.mode === "decision") return validateDecision(body);
+  return { error: { field: "mode", message: "Send mode \"quick\", \"case\", \"dispute\" or \"decision\"." } };
 }
 
 // Writes a case as plain labelled text for the CASE block. Empty fields are left out.

@@ -24,6 +24,7 @@ export const inputLimits = {
   quickCheckMax: 15000,
   combinedCaseMax: 5000,
   disputeMax: 5000,
+  decisionMax: 5000,
   listItems: 10,
   listItemMax: 100,
   freeTextMax: 500,
