@@ -23,6 +23,8 @@ function goodReply(overrides = {}) {
   return {
     summary: "A washing machine stopped working soon after purchase and the seller refused to help.",
     issues: [{ title: "Faulty goods", explanation: "The machine stopped working within a week.", routeIds: ["consumer-nch", "consumer-commission"], citations: [] }],
+    sides: { person: ["The machine failed within a week"], otherSide: ["The seller may say the warranty is with the manufacturer"] },
+    decidingFacts: ["What the warranty says"],
     missingFacts: ["The price paid"],
     documents: ["The invoice"],
     questionsForLawyer: ["Is a repair or a refund the better request?"],
@@ -137,6 +139,35 @@ describe("Dispute Check", () => {
     expect(government.laws).toEqual([]);
     const govMd = (await agent.get(`/api/reports/${government.reportId}/export?format=md`)).text;
     expect(govMd).not.toContain("Laws named on the official pages");
+  });
+
+  it("shows each side's case and the facts that matter most, and refuses a reply that weighs the sides", async () => {
+    const { app } = makeLiveApp(() => JSON.stringify(goodReply()));
+    const agent = await signedInAgent(app);
+    const report = (await check(agent, dispute())).report;
+    expect(report.sides).toEqual({ person: ["The machine failed within a week"], otherSide: ["The seller may say the warranty is with the manufacturer"] });
+    expect(report.decidingFacts).toEqual(["What the warranty says"]);
+    const md = (await agent.get(`/api/reports/${report.reportId}/export?format=md`)).text;
+    expect(md).toContain("## Each side's case");
+    expect(md).toContain("The seller may say the warranty is with the manufacturer");
+
+    const weighed = goodReply({ sides: { person: ["You have the stronger case."], otherSide: [] } });
+    expect(validateDisputeReply(JSON.stringify(weighed), disputeTypeById("consumer"), new Set()).error).toMatch(/judged the case/);
+    const missing = goodReply();
+    delete missing.sides;
+    expect(validateDisputeReply(JSON.stringify(missing), disputeTypeById("consumer"), new Set()).error).toBeTruthy();
+  });
+
+  it("covers family and housing with a note that the rules depend on the State or personal law", async () => {
+    const agent = await signedInAgent(makeTestApp());
+    const housing = (await check(agent, dispute({ disputeType: "housing", description: "The builder has not handed over my flat three years after the promised date of possession." }))).report;
+    expect(housing.stateNote).toMatch(/State law/);
+    expect(housing.routes.find((r) => r.id === "housing-rera").suggested).toBe(true);
+    expect(housing.routes.find((r) => r.id === "housing-tenancy").suggested).toBe(false);
+    expect(housing.sides.person.length).toBeGreaterThan(0);
+    const family = (await check(agent, dispute({ disputeType: "family", description: "My son has stopped supporting my elderly mother, who has no income of her own." }))).report;
+    expect(family.urgent).toBe(EMERGENCY_NOTE);
+    expect(family.routes.find((r) => r.id === "family-senior-citizens").suggested).toBe(true);
   });
 
   it("refuses a reply that says someone is guilty or will be convicted", async () => {

@@ -127,6 +127,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 
 - "Load a sample case" on Dispute Check: six illustrative examples, one per kind, labelled as invented. Checked in the browser (menu, loading the insurance sample, running it); `npm test` 118 of 118.
 
+## Dispute Check: Option B without a verdict (17 Dec 2026)
+
+- Each side's case (the strongest fair points for the person and for the other side, never weighed) and the facts that will matter most, in the Overview and the export. Two more kinds: family (violence at home, elderly parents' maintenance) and housing (RERA, State rent laws), each with a note that the rules depend on the State or personal law. Two knowledge files (19 files, 79 passages) and two samples.
+- Checked: `npm test` 120 of 120, contrast 61 of 61, link check 0 broken (2 to check by hand), a mock housing report in the browser.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

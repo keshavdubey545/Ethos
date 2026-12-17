@@ -31,6 +31,17 @@ function issuePanel(issue, report) {
   );
 }
 
+// Each side's case: the fair points for each side, side by side, never weighed.
+function sidesSection(report) {
+  if (!report.sides) return null; // reports made before this section existed
+  const column = (title, points) => el("div", { class: "side panel" }, el("h4", { class: "issue__title" }, title), list(points));
+  return section(
+    "Each side's case",
+    el("p", { class: "muted" }, "The strongest fair points each side could make. Ethos does not weigh them or say which side is stronger."),
+    el("div", { class: "sides" }, column("Your side", report.sides.person), column("The other side", report.sides.otherSide)),
+  );
+}
+
 // Overview: the note, the kind of dispute, the summary, the issues and the facts still missing.
 export function disputeOverviewTab(report) {
   return el(
@@ -41,6 +52,8 @@ export function disputeOverviewTab(report) {
     el("p", { class: "legal-regions muted" }, `${report.disputeType.name}, India.${report.case?.outcome ? ` Outcome wanted: ${report.case.outcome}` : ""}`),
     section("Summary", el("p", { class: "human-text" }, report.summary)),
     section("Issues", el("div", { class: "issues" }, report.issues.map((issue) => issuePanel(issue, report)))),
+    sidesSection(report),
+    report.decidingFacts ? section("What will matter most", list(report.decidingFacts)) : null,
     section("Facts a lawyer will ask for", list(report.missingFacts)),
     section("Original text", el("p", { class: "human-text original-text" }, report.case?.description ?? "")),
   );
@@ -69,6 +82,7 @@ export function disputeRoutesTab(report) {
     "div",
     {},
     el("p", { class: "muted" }, `The usual order is from first to last; free legal aid can help at any stage. Facts were checked on official Government of India pages on ${formatDate(report.checkedOn)}. Rules change, so confirm them on the official page before you act.`),
+    report.stateNote ? el("p", { class: "review-notice" }, report.stateNote) : null,
     el("div", { class: "laws" }, report.routes.map((route, i) => routePanel(route, i + 1))),
     report.laws.length
       ? section(

@@ -1,4 +1,4 @@
-// Six sample disputes for "Load a sample case" on Dispute Check, one for each kind.
+// Eight sample disputes for "Load a sample case" on Dispute Check, one for each kind.
 // They are illustrative examples written for Ethos: the people and events are invented, and
 // they leave out names and account numbers, as the form asks.
 
@@ -61,6 +61,26 @@ export const disputeSamples = [
       description:
         "My mother retired from a central government department in March. Her pension has still not started. She submitted all the forms before retiring and has visited the office four times. Each time she is told the file is 'pending for approval'. No one tells her what is missing. She has copies of the forms she submitted and the acknowledgement slips. We would also like to know where the file is stuck.",
       outcome: "The pension to start and the arrears to be paid",
+    },
+  },
+  {
+    id: "family-elderly-parent",
+    label: "Family: elderly father not supported",
+    case: {
+      disputeType: "family",
+      description:
+        "My father is 74 and lives alone in his own house. His only income is a small pension that does not cover his medicines. My elder brother lives in the same city, earns well and has stopped giving him any money since last year. When my father asked him for help in October, my brother told him to sell the house. I live in another state and send what I can. My father has his medical bills and bank statements.",
+      outcome: "Regular monthly support for my father",
+    },
+  },
+  {
+    id: "housing-builder-delay",
+    label: "Housing: flat not handed over",
+    case: {
+      disputeType: "housing",
+      description:
+        "In 2022 I booked a flat in a registered housing project and have paid ₹38 lakh of the ₹45 lakh price. The agreement for sale promised possession by June 2025. Construction has stopped for over a year and the builder keeps giving new dates. I am paying both a home loan and rent. I have the agreement, payment receipts, the builder's letters and photos of the site.",
+      outcome: "Possession with compensation for the delay, or my money back with interest",
     },
   },
 ];

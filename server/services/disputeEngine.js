@@ -12,7 +12,7 @@ import { retrieve } from "./retriever.js";
 import { cleanStrings, lighterSchema, parseModelJson, removeUnknownCitations, schemaErrors } from "./schemas.js";
 
 export const DISPUTE_STAGES = ["Retrieving sources", "Issues and routes"];
-export const DISPUTE_SCHEMA_VERSION = 1;
+export const DISPUTE_SCHEMA_VERSION = 2; // 2 added each side's case
 const STEP = 1;
 
 const NOTICES = {
@@ -25,7 +25,7 @@ const NOTICES = {
 const ROUTE_IDS = [...new Set(disputeTypes.flatMap((type) => type.routes.map((route) => route.id)))];
 
 // Words that would mean the model is judging the case or predicting a result. A reply using them is refused.
-const VERDICT_WORDS = /\b(you will win|you will lose|you would win|you would lose|certain to succeed|you are entitled to|will be awarded|is guilty of|are guilty of|will be convicted|will be arrested|will go to jail|will be jailed|will be punished)\b/i;
+const VERDICT_WORDS = /\b(you will win|you will lose|you would win|you would lose|certain to succeed|you are entitled to|will be awarded|is guilty of|are guilty of|will be convicted|will be arrested|will go to jail|will be jailed|will be punished|stronger case|weaker case|likely to win|likely to lose|likely to succeed|likely to fail|chances of (winning|success))\b/i;
 
 // The reply the model must give, checked in full. The model receives a lighter copy (see schemas.js).
 const text = { type: "string" };
@@ -39,6 +39,8 @@ export const DISPUTE_SCHEMA = object({
     maxItems: 5,
     items: object({ title: text, explanation: text, routeIds: { type: "array", items: { type: "string", enum: ROUTE_IDS }, maxItems: 4 }, citations: { type: "array", items: text, maxItems: 5 } }),
   },
+  sides: object({ person: textList(5), otherSide: textList(5) }),
+  decidingFacts: textList(5),
   missingFacts: textList(5),
   documents: textList(6),
   questionsForLawyer: textList(5),
@@ -63,6 +65,8 @@ function disputeTask(type) {
 summary: two or three neutral sentences on what the dispute is about, from what the case says.
 issues: one to five separate issues in the dispute. For each, a short title, a plain explanation of why it matters, and routeIds: the ids of the official routes below that fit this issue.
 ${routes}
+sides: the strongest fair points each side could make. person: up to five points for the person who wrote the case. otherSide: up to five points the other side could fairly make in reply, as they might put them. Give both sides the same care. Do not weigh the points or say which side is stronger.
+decidingFacts: up to five facts or questions that will matter most to how the dispute is decided, without saying how they will be decided.
 missingFacts: up to five facts the case does not give that a lawyer would ask for first.
 documents: up to six documents or records this person should gather, specific to this case.
 questionsForLawyer: up to five questions to ask a lawyer.`;
@@ -123,6 +127,26 @@ const MOCK_RULES = {
     [/delay|pending|not processed|application|certificate|pension|ration|passport|licen[cs]e|refund|scheme/i, "A government service that is delayed or refused", "The case is about a public authority not delivering a service.", ["gov-cpgrams"]],
     [/information|records|rti|documents? about|file notings/i, "Information held by a public authority", "The case is about getting information or records from a government office.", ["gov-rti"]],
   ],
+  family: [
+    [/beat|hit|slap|abuse|violence|threat|dowry|husband|in-laws|thrown out/i, "Violence or abuse at home", "The case describes harm or threats from a family member or partner.", ["family-women-helpline", "family-dv-protection"]],
+    [/parent|mother|father|elderly|senior|old age|son|daughter|maintenance/i, "An elderly parent not looked after", "The case is about a parent or senior citizen not being supported by family.", ["family-senior-citizens"]],
+  ],
+  housing: [
+    [/builder|developer|flat|apartment|possession|project|booking|plot|rera/i, "A builder's delay or broken promise", "The case is about a home bought from a builder or developer.", ["housing-rera"]],
+    [/landlord|tenant|tenancy|rent agreement|security deposit|evict|lease/i, "A dispute between landlord and tenant", "The case is about renting a home.", ["housing-tenancy"]],
+  ],
+};
+
+// Each side's case in a mock: general points for each kind, written by Ethos, not read from the case.
+const MOCK_SIDES = {
+  consumer: [["The goods or service did not match what was promised or paid for", "You complained in writing and gave the seller a chance to fix it"], ["The seller may say the fault came from use or is not covered by the warranty", "The seller may say it offered a repair or replacement"]],
+  workplace: [["The work was done and the pay or benefit was due under the contract", "Deductions or the ending of the job did not follow the agreed terms"], ["The employer may say the contract, policy or notice terms allowed what it did", "The employer may say the amount is still being settled or is disputed"]],
+  online: [["You did not approve the transactions or the decision", "You reported the problem quickly"], ["The bank, app or platform may say its rules or your own actions allowed what happened", "It may say the report came too late or lacked details"]],
+  crime: [["What happened may be an offence and should be investigated", "Witnesses, medical notes or records support your account"], ["The person accused may deny it or give another account", "They may say the evidence does not show who did it"]],
+  insurance: [["The policy covers the loss and the claim was made as required", "Your health history or the facts were declared when you bought the policy"], ["The insurer may rely on an exclusion or a waiting period in the policy", "It may say something was not declared or a document is missing"]],
+  government: [["You applied with the required documents and the service is overdue", "You followed up and have acknowledgements"], ["The office may say a document or approval is missing", "It may say the delay is within its rules or depends on another office"]],
+  family: [["The behaviour described caused harm or left a person without support", "There are messages, witnesses or records of what happened"], ["The family member may deny it or describe events differently", "They may say they lack the means or that someone else is responsible"]],
+  housing: [["The agreement or tenancy set out terms the other side did not keep", "You paid what was due and have receipts"], ["The builder or landlord may point to terms in the agreement, delays outside its control or money owed", "It may say you did not follow the agreement yourself"]],
 };
 
 // Words suggesting the person cannot afford a lawyer: then free legal aid is suggested too.
@@ -149,6 +173,8 @@ export function mockDispute(type, inputText) {
   return {
     summary: `This mock analysis did not read the case closely. It matched words in the text and lists the usual routes for a ${type.name.toLowerCase()}.`,
     issues,
+    sides: { person: MOCK_SIDES[type.id][0], otherSide: MOCK_SIDES[type.id][1] },
+    decidingFacts: ["What the agreement, policy or rule actually says", "What written evidence there is for each side's account", "When each event happened, and whether any time limit has passed"],
     missingFacts: ["The dates of each event", "The amount of money involved, if any", "What you have already done to resolve it, and any reply"],
     documents: [],
     questionsForLawyer: [],
@@ -185,6 +211,7 @@ export function assembleDisputeReport({ reportId, input, reply, source, modelNam
     limitations: brand.limitations,
     note: DISPUTE_NOTE,
     urgent: type.urgent ?? null,
+    stateNote: type.stateNote ?? null,
     checkedOn: CHECKED_ON,
     case: input.case,
     disputeType: { id: type.id, name: type.name },
@@ -198,6 +225,8 @@ export function assembleDisputeReport({ reportId, input, reply, source, modelNam
     })),
     routes: type.routes.map((route) => ({ ...route, suggested: suggested.has(route.id) })),
     laws: type.laws,
+    sides: reply.sides,
+    decidingFacts: reply.decidingFacts,
     missingFacts: reply.missingFacts,
     documents: mergeUnique(reply.documents, GENERAL_DOCUMENTS),
     questionsForLawyer: mergeUnique(reply.questionsForLawyer, GENERAL_QUESTIONS),

@@ -13,6 +13,8 @@ export const DISPUTE_SOURCES = [
   "india-insurance-disputes.md",
   "india-government-grievances.md",
   "india-legal-aid.md",
+  "india-family-disputes.md",
+  "india-housing-disputes.md",
 ];
 
 // Which knowledge files each analysis layer reads. Layer 5 (synthesis) reads every AI-system file,

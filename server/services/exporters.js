@@ -172,7 +172,15 @@ function disputeToMarkdown(row, report) {
     lines.push(`- **${e(issue.title)}**${citeText(issue)}: ${e(issue.explanation)}`);
     if (issue.routes.length) lines.push(`  Routes: ${issue.routes.map((r) => e(r.name)).join("; ")}`);
   }
+  if (report.sides) {
+    lines.push("", "## Each side's case", "", "Ethos does not weigh these points or say which side is stronger.", "", "**Your side**", "");
+    for (const point of report.sides.person) lines.push(`- ${e(point)}`);
+    lines.push("", "**The other side**", "");
+    for (const point of report.sides.otherSide) lines.push(`- ${e(point)}`);
+  }
+  if (report.decidingFacts?.length) lines.push("", "## What will matter most", "", ...report.decidingFacts.map((f) => `- ${e(f)}`));
   lines.push("", `## Official routes (checked ${e(report.checkedOn)})`, "");
+  if (report.stateNote) lines.push(`> ${e(report.stateNote)}`, "");
   for (const route of report.routes) {
     lines.push(`### ${e(route.name)}${route.suggested ? " (suggested for this case)" : ""}`, "", e(route.what));
     for (const fact of route.facts) lines.push(`- ${e(fact)}`);

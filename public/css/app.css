@@ -339,6 +339,13 @@
   position: relative;
 }
 
+/* Each side's case in a Dispute Check: two columns, one on narrow screens. */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
 /* A sample menu on its own row under the intro, opening to the right (Dispute Check). */
 .menu-wrap--below {
   flex-basis: 100%;
@@ -1770,6 +1777,7 @@ select.field__input {
 
 .law > * + *,
 .route > * + *,
+.side > * + *,
 .issue > * + * {
   margin-top: 10px;
 }

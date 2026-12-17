@@ -13,6 +13,11 @@ export const DISPUTE_NOTE =
 
 const DPDP_RULES_PDF = "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf";
 const PIB_VICTIM_RIGHTS = "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2150269";
+const PIB_DV_FAQ = "https://www.pib.gov.in/newsite/erelcontent.aspx?relid=119820";
+const PIB_WOMEN_SUPPORT = "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=1655619";
+const PIB_SENIOR_CITIZENS = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2080034";
+const PIB_RERA = "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1810454";
+const PIB_TENANCY = "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=1744760";
 
 // Shown on the Dispute Check form and at the top of every crime report.
 export const EMERGENCY_NOTE = "If you or someone else is in danger now, call 112, India's single emergency number for police, fire and medical help.";
@@ -307,6 +312,92 @@ export const disputeTypes = [
       LEGAL_AID_ROUTE,
     ],
     laws: [],
+  },
+  {
+    id: "family",
+    name: "Family dispute",
+    description: "A problem in the family: violence or abuse at home, or elderly parents not being looked after.",
+    urgent: EMERGENCY_NOTE,
+    stateNote:
+      "Divorce, custody, maintenance between spouses and family property depend on the personal law that applies and are decided by courts. Ethos lists no route for them: free legal aid or a lawyer can tell you where to go.",
+    routes: [
+      {
+        id: "family-women-helpline",
+        name: "Women Helpline 181 and One Stop Centres",
+        what: "Government support for women affected by violence, including at home.",
+        facts: [
+          "The Women Helpline on the short code 181 supports women on matters of safety.",
+          "One Stop Centres, under the Ministry of Women and Child Development's One Stop Centre Scheme, support women affected by violence.",
+        ],
+        url: PIB_WOMEN_SUPPORT,
+        urlLabel: "pib.gov.in (Ministry of Women and Child Development)",
+      },
+      {
+        id: "family-dv-protection",
+        name: "Domestic violence: a Protection Officer and the Magistrate",
+        what: "Relief under the Protection of Women from Domestic Violence Act, 2005, such as a protection order, through a Magistrate.",
+        facts: [
+          "A Protection Officer, or a registered Service Provider, records the woman's complaint in a Domestic Incident Report, as a faithful record of what she says.",
+          "The Protection Officer sends the report to the Magistrate, with a copy to the police station for the area. If she wishes, the Protection Officer can help her apply to the court for relief.",
+          "A woman can also apply for relief directly, without a Domestic Incident Report.",
+          "Orders can be passed against female relatives of the husband too, although they cannot be ordered out of the shared household.",
+        ],
+        url: PIB_DV_FAQ,
+        urlLabel: "pib.gov.in (questions and answers on the Act)",
+      },
+      {
+        id: "family-senior-citizens",
+        name: "Elderly parents: the Maintenance Tribunal and Elderline 14567",
+        what: "For parents and senior citizens who are not being maintained by their children or relatives.",
+        facts: [
+          "Under the Maintenance and Welfare of Parents and Senior Citizens Act, 2007, Tribunals presided over by an officer not below the rank of Sub-Divisional Magistrate can order children or relatives to pay maintenance.",
+          "Abandoning or harassing a senior citizen with the intention of leaving them in distress is an offence, punishable with up to three months in prison, a fine of up to ₹5,000, or both.",
+          "Elderline, the national helpline for senior citizens, is on toll-free 14567.",
+        ],
+        url: PIB_SENIOR_CITIZENS,
+        urlLabel: "pib.gov.in (Ministry of Social Justice and Empowerment)",
+      },
+      LEGAL_AID_ROUTE,
+    ],
+    laws: [
+      { name: "Protection of Women from Domestic Violence Act, 2005", url: PIB_DV_FAQ, urlLabel: "pib.gov.in" },
+      { name: "Dowry Prohibition Act, 1961", url: PIB_WOMEN_SUPPORT, urlLabel: "pib.gov.in" },
+      { name: "Maintenance and Welfare of Parents and Senior Citizens Act, 2007", url: PIB_SENIOR_CITIZENS, urlLabel: "pib.gov.in" },
+    ],
+  },
+  {
+    id: "housing",
+    name: "Housing dispute",
+    description: "A problem with a builder over a flat or plot, or between a landlord and a tenant.",
+    stateNote:
+      "Housing is mostly governed by State law. Each State has its own real estate authority and its own rent law, so the forum and the rules depend on where the property is.",
+    routes: [
+      {
+        id: "housing-rera",
+        name: "Builder or project: the State Real Estate Regulatory Authority (RERA)",
+        what: "For homebuyers' disputes with a promoter or builder under the Real Estate (Regulation and Development) Act, 2016.",
+        facts: [
+          "Each State or Union Territory sets up its own Real Estate Regulatory Authority and Real Estate Appellate Tribunal. Use the one for the State where the project is.",
+          "The promoter is liable to refund the amount, with interest and compensation, if it fails to complete the project or give possession as the agreement for sale says.",
+          "Seventy percent of the money collected from buyers for a project must be kept in a separate bank account for the cost of construction and land.",
+        ],
+        url: PIB_RERA,
+        urlLabel: "pib.gov.in (Ministry of Housing and Urban Affairs)",
+      },
+      {
+        id: "housing-tenancy",
+        name: "Landlord and tenant: your State's rent law",
+        what: "Tenancy disputes are decided under the rent law of the State where the property is.",
+        facts: [
+          "The Central Government sent a Model Tenancy Act to all States and Union Territories on 7 June 2021, for them to adopt through a new law or by amending their rent laws.",
+          "Under the model, a Rent Authority, a Rent Court and a Rent Tribunal handle disputes, and a Rent Authority can order essential services such as water or power to be restored. These apply only where a State has adopted them.",
+        ],
+        url: PIB_TENANCY,
+        urlLabel: "pib.gov.in (Ministry of Housing and Urban Affairs)",
+      },
+      LEGAL_AID_ROUTE,
+    ],
+    laws: [{ name: "Real Estate (Regulation and Development) Act, 2016", url: PIB_RERA, urlLabel: "pib.gov.in" }],
   },
 ];
 
