@@ -1,6 +1,7 @@
 // Dispute Check: issues from the model, routes and facts only from config/disputes.js, never a verdict.
 import { describe, it, expect } from "vitest";
-import { DISPUTE_NOTE, EMERGENCY_NOTE, disputeTypeById } from "../config/disputes.js";
+import { DISPUTE_NOTE, EMERGENCY_NOTE, DISPUTE_TYPE_IDS, disputeTypeById } from "../config/disputes.js";
+import { disputeSamples } from "../public/js/disputeSamples.js";
 import { validateDisputeReply } from "../server/services/disputeEngine.js";
 import { DISPUTE_SOURCES, retrieve } from "../server/services/retriever.js";
 import { makeLiveApp, makeTestApp, quickCheck, readyTestApp, signedInAgent, sourceIdsIn, waitForReport } from "./helpers.js";
@@ -143,6 +144,17 @@ describe("Dispute Check", () => {
     for (const summary of ["The neighbour is guilty of theft.", "The accused will be convicted."]) {
       const reply = goodReply({ summary, issues: [{ title: "Theft", explanation: "A phone was taken.", routeIds: ["crime-police"], citations: [] }] });
       expect(validateDisputeReply(JSON.stringify(reply), crimeType, new Set()).error).toMatch(/judged the case/);
+    }
+  });
+
+  it("has one sample case for each kind, each accepted and matched to at least one route of its kind", async () => {
+    expect(disputeSamples.map((s) => s.case.disputeType).sort()).toEqual([...DISPUTE_TYPE_IDS].sort());
+    const agent = await signedInAgent(makeTestApp());
+    for (const sample of disputeSamples) {
+      const report = (await check(agent, dispute({ ...sample.case }))).report;
+      expect(report.disputeType.id).toBe(sample.case.disputeType);
+      // The mock's word rules recognise each sample, so it does not fall back to "the usual routes".
+      expect(report.issues.some((issue) => issue.title !== disputeTypeById(sample.case.disputeType).name)).toBe(true);
     }
   });
 

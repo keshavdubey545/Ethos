@@ -1,6 +1,7 @@
 // Dispute Check: describe a dispute in India, choose its kind, and get the issues and official routes.
 import { apiRequest } from "./api.js";
-import { clearErrors, limits, showAlert, showFieldError } from "./dom.js";
+import { announce, clearErrors, el, limits, showAlert, showFieldError } from "./dom.js";
+import { disputeSamples } from "./disputeSamples.js";
 
 const L = limits();
 let form;
@@ -66,11 +67,42 @@ export function loadDisputeCheck(caseData) {
   updateCounter();
 }
 
+// Fills the sample menu: choosing a sample fills the form. The person still ticks the notice.
+function initSamples() {
+  const button = document.querySelector("[data-dispute-sample-button]");
+  const menu = document.querySelector("[data-dispute-sample-menu]");
+  const setOpen = (open) => {
+    button.setAttribute("aria-expanded", String(open));
+    menu.hidden = !open;
+  };
+  for (const sample of disputeSamples) {
+    const choose = () => {
+      clearErrors(form);
+      loadDisputeCheck(sample.case);
+      setOpen(false);
+      form.elements.description.focus();
+      announce(`Loaded the sample case: ${sample.label}.`);
+    };
+    menu.append(el("button", { type: "button", class: "menu-item", onclick: choose }, sample.label));
+  }
+  button.addEventListener("click", () => setOpen(menu.hidden));
+  document.addEventListener("click", (event) => {
+    if (!button.contains(event.target) && !menu.contains(event.target)) setOpen(false);
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      button.focus();
+    }
+  });
+}
+
 // Connects the form once.
 export function initDisputeCheck() {
   form = document.getElementById("dispute-form");
   form.addEventListener("input", updateCounter);
   form.addEventListener("submit", submit);
+  initSamples();
   updateCounter();
 }
 

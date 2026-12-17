@@ -279,6 +279,12 @@
           <h1 id="dispute-heading" class="view__title" tabindex="-1">Dispute Check</h1>
           <p class="view__intro">For a dispute or a crime in India: with a seller, an employer, a bank or app, an insurer or a government office, or as the victim of a crime. Ethos explains the issues, the official routes and what to prepare. It does not say who is right.</p>
         </div>
+        <div class="menu-wrap menu-wrap--below">
+          <button type="button" class="button button--secondary" data-dispute-sample-button aria-expanded="false" aria-controls="dispute-sample-menu">Load a sample case</button>
+          <div class="popover" id="dispute-sample-menu" data-dispute-sample-menu hidden>
+            <p class="popover__note">Illustrative examples. The people and events are invented.</p>
+          </div>
+        </div>
       </header>
       <p class="review-notice review-notice--strong">{{disputes.emergency}}</p>
       {{> input-notices}}

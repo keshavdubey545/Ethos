@@ -123,6 +123,10 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - Three more kinds: crime (for victims: 112, an FIR with Zero FIR and e-reporting, the NCW Women Helpline 14490, cybercrime), insurance (insurer, then the Insurance Ombudsman) and government service (CPGRAMS, RTI Online). Free legal aid from NALSA is a route for every kind. An emergency line about 112 sits on the form and at the top of crime reports. Four new knowledge files (17 files, 74 passages).
 - Checked: `npm test` 117 of 117, contrast 61 of 61, link check 0 broken (3 to check by hand), a mock crime report in the browser (emergency note, routes).
 
+## Dispute Check sample cases (17 Dec 2026)
+
+- "Load a sample case" on Dispute Check: six illustrative examples, one per kind, labelled as invented. Checked in the browser (menu, loading the insurance sample, running it); `npm test` 118 of 118.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

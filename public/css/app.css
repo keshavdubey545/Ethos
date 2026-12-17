@@ -339,6 +339,16 @@
   position: relative;
 }
 
+/* A sample menu on its own row under the intro, opening to the right (Dispute Check). */
+.menu-wrap--below {
+  flex-basis: 100%;
+}
+
+.menu-wrap--below .popover {
+  right: auto;
+  left: 0;
+}
+
 .popover {
   top: calc(100% + 8px);
   right: 0;
