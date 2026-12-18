@@ -6,7 +6,7 @@ import { brand } from "../../config/brand.js";
 import { engineSettings } from "../../config/limits.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, insertReport, pruneReports, setLayer, setWaiting } from "../db/reports.js";
-import { DailyLimitError, createTimeBudget } from "./llm.js";
+import { DailyLimitError, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
 import { runDecisionAnalysis } from "./decisionEngine.js";
 import { runDisputeAnalysis } from "./disputeEngine.js";
 import { buildLegalSection } from "./legal.js";
@@ -33,6 +33,7 @@ const noPassages = () => Object.fromEntries(LAYERS.map((layer) => [layer, []]));
 export const MOCK_NOTICES = {
   noModel: "No AI model is configured, so this is a mock analysis.",
   dailyLimit: "Today's AI limit has been reached. This is a mock analysis.",
+  busy: "The AI model is busy right now, so this is a mock analysis. Try again in a few minutes.",
   liveFailed: "The live analysis could not finish, so this is a mock analysis.",
 };
 
@@ -79,7 +80,7 @@ async function runLayer(llm, layer, prompt, allowedIds, budget, hooks) {
       if (checked.value) return checked.value;
       lastProblem = checked.error;
     } catch (error) {
-      if (error instanceof DailyLimitError) throw error;
+      if (error instanceof DailyLimitError || error instanceof ModelBusyError) throw error;
       lastProblem = error.message;
     }
   }
@@ -213,7 +214,7 @@ export async function runAnalysis(db, services, reportId, input) {
       try {
         layers = await runLiveLayers(db, llm, reportId, caseText, passagesByLayer);
       } catch (error) {
-        notice = error instanceof DailyLimitError ? MOCK_NOTICES.dailyLimit : MOCK_NOTICES.liveFailed;
+        notice = noticeForError(error, MOCK_NOTICES);
         if (log) console.warn(`[analysis] ${reportId}: live analysis failed, using mock. ${error.message}`);
       }
     }

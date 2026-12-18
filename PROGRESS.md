@@ -137,6 +137,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - New workspace view for the ethics of decisions made by people: predicted consequences, each theory's stance, five area scores, alternatives, and a verdict (Ethical, Questionable, Unethical) computed by a fixed rule in `scoring.js`. Four illustrative samples. Phone bottom bar now has six items.
 - Checked: `npm test` 125 of 125, contrast 61 of 61, a mock report in the browser (Verdict and Theories tabs), the phone bottom bar at 375px. Not run with the live model yet.
 
+## Overloaded model (18 Dec 2026)
+
+- A live Dispute Check fell back to mock because Gemini replied 503 (high demand) twice in a row, and Ethos retried without waiting. It now waits 5, 15 and 30 seconds between tries, in every mode, and the mock report says the AI model is busy.
+- Checked with stub clients only. NOT RUN against a real overloaded model.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

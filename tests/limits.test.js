@@ -2,8 +2,9 @@
 import { describe, it, expect, afterEach } from "vitest";
 import request from "supertest";
 import { ApiError } from "@google/genai";
-import { AiTimeoutError, createLlm, createTimeBudget, isDailyLimit, retryDelayMs } from "../server/services/llm.js";
+import { AiTimeoutError, ModelBusyError, createLlm, createTimeBudget, isDailyLimit, retryDelayMs } from "../server/services/llm.js";
 import { MOCK_NOTICES } from "../server/services/analysisEngine.js";
+import { disputeSamples } from "../public/js/disputeSamples.js";
 import { makeLiveApp, makeTestApp, quickCheck, signedInAgent, stubClient, waitForReport } from "./helpers.js";
 
 const savedEnv = { ...process.env };
@@ -24,6 +25,11 @@ function rateLimitError(quotaId, retryDelay) {
     },
   };
   return new ApiError({ message: JSON.stringify(body), status: 429 });
+}
+
+// A 503 error: the model is overloaded.
+function busyError() {
+  return new ApiError({ message: JSON.stringify({ error: { code: 503, status: "UNAVAILABLE" } }), status: 503 });
 }
 
 // Signs up one account from the test's single address.
@@ -133,6 +139,53 @@ describe("30. Gemini queue (stub client)", () => {
     const llm = createLlm({ client, model: "stub-model", maxRpm: 100 });
     const budget = createTimeBudget({ layerTimeoutMs: 50, totalMs: 1000 });
     await expect(llm.generate(request1, budget)).rejects.toBeInstanceOf(AiTimeoutError);
+  });
+});
+
+describe("Overloaded model (503)", () => {
+  const request1 = { systemInstruction: "s", prompt: "p", schema: {} };
+
+  it("waits longer each time and uses the answer when the model recovers", async () => {
+    const waits = [];
+    let calls = 0;
+    const client = stubClient(() => {
+      calls += 1;
+      if (calls <= 3) throw busyError();
+      return '{"ok":true}';
+    });
+    const llm = createLlm({ client, model: "stub-model", maxRpm: 100, sleep: async (ms) => waits.push(ms) });
+    expect(await llm.generate(request1, createTimeBudget())).toBe('{"ok":true}');
+    expect(waits).toEqual([5_000, 15_000, 30_000]);
+  });
+
+  it("stops early when the next wait would pass the report's deadline", async () => {
+    const client = stubClient(() => {
+      throw busyError();
+    });
+    const llm = createLlm({ client, model: "stub-model", maxRpm: 100, sleep: async () => {} });
+    await expect(llm.generate(request1, createTimeBudget({ totalMs: 1000 }))).rejects.toBeInstanceOf(ModelBusyError);
+    expect(client.calls).toHaveLength(1);
+  });
+
+  it("gives a mock that says the model is busy, after four calls and no more, in every mode", async () => {
+    const description = "A company plans to keep a safety problem secret from its customers until next year.";
+    const bodies = [
+      quickCheck(),
+      { mode: "decision", status: "considering", description },
+      { mode: "dispute", ...disputeSamples[0].case, acknowledged: true },
+    ];
+    for (const body of bodies) {
+      const { app, client } = makeLiveApp(() => {
+        throw busyError();
+      }, { sleep: async () => {} });
+      const agent = await signedInAgent(app);
+      const start = await agent.post("/api/analyze").send(body);
+      expect(start.status).toBe(202);
+      const done = await waitForReport(agent, start.body.id);
+      expect(client.calls).toHaveLength(4);
+      expect(done.report.source).toBe("mock");
+      expect(done.report.notice).toBe(MOCK_NOTICES.busy);
+    }
   });
 });
 

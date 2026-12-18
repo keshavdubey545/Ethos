@@ -6,7 +6,7 @@ import { brand } from "../../config/brand.js";
 import { theories } from "../../config/frameworks.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, setLayer, setWaiting } from "../db/reports.js";
-import { DailyLimitError, createTimeBudget } from "./llm.js";
+import { DailyLimitError, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
 import { caseBlock, sourcesBlock } from "./prompts.js";
 import { retrieve } from "./retriever.js";
 import { cleanStrings, lighterSchema, parseModelJson, removeUnknownCitations, schemaErrors } from "./schemas.js";
@@ -21,6 +21,7 @@ const AREA_IDS = DECISION_AREAS.map((area) => area.id);
 const NOTICES = {
   noModel: "No AI model is configured, so this is a mock analysis.",
   dailyLimit: "Today's AI limit has been reached. This is a mock analysis.",
+  busy: "The AI model is busy right now, so this is a mock analysis. Try again in a few minutes.",
   liveFailed: "The live analysis could not finish, so this is a mock analysis.",
 };
 
@@ -197,7 +198,7 @@ async function askModel(llm, prompt, allowedIds, budget, hooks) {
       if (checked.value) return checked.value;
       lastProblem = checked.error;
     } catch (error) {
-      if (error instanceof DailyLimitError) throw error;
+      if (error instanceof DailyLimitError || error instanceof ModelBusyError) throw error;
       lastProblem = error.message;
     }
   }
@@ -242,7 +243,7 @@ export async function runDecisionAnalysis(db, services, reportId, input) {
         };
         reply = await askModel(llm, decisionPrompt(caseText, passages), new Set(passages.map((p) => p.id)), createTimeBudget(), hooks);
       } catch (error) {
-        notice = error instanceof DailyLimitError ? NOTICES.dailyLimit : NOTICES.liveFailed;
+        notice = noticeForError(error, NOTICES);
         if (log) console.warn(`[decision] ${reportId}: live analysis failed, using mock. ${error.message}`);
       }
     }

@@ -6,6 +6,8 @@ import { engineSettings } from "../../config/limits.js";
 const MINUTE_MS = 60_000;
 // Used when a per-minute 429 reply does not say how long to wait.
 const DEFAULT_RETRY_DELAY_MS = 30_000;
+// Waits before trying again when the model is overloaded (503). Spikes are short, so each wait is longer than the last.
+const BUSY_DELAYS_MS = [5_000, 15_000, 30_000];
 
 // Thrown when the daily allowance is used up. The engine then gives a labelled mock report.
 export class DailyLimitError extends Error {
@@ -15,12 +17,27 @@ export class DailyLimitError extends Error {
   }
 }
 
+// Thrown when the model is still overloaded (503) after every wait. The engines do not ask again.
+export class ModelBusyError extends Error {
+  constructor() {
+    super("The AI model is overloaded (503) and did not recover in time.");
+    this.name = "ModelBusyError";
+  }
+}
+
 // Thrown when a call, or the whole report, runs out of time.
 export class AiTimeoutError extends Error {
   constructor(message = "The AI model took too long to answer.") {
     super(message);
     this.name = "AiTimeoutError";
   }
+}
+
+// Picks the sentence a mock report shows for the error that stopped the live analysis.
+export function noticeForError(error, notices) {
+  if (error instanceof DailyLimitError) return notices.dailyLimit;
+  if (error instanceof ModelBusyError) return notices.busy;
+  return notices.liveFailed;
 }
 
 // Waits for the given number of milliseconds.
@@ -46,6 +63,20 @@ export function retryDelayMs(error) {
 // A 429 reply names the quota that ran out. Daily quotas have "PerDay" in their id.
 export function isDailyLimit(error) {
   return error?.status === 429 && /PerDay/i.test(String(error?.message ?? ""));
+}
+
+// Says how long to wait before trying a failed call again, or throws when it should not be tried again.
+// busyTries and limitTries count the overloaded and per-minute replies so far, including this one.
+function waitBeforeRetry(error, busyTries, limitTries) {
+  if (error?.name === "TimeoutError" || error?.name === "AbortError") throw new AiTimeoutError();
+  if (error?.status === 503) {
+    if (busyTries > BUSY_DELAYS_MS.length) throw new ModelBusyError();
+    return BUSY_DELAYS_MS[busyTries - 1];
+  }
+  if (error?.status !== 429) throw error;
+  if (isDailyLimit(error)) throw new DailyLimitError();
+  if (limitTries > 1) throw error;
+  return retryDelayMs(error);
 }
 
 // Reads GEMINI_TEMPERATURE. Returns undefined when it is not set, so no temperature is sent.
@@ -151,23 +182,26 @@ export function createLlm(options = {}) {
 
   // Asks the model for JSON that matches the schema and returns the raw reply text.
   // A per-minute 429 is retried once after the suggested delay. A daily 429 throws DailyLimitError.
+  // An overloaded model (503) is tried again after 5, 15 and 30 seconds, then ModelBusyError.
   // hooks.onWaiting(true|false) reports queue waits; hooks.onSend() runs for every request sent.
   async function generate(request, budget, hooks = {}) {
     const onWaiting = hooks.onWaiting ?? (() => {});
     const onSend = hooks.onSend ?? (() => {});
-    for (let attempt = 1; ; attempt += 1) {
+    let busyTries = 0;
+    let limitTries = 0;
+    for (;;) {
       await takeSlot(budget.deadline, onWaiting);
       budget.start();
       onSend();
       try {
         return await sendOnce(request, budget.callTimeoutMs());
       } catch (error) {
-        if (error?.name === "TimeoutError" || error?.name === "AbortError") throw new AiTimeoutError();
-        if (error?.status !== 429) throw error;
-        if (isDailyLimit(error)) throw new DailyLimitError();
-        if (attempt > 1) throw error;
-        const delay = retryDelayMs(error);
-        if (budget.deadline !== null && Date.now() + delay > budget.deadline) throw new AiTimeoutError();
+        if (error?.status === 503) busyTries += 1;
+        if (error?.status === 429) limitTries += 1;
+        const delay = waitBeforeRetry(error, busyTries, limitTries);
+        if (budget.deadline !== null && Date.now() + delay > budget.deadline) {
+          throw error.status === 503 ? new ModelBusyError() : new AiTimeoutError();
+        }
         await sleep(delay);
       }
     }
