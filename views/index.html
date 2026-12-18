@@ -4,7 +4,6 @@
 {{> head}}
 <script type="module" src="/js/lens.js"></script>
 <script type="module" src="/js/home.js"></script>
-<script type="module" src="/js/follow.js"></script>
 </head>
 <body class="page page--home">
 {{> header}}
@@ -12,11 +11,11 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__copy">
-        <h1 class="display" id="hero-title">See what your AI will have to answer for.</h1>
-        <p class="lead">Describe an AI system. {{brand.name}} checks it against six governance frameworks and three schools of ethics, then returns a scored report with its sources and a plan to lower the risk.</p>
+        <h1 class="display" id="hero-title">See what a choice will have to answer for.</h1>
+        <p class="lead">Describe an AI system, a dispute or a decision made by people. {{brand.name}} reads it against checked sources and returns a clear report you can question, and a person still decides.</p>
         <div class="button-row">
           <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
-          <a class="button button--secondary button--large" href="/platform">See how it works</a>
+          <a class="button button--secondary button--large" href="#checks">See the three checks</a>
         </div>
       </div>
 
@@ -36,7 +35,7 @@
           <div class="lens-note" aria-live="polite" data-lens-note></div>
         </div>
         <figcaption class="lens-stage__caption" id="lens-caption">
-          <span class="muted">Move the lens over the case, drag it, or press Tab to step through the marked phrases.</span>
+          <span class="muted">An AI system, read through three schools of ethics. Move the lens over the case, drag it, or press Tab to step through the marked phrases.</span>
           <details class="lens-all">
             <summary data-lens-list-title>All notes</summary>
             <ul class="lens-all__list" data-lens-list></ul>
@@ -47,119 +46,154 @@
     </div>
   </section>
 
-  <section class="section section--rule" aria-labelledby="problem-title">
-    <div class="container split">
-      <div class="split__lead">
-        <h2 class="headline" id="problem-title">The questions arrive before the answers do.</h2>
+  <!-- The three checks get the same three parts each, so none outweighs the others. -->
+  <section class="section section--rule" id="checks" aria-labelledby="checks-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="checks-title">Three checks, one for each kind of question.</h2>
+        <p class="lead">Is this AI system safe to use? What can I do about this dispute? Is this decision right? Pick the one you have.</p>
       </div>
-      <div class="split__body prose">
-        <p>A board asks whether the new hiring model is fair. A regulator asks which risk tier it falls in. A customer asks who checks its decisions. Most teams answer from memory, in a meeting, without the sources in front of them.</p>
-        <p>The rules also keep moving. Two of the frameworks {{brand.name}} tracks changed recently:</p>
-        <ul class="updates" data-framework-updates aria-live="off"></ul>
-        <p>{{brand.name}} gives every team the same starting point: one case, read against the same sources, with every finding linked to where it came from.</p>
+      <div class="checks">
+        <article class="check">
+          <h3 class="check__title">AI system check</h3>
+          <p class="check__for">For an AI system you are planning, buying or running.</p>
+          <dl class="check__parts">
+            <div><dt>You describe</dt><dd>What the system does, its data and the people it affects. Or paste a text or upload a document for a Quick Check.</dd></div>
+            <div><dt>You get</dt><dd>Five risk scores, gaps against six governance frameworks, the laws in India and the EU to look at, and a plan.</dd></div>
+            <div><dt>It leaves to people</dt><dd>Whether to build or use the system.</dd></div>
+          </dl>
+          <a class="button button--secondary" href="/login?mode=signup#new-case">Check an AI system</a>
+        </article>
+        <article class="check">
+          <h3 class="check__title">Dispute Check</h3>
+          <p class="check__for">For a problem between people or organisations in India.</p>
+          <dl class="check__parts">
+            <div><dt>You describe</dt><dd>What happened and what you want. It covers consumer, workplace, online, crime, insurance, government service, family and housing matters.</dd></div>
+            <div><dt>You get</dt><dd>The issues in plain words, each side's case, the official places to go, and what to prepare.</dd></div>
+            <div><dt>It leaves to people</dt><dd>Who is right. {{brand.name}} never predicts who will win.</dd></div>
+          </dl>
+          <a class="button button--secondary" href="/login?mode=signup#dispute-check">Check a dispute</a>
+        </article>
+        <article class="check">
+          <h3 class="check__title">Decision Check</h3>
+          <p class="check__for">For a decision made by people, before or after it is taken.</p>
+          <dl class="check__parts">
+            <div><dt>You describe</dt><dd>The decision, the reasons for it and who it affects: a layoff, a hospital's choice, a new school rule.</dd></div>
+            <div><dt>You get</dt><dd>Likely consequences, the view of three schools of ethics, five ethical risk scores, better options and a verdict.</dd></div>
+            <div><dt>It leaves to people</dt><dd>What to do. The verdict follows a fixed rule, printed on the report.</dd></div>
+          </dl>
+          <a class="button button--secondary" href="/login?mode=signup#decision-check">Check a decision</a>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="section section--rule follow" aria-labelledby="follow-title" data-follow>
+  <section class="section section--sunken" aria-labelledby="examples-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="follow-title">Follow one case through {{brand.name}}.</h2>
-        <p class="lead">The hiring case from the top of the page, from description to plan. Scroll through the four steps; in the last one, tick the two P0 actions and watch the projected risk fall.</p>
-        <p class="tag">Illustrative example</p>
+        <h2 class="headline" id="examples-title">What each report looks like.</h2>
+        <p class="lead">One invented case for each check, and part of the report it could lead to.</p>
       </div>
-      <ol class="follow__steps">
-        <li class="follow__step">
-          <div class="follow__text">
-            <h3 class="follow__title"><span class="follow__num">1</span> The description</h3>
-            <p>A person writes down what the system does, whom it affects and how. {{brand.name}} marks the phrases that will matter later.</p>
+      <div class="examples">
+        <article class="example">
+          <div class="example__text">
+            <h3 class="example__title">AI system check: a hiring model</h3>
+            <p class="human-text example__case">The model ranks every CV and rejects the lowest 60 percent automatically.</p>
+            <p>{{brand.name}} looks up the closest passages in its sources, asks the AI model fixed questions, and works out the scores itself.</p>
+            <a class="text-link" href="/platform#follow-title">Follow this case step by step</a>
           </div>
-          <div class="follow__visual stage" data-follow-visual="case"></div>
-        </li>
-        <li class="follow__step">
-          <div class="follow__text">
-            <h3 class="follow__title"><span class="follow__num">2</span> The passages found</h3>
-            <p>Before the AI model reads the case, {{brand.name}} looks up the passages in its knowledge base that are closest to it. Only passages above a set match score are used, and each keeps a link to its official source.</p>
+          <div class="example__report stage">
+            <p class="tag">Illustrative example</p>
+            <p class="example__result">Overall risk 56 <span class="level level--high"><svg class="shape" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1 11 11H1Z"/></svg>High</span></p>
+            <dl class="example__list">
+              <div><dt>Highest area</dt><dd>Fairness and non-discrimination, 72 of 100.</dd></div>
+              <div><dt>Main risk</dt><dd>Some groups may be rejected more often, and nobody has tested for it.</dd></div>
+              <div><dt>First action</dt><dd>Test the results separately for each group before launch.</dd></div>
+            </dl>
           </div>
-          <div class="follow__visual stage" data-follow-visual="passages"></div>
-        </li>
-        <li class="follow__step">
-          <div class="follow__text">
-            <h3 class="follow__title"><span class="follow__num">3</span> Five risk scores</h3>
-            <p>The model answers fixed questions with those passages in view. {{brand.name}} turns the checked answers into five scores and an overall score, and shows the highest single area beside it.</p>
+        </article>
+        <article class="example">
+          <div class="example__text">
+            <h3 class="example__title">Dispute Check: a faulty washing machine</h3>
+            <p class="human-text example__case">It stopped spinning after eight days. The store says the warranty is with the manufacturer.</p>
+            <p>The AI model explains the issues and puts each side's case. The official routes come from a list checked by hand, never from the model.</p>
           </div>
-          <div class="follow__visual stage" data-follow-visual="scores"></div>
-        </li>
-        <li class="follow__step">
-          <div class="follow__text">
-            <h3 class="follow__title"><span class="follow__num">4</span> A plan that lowers the risk</h3>
-            <p>Each action has a priority, an owner and an estimated effect. Tick the actions your team commits to, and the projected residual risk updates.</p>
+          <div class="example__report stage">
+            <p class="tag">Illustrative example</p>
+            <p class="example__result">Two sides, two places to go</p>
+            <dl class="example__list">
+              <div><dt>Your side</dt><dd>The machine failed within days, and you complained in writing.</dd></div>
+              <div><dt>The other side</dt><dd>The store may say that repairs are the manufacturer's job.</dd></div>
+              <div><dt>Where to go</dt><dd>{{disputes.helplineName}}, then {{disputes.commissionName}}.</dd></div>
+            </dl>
           </div>
-          <div class="follow__visual stage" data-follow-visual="roadmap">
-            <noscript><p>Turn on JavaScript to tick actions.</p></noscript>
+        </article>
+        <article class="example">
+          <div class="example__text">
+            <h3 class="example__title">Decision Check: a sudden layoff</h3>
+            <p class="human-text example__case">Staff will be told by email on a Friday afternoon and lose access the same day.</p>
+            <p>The AI model predicts the consequences and gives each school's view. {{brand.name}} then works out the verdict with a fixed rule.</p>
           </div>
-        </li>
-      </ol>
+          <div class="example__report stage">
+            <p class="tag">Illustrative example</p>
+            <p class="example__result">Verdict: Unethical</p>
+            <dl class="example__list">
+              <div><dt>Outcomes</dt><dd>Mixed. The company saves money, but staff lose income without warning.</dd></div>
+              <div><dt>Duties</dt><dd>Opposes. People are owed honest notice and a chance to ask questions.</dd></div>
+              <div><dt>Character and care</dt><dd>Opposes. A caring employer would tell them in person.</dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section class="section section--sunken" aria-labelledby="frameworks-title">
+  <section class="section" aria-labelledby="basis-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="frameworks-title">Six frameworks, each with its current status.</h2>
-        <p class="lead">Status and dates come from one file that {{brand.name}} keeps up to date by hand, with the date each was last checked.</p>
+        <h2 class="headline" id="basis-title">What each check is based on.</h2>
+        <p class="lead">The names and links come from lists that are kept and checked by hand, not from the AI model.</p>
       </div>
-      <div class="table-wrap">
-        <table class="framework-strip">
-          <caption class="visually-hidden">Frameworks {{brand.name}} assesses against</caption>
-          <thead>
-            <tr><th scope="col">Framework</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Checked</th></tr>
-          </thead>
-          <tbody data-framework-strip></tbody>
-        </table>
-      </div>
-      <a class="text-link" href="/frameworks">See every framework and the EU AI Act timeline</a>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="lenses-title">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="headline" id="lenses-title">Three schools of ethics, one sentence.</h2>
-        <p class="lead">Each school asks a different question of the same facts. {{brand.name}} scores the case under all three, so a team sees where they agree and where they pull apart.</p>
-      </div>
-      <blockquote class="quote human-text">
-        <p>The model ranks every CV and rejects the lowest 60 percent automatically.</p>
-        <footer class="tag">Illustrative example</footer>
-      </blockquote>
-      <dl class="readings" data-readings></dl>
+      <dl class="readings">
+        <div class="readings__item">
+          <dt><span class="readings__lens">AI system check</span></dt>
+          <dd><ul class="basis-list" data-framework-names></ul></dd>
+          <dd>With laws and authorities in India and the EU. <a href="/frameworks">See every framework and its status</a></dd>
+        </div>
+        <div class="readings__item">
+          <dt><span class="readings__lens">Dispute Check</span></dt>
+          <dd>Official Government of India pages: helplines, portals, commissions, ombudsmen and free legal aid. Each route in a report links to its official page where there is one.</dd>
+          <dd><a href="/about/sources">See the knowledge and sources</a></dd>
+        </div>
+        <div class="readings__item">
+          <dt><span class="readings__lens">Decision Check</span></dt>
+          <dd><ul class="basis-list" data-theory-names></ul></dd>
+          <dd>With five areas of ethical risk: harm, fairness, honesty, respect for choice, and accountability.</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
   <section class="section section--rule" aria-labelledby="who-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="who-title">Who reads the report, and what they look at first.</h2>
+        <h2 class="headline" id="who-title">Who uses it, and what they look at first.</h2>
       </div>
       <dl class="audience">
         <div class="audience__row">
-          <dt>Risk and compliance</dt>
-          <dd><span class="audience__question">Which rules apply, and from when?</span> The Standards tab: the EU AI Act tier with its dates, and gaps against NIST, ALTAI, UNESCO and OECD.</dd>
+          <dt>Teams responsible for an AI system</dt>
+          <dd><span class="audience__question">Which rules apply, and what do we fix first?</span> AI system check: the Standards and Legal tabs, then the Roadmap with its actions in order.</dd>
         </div>
         <div class="audience__row">
-          <dt>Product and engineering</dt>
-          <dd><span class="audience__question">What do we change before launch?</span> The Roadmap: actions ranked P0 to P2, each with an owner, an effort and the risks it lowers.</dd>
+          <dt>People with a dispute</dt>
+          <dd><span class="audience__question">Where do I go, and what do I take with me?</span> Dispute Check: the Official routes tab, then the list of things to prepare.</dd>
         </div>
         <div class="audience__row">
-          <dt>Leadership and board</dt>
-          <dd><span class="audience__question">How exposed are we, in one page?</span> The Board brief: one score, the weakest area beside it, the top three risks and actions.</dd>
-        </div>
-        <div class="audience__row">
-          <dt>Ethics and research</dt>
-          <dd><span class="audience__question">Why does it say that?</span> Every finding shows its reasoning, its confidence and the passage it relies on.</dd>
+          <dt>Managers, committees and students of ethics</dt>
+          <dd><span class="audience__question">Is this the right thing to do, and is there a better way?</span> Decision Check: the Verdict tab, then the Alternatives.</dd>
         </div>
       </dl>
-      <a class="text-link" href="/solutions">See examples by role and sector</a>
+      <a class="text-link" href="/solutions">See AI system examples by role and sector</a>
     </div>
   </section>
 
@@ -167,10 +201,11 @@
     <div class="container band__split">
       <h2 class="headline" id="limits-title">What {{brand.name}} does not do.</h2>
       <ul class="band__list">
-        <li>It does not give a legal opinion. The EU AI Act tier is an indication for your lawyers.</li>
-        <li>It can be wrong. Scores are estimates from the text you give it, so a person reviews every report.</li>
-        <li>It reads only its own knowledge base: summaries of official sources, each linked to the original.</li>
-        <li>It has no independent audit or certification yet. The Trust page lists what is missing.</li>
+        <li>AI system check gives no legal opinion. The EU AI Act tier is an indication for your lawyers.</li>
+        <li>Dispute Check is not legal advice. It covers India only, and does not say who is right.</li>
+        <li>Decision Check judges a decision as described, not the people who made it.</li>
+        <li>Any report can be wrong. A person should review it before anyone acts on it.</li>
+        <li>{{brand.name}} has no independent audit or certification yet. The Trust page lists what is missing.</li>
       </ul>
       <a class="button button--accent" href="/trust">Read the Trust page</a>
     </div>
@@ -183,8 +218,8 @@
         <circle cx="80" cy="70" r="56" class="lens-ring"/>
       </svg>
       <div>
-        <h2 class="headline" id="closing-title">Bring one AI system you are unsure about.</h2>
-        <p class="lead">Describe it in a few paragraphs, and get a report your team can question, check and act on.</p>
+        <h2 class="headline" id="closing-title">Bring one case you are unsure about.</h2>
+        <p class="lead">An AI system, a dispute or a decision. Describe it in a few paragraphs, and get a report you can question and check.</p>
         <div class="button-row">
           <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
           <a class="button button--secondary button--large" href="/contact">Ask about a pilot</a>

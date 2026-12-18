@@ -7,6 +7,9 @@ import { pages } from "../server/routes/pages.js";
 import { checkContrast } from "../scripts/checkContrast.js";
 import { frameworks, euDatesForTier } from "../config/frameworks.js";
 import { engineSettings } from "../config/limits.js";
+import { disputeTypes } from "../config/disputes.js";
+import { followAxes } from "../public/js/data/follow.js";
+import { decisionVerdict } from "../server/services/scoring.js";
 
 const app = makeTestApp();
 // /app is the signed-in workspace, so a visitor is redirected; it is tested in accounts.test.js.
@@ -89,13 +92,29 @@ describe("Pages", () => {
   });
 
   it("phase 6 pieces are on their pages", async () => {
-    expect((await request(app).get("/")).text).toContain("data-follow");
+    expect((await request(app).get("/platform")).text).toContain("data-follow");
     expect((await request(app).get("/frameworks")).text).toContain("data-explorer");
     expect((await request(app).get("/about/technology")).text).toContain("data-try-form");
     const home = await request(app).get("/");
     // Signed out, the header shows "Sign in" (not hidden) and the sign-up button.
     expect(home.text).toMatch(/<a class="site-nav__link" href="\/login" >Sign in<\/a>/);
     expect(home.text).toContain('href="/login?mode=signup">Start an assessment</a>');
+  });
+
+  it("the home page gives the three checks equal parts, and its examples follow the real rules", async () => {
+    const home = (await request(app).get("/")).text;
+    expect(home.match(/<article class="check">/g)).toHaveLength(3);
+    expect(home.match(/<article class="example">/g)).toHaveLength(3);
+    for (const view of ["new-case", "dispute-check", "decision-check"]) expect(home).toContain(`href="/login?mode=signup#${view}"`);
+    // Route names come from config/disputes.js.
+    const routes = disputeTypes.find((type) => type.id === "consumer").routes;
+    expect(home).toContain(routes.find((r) => r.id === "consumer-nch").name);
+    expect(home).toContain(routes.find((r) => r.id === "consumer-commission").name);
+    // The scores match the walkthrough on the Platform page, and the verdict matches the rule.
+    const overall = Math.round(followAxes.reduce((sum, axis) => sum + axis.score, 0) / followAxes.length);
+    expect(home).toContain(`Overall risk ${overall} `);
+    expect(decisionVerdict(40, ["mixed", "opposes", "opposes"]).label).toBe("Unethical");
+    expect(home).toContain("Verdict: Unethical");
   });
 
   it("the Gemini data notice matches the account tier", async () => {

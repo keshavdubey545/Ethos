@@ -1,4 +1,4 @@
-// Illustrative data for "Follow one case" on the home page. Hand-written, labelled on the page.
+// Illustrative data for "Follow one case" on the Platform page. Hand-written, labelled on the page.
 // Passage titles and headings are real section names from knowledge/; the match scores are invented.
 // The numbers follow Ethos's own rules: overall = average of the five axes, and the
 // projected residual = overall minus the reductions of the ticked actions.

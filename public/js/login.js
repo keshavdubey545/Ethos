@@ -106,6 +106,11 @@ function setBusy(form, busy, busyText) {
   button.textContent = busy ? busyText : button.dataset.label;
 }
 
+// The workspace view to open after signing in. The home page links here with the chosen check after "#".
+function startView() {
+  return ["#dispute-check", "#decision-check"].includes(location.hash) ? location.hash : "#new-case";
+}
+
 // Handles the sign-up form.
 async function submitSignup(event) {
   event.preventDefault();
@@ -130,7 +135,7 @@ async function submitSignup(event) {
     password: values.password,
   });
   setBusy(form, false);
-  if (ok) return location.assign("/app#new-case");
+  if (ok) return location.assign(`/app${startView()}`);
   if (data.error === "email_taken") return showEmailTaken(form);
   if (data.field) return showFieldError(form, data.field, data.message);
   showFormAlert(form, data.message || "Something went wrong. Please try again.");
@@ -155,7 +160,7 @@ async function submitSignin(event) {
     remember: form.elements.remember.checked,
   });
   setBusy(form, false);
-  if (ok) return location.assign("/app#new-case");
+  if (ok) return location.assign(`/app${startView()}`);
   showFormAlert(form, data.message || "Something went wrong. Please try again.");
 }
 

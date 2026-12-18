@@ -235,7 +235,7 @@ describe("Pages and sessions", () => {
     await agent.post("/api/auth/register").send({ email: "ana@example.com", password: PASSWORD });
     const login = await agent.get("/login");
     expect(login.status).toBe(303);
-    expect(login.headers.location).toBe("/app#new-case");
+    expect(login.headers.location).toBe("/app");
     const home = await agent.get("/");
     expect(home.text).toContain(">Open workspace<");
     // Signed in, the header has no "Sign in" link to show and no sign-up button.

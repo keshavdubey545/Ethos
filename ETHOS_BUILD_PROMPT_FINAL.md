@@ -107,8 +107,8 @@ About opens a small panel with four links: Why Ethos, How the engine works (RAG 
 
 | Route | The visitor's question | Content |
 |---|---|---|
-| `/` | What is this, and why should I care? | Hero, the problem, "Follow one case", framework strip, the three ethical lenses, who it is for, honest limits, closing call to action |
-| `/platform` | What does it actually do? | The five-layer analysis, a guided look at the report, case builder and Quick Check, exports, what a human still decides |
+| `/` | What is this, and why should I care? | Hero, the three checks (AI system, Dispute, Decision) with equal space, one illustrative example of each, what each is based on, who uses it, honest limits, closing call to action |
+| `/platform` | What does it actually do? | The five-layer analysis, "Follow one case", a guided look at the report, case builder and Quick Check, exports, what a human still decides |
 | `/solutions` | Is it for someone like me? | By role: risk and compliance, product and engineering, leadership and board, ethics and research. By sector: healthcare, finance, hiring, education, public services. Each has a deep link, one realistic case and what Ethos would examine in it |
 | `/frameworks` | What is it based on? | Six frameworks and three schools of ethics, each with status, date, plain summary and official link. Interactive explorer (Section 7.3) |
 | `/trust` | Can we trust it with our information? | Data handling, where text is sent, security controls that exist today, accessibility, known limits, and a section titled "What we do not have yet" |
@@ -205,7 +205,7 @@ Three buttons switch the lens: **Outcomes** (utilitarian), **Duties** (deontolog
 
 On load, the lens makes one slow pass across the text and then waits. On touch it is dragged. By keyboard, Tab moves through the marked phrases and the lens travels to each. Text and notes are hand-written, stored in one data file, and labelled "Illustrative example".
 
-### 7.2 Home: Follow one case (SHOULD)
+### 7.2 Platform: Follow one case (SHOULD)
 A pinned section that the visitor scrolls through. The hiring case from the hero moves through the engine: the description, the passages retrieved, the five risk scores filling in, the roadmap. In the last step the visitor ticks two mitigations and watches the projected risk fall. Labelled "Illustrative example". On small screens and with reduced motion it becomes a normal vertical sequence.
 
 ### 7.3 Frameworks explorer (SHOULD)

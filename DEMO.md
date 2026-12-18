@@ -13,7 +13,7 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 
 | Time | Where | What to do | What to say |
 |---|---|---|---|
-| 0:00 to 0:30 | Home | Move the lens slowly across the case. Switch from Outcomes to Duties to Character and care. | "The same paragraph. Each school of ethics notices something different. Ethos reads every case all three ways." |
+| 0:00 to 0:30 | Home | Move the lens slowly across the case. Switch from Outcomes to Duties to Character and care. | "The same paragraph. Each school of ethics notices something different." Then scroll once to the three checks: "Ethos does this for AI systems, and it also has a check for disputes in India and one for decisions made by people." |
 | 0:30 to 1:15 | Workspace, Add New Case | Choose the hiring sample, show that every field is filled, go to Review and press Analyse. | "This is a real case description, about 180 words. It goes to the engine now." |
 | 1:15 to 2:45 | `/about/technology` | While it runs, press Play on the pipeline, then switch "With and without sources". | "Before the AI answers, Ethos looks up passages from official sources, and every claim that relies on one carries a citation. It looks things up before it answers, and shows you where it looked." |
 | 2:45 to 3:45 | The finished report, Board brief | Point at the overall score, then the highest single area beside it, then the top risks and actions. Press Present if the room is large. | "One score, and beside it the worst area, because an average can hide one severe problem. Three risks, three actions, and a person reviews it before anyone acts." |

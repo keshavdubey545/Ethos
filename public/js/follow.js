@@ -1,4 +1,4 @@
-// "Follow one case" on the home page: the hero's hiring case moves through the engine in four steps.
+// "Follow one case" on the Platform page: the home page's hiring case moves through the engine in four steps.
 // Each step becomes active once when it scrolls into view; then its picture fills in.
 // The layout (pinned on wide screens, a plain sequence on phones) is done in CSS.
 import { followActions, followAxes, followPassages } from "./data/follow.js";

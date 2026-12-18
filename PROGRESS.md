@@ -142,6 +142,12 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - A live Dispute Check fell back to mock because Gemini replied 503 (high demand) twice in a row, and Ethos retried without waiting. It now waits 5, 15 and 30 seconds between tries, in every mode, and the mock report says the AI model is busy.
 - Checked with stub clients only. NOT RUN against a real overloaded model.
 
+## Balanced home page (18 Dec 2026)
+
+- The home page now gives the AI system check, Dispute Check and Decision Check the same space: what each needs, gives and leaves to people; one illustrative example each; what each is based on; who uses it; its limits. The headline and page title cover all three.
+- "Follow one case" moved from the home page to `/platform`, which explains the AI system check. That page now says five steps (it still said four) and lists the Legal step and tab. The framework table and recent updates are on `/frameworks` only.
+- The three "Check ..." buttons open the chosen check after signing up or signing in.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

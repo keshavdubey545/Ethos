@@ -246,7 +246,7 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 - The Trust page says that accounts cannot yet be deleted by their owner: there is no route for it, so deletion is by request.
 
 - The frameworks explorer matches a theme as plain text inside each published principle name. "Human oversight" matches on "oversight", so that ALTAI's "Human agency and oversight" counts. NIST names functions, so themes rarely appear there. The EU AI Act column lists Ethos's labels for its risk tiers, so it is never highlighted; the page says both.
-- Follow one case uses hand-written numbers (overall 56, plan reductions 12, 10, 6 and 8) chosen to follow Ethos's own rules; the passage match scores are invented and labelled with the rest of the example.
+- Follow one case (on `/platform`) uses hand-written numbers (overall 56, plan reductions 12, 10, 6 and 8) chosen to follow Ethos's own rules; the passage match scores are invented and labelled with the rest of the example.
 - The portfolio strip counts finished reports, mock and live alike, and names the area with the highest average score across them.
 - Presentation mode shows a fixed set of eight screens taken from the Board brief and the EU AI Act indication; it does not include charts.
 - Signed-in users see a single "Open workspace" button in the public header, instead of "Open workspace" plus a sign-up button.

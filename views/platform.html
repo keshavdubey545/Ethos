@@ -3,6 +3,7 @@
 <head>
 {{> head}}
 <script type="module" src="/js/lens-draw.js"></script>
+<script type="module" src="/js/follow.js"></script>
 </head>
 <body class="page">
 {{> header}}
@@ -11,7 +12,7 @@
     <div class="container page-hero__grid">
       <div>
         <h1 class="display display--page">One case in. One report you can check.</h1>
-        <p class="lead">You describe an AI system or paste a piece of text. {{brand.name}} reads it in five steps against its sources, scores the risk, and gives you a plan. A person still makes the decision.</p>
+        <p class="lead">This page explains the AI system check. You describe an AI system or paste a piece of text. {{brand.name}} reads it in five steps against its sources, scores the risk, and gives you a plan. A person still makes the decision.</p>
       </div>
       {{> page-lens}}
     </div>
@@ -20,8 +21,8 @@
   <section class="section section--rule" aria-labelledby="layers-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="layers-title">Four steps, each with its own sources.</h2>
-        <p class="lead">Each step reads only the sources it needs. The last step brings the first three together. {{brand.name}} works out every score itself from the checked answers; the AI model never sets a number directly.</p>
+        <h2 class="headline" id="layers-title">Five steps, each with its own sources.</h2>
+        <p class="lead">Each step reads only the sources it needs. The last step brings the first four together. {{brand.name}} works out every score itself from the checked answers; the AI model never sets a number directly.</p>
       </div>
       <ol class="layers">
         <li class="layers__item">
@@ -40,9 +41,56 @@
           <p class="layers__sources">Sources: EU AI Act, ALTAI, UNESCO Recommendation, OECD AI Principles</p>
         </li>
         <li class="layers__item">
+          <h3 class="layers__title">Legal perspective</h3>
+          <p>How relevant each listed law in India and the EU seems, and what to settle. {{brand.name}} picks the authorities from its own checked list.</p>
+          <p class="layers__sources">Sources: Indian and EU law summaries</p>
+        </li>
+        <li class="layers__item">
           <h3 class="layers__title">Synthesis</h3>
           <p>Five risk scores, the main risks with likelihood and impact, the trade-offs, a summary, and a plan ranked P0 to P2.</p>
-          <p class="layers__sources">Sources: all of the above, and the results of steps one to three</p>
+          <p class="layers__sources">Sources: all of the above, and the results of steps one to four</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--rule follow" aria-labelledby="follow-title" data-follow>
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="follow-title">Follow one case through {{brand.name}}.</h2>
+        <p class="lead">The hiring case from the home page, from description to plan. Scroll through the four steps; in the last one, tick the two P0 actions and watch the projected risk fall.</p>
+        <p class="tag">Illustrative example</p>
+      </div>
+      <ol class="follow__steps">
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">1</span> The description</h3>
+            <p>A person writes down what the system does, whom it affects and how. {{brand.name}} marks the phrases that will matter later.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="case"></div>
+        </li>
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">2</span> The passages found</h3>
+            <p>Before the AI model reads the case, {{brand.name}} looks up the passages in its knowledge base that are closest to it. Only passages above a set match score are used, and each keeps a link to its official source.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="passages"></div>
+        </li>
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">3</span> Five risk scores</h3>
+            <p>The model answers fixed questions with those passages in view. {{brand.name}} turns the checked answers into five scores and an overall score, and shows the highest single area beside it.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="scores"></div>
+        </li>
+        <li class="follow__step">
+          <div class="follow__text">
+            <h3 class="follow__title"><span class="follow__num">4</span> A plan that lowers the risk</h3>
+            <p>Each action has a priority, an owner and an estimated effect. Tick the actions your team commits to, and the projected residual risk updates.</p>
+          </div>
+          <div class="follow__visual stage" data-follow-visual="roadmap">
+            <noscript><p>Turn on JavaScript to tick actions.</p></noscript>
+          </div>
         </li>
       </ol>
     </div>
@@ -52,7 +100,7 @@
     <div class="container">
       <div class="section-head">
         <h2 class="headline" id="report-title">A guided look at the report.</h2>
-        <p class="lead">Six tabs, from a one-page brief for the board to the detail behind every score.</p>
+        <p class="lead">Seven tabs, from a one-page brief for the board to the detail behind every score.</p>
       </div>
       <div class="report-tour">
         <figure class="report-sample stage" aria-labelledby="sample-caption">
@@ -76,6 +124,7 @@
           <div><dt>Board brief</dt><dd>One score, the weakest area beside it (an average can hide one severe problem), the top risks and actions, and the original text with flagged phrases.</dd></div>
           <div><dt>Theories</dt><dd>What each school of ethics concludes, and why.</dd></div>
           <div><dt>Standards</dt><dd>NIST coverage, IEEE 7000 review areas, the EU AI Act tier with the dates that apply to it, and ALTAI, UNESCO and OECD alignment.</dd></div>
+          <div><dt>Legal</dt><dd>The laws in India and the EU that may matter, the authorities involved, and what to ask your lawyers.</dd></div>
           <div><dt>Risks and trade-offs</dt><dd>A likelihood and impact map of each risk, and the tensions between options.</dd></div>
           <div><dt>Roadmap</dt><dd>Actions with an owner and an effort. Tick one and the projected residual risk updates.</dd></div>
           <div><dt>Export</dt><dd>Markdown, JSON or PDF, each with the same limitations sentence.</dd></div>

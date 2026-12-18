@@ -677,113 +677,131 @@
 
 /* ---------- Home sections ---------- */
 
-.updates {
+/* The three checks side by side. subgrid lines up the same part of each check in one row. */
+.checks {
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  margin-top: 40px;
+  border-top: 2px solid var(--text);
+}
+
+.check {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  gap: 16px;
+  padding: 24px 24px 0 0;
+}
+
+.check + .check {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+
+.check__title {
+  font-size: 26px;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.check__for {
+  font-size: 18px;
+}
+
+.check__parts,
+.example__list {
+  display: grid;
+  align-content: start;
+  gap: 16px;
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.updates__item {
-  display: grid;
-  gap: 2px;
-  padding: 14px 16px;
-  border-left: 4px solid var(--primary);
-  background: var(--surface);
-  border-radius: var(--radius-control);
-}
-
-.updates__name {
-  font-weight: 750;
-}
-
-.updates__checked {
-  font-size: 14px;
-}
-
-.framework-strip {
-  width: 100%;
-  margin-top: 32px;
-  border-collapse: collapse;
-}
-
-.framework-strip th,
-.framework-strip td {
-  padding: 16px 16px 16px 0;
-  border-bottom: 1px solid var(--rule);
-  text-align: left;
-  vertical-align: top;
-}
-
-.framework-strip thead th {
+.check__parts dt,
+.example__list dt {
   color: var(--muted);
   font-size: 14px;
   font-weight: 650;
 }
 
-.framework-strip__short {
-  display: block;
-  font-size: 18px;
+.check__parts dd,
+.example__list dd {
+  margin: 2px 0 0;
+}
+
+.check .button {
+  justify-self: start;
+}
+
+/* One example per check: the case on the left, part of its report on the right. */
+.examples {
+  display: grid;
+  gap: 40px;
+  margin-top: 40px;
+}
+
+.example {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px 48px;
+  align-items: center;
+}
+
+.example__text > * + *,
+.example__report > * + * {
+  margin-top: 14px;
+}
+
+.example__title {
+  font-size: 24px;
   font-weight: 800;
 }
 
-.framework-strip__name {
-  display: block;
-  font-size: 14px;
-  font-weight: 450;
+.example__case {
+  padding-left: 16px;
+  border-left: 3px solid var(--primary);
+  font-size: 20px;
+  line-height: 1.45;
 }
 
-/* Phones: each framework becomes a stacked block, each value with its column name. */
-@media (max-width: 640px) {
-  .framework-strip thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .framework-strip tr,
-  .framework-strip th,
-  .framework-strip td {
-    display: block;
-  }
-
-  .framework-strip tr {
-    padding-block: 16px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .framework-strip th,
-  .framework-strip td {
-    padding: 2px 0;
-    border: 0;
-  }
-
-  .framework-strip th {
-    padding-bottom: 8px;
-  }
-
-  .framework-strip td::before {
-    content: attr(data-label) ": ";
-    color: var(--muted);
-    font-weight: 650;
-  }
+.example__report {
+  padding: clamp(20px, 3vw, 32px);
 }
 
-.quote {
-  margin: 40px 0 0;
-  max-width: 900px;
+.example__result {
+  font-size: 28px;
+  font-weight: 850;
+  line-height: 1.2;
 }
 
-.quote p {
-  font-size: clamp(24px, 2.6vw, 34px);
-  line-height: 1.35;
+.example__result .level {
+  font-size: 16px;
 }
 
-.quote footer {
-  margin-top: 12px;
+.basis-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 959px) {
+  .checks {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .check + .check {
+    margin-top: 32px;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .example {
+    grid-template-columns: 1fr;
+  }
 }
 
 .readings {
@@ -1729,7 +1747,7 @@ code {
 /* Platform: the four steps, a real sequence, so the numbers are earned. */
 .layers {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 40px 0 0;
   padding: 0;
   list-style: none;
