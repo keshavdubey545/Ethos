@@ -93,6 +93,17 @@ export async function completeReport(db, id, report, lastLayer = 5) {
   );
 }
 
+// Remembers the fingerprint of a finished live report, so the same case can reuse it later.
+export async function saveFingerprint(db, id, fingerprint) {
+  await reports(db).updateOne({ _id: id }, { $set: { fingerprint } });
+}
+
+// This user's newest finished live report with the same fingerprint, or null.
+export async function findReportByFingerprint(db, userId, fingerprint) {
+  const row = await reports(db).findOne({ user_id: userId, fingerprint, status: "complete", source: "live" }, { sort: NEWEST_FIRST, projection: { report_json: 1 } });
+  return row ? JSON.parse(row.report_json) : null;
+}
+
 // Marks a report as failed with a message the user can read.
 export async function failReport(db, id, message) {
   await reports(db).updateOne({ _id: id }, { $set: { status: "failed", waiting_for_slot: 0, error_message: message } });

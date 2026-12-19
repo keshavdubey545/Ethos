@@ -7,7 +7,7 @@ import { theories } from "../../config/frameworks.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, setLayer, setWaiting } from "../db/reports.js";
 import { DailyLimitError, MOCK_NOTICES, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
-import { caseBlock, sourcesBlock } from "./prompts.js";
+import { SCORE_GUIDE, caseBlock, sourcesBlock } from "./prompts.js";
 import { retrieve } from "./retriever.js";
 import { cleanStrings, lighterSchema, parseModelJson, removeUnknownCitations, schemaErrors } from "./schemas.js";
 import { DECISION_AREAS, VERDICT_RULE, decisionVerdict, overallScore, riskLevel } from "./scoring.js";
@@ -75,7 +75,8 @@ consequences: one to eight predicted consequences. For each: the stakeholder gro
 theories: exactly one entry for each of ${theoryList}. For each: stance towards the decision ("supports", "mixed" or "opposes") and the reasoning.
 areas: exactly one entry for each of ${areaList}. score: ethical risk from 0 (none) to 100 (severe), with the rationale.
 alternatives: up to four other options the decision-maker could take, each with its trade-offs.
-questionsToConsider: up to five questions the decision-maker should answer before acting.`;
+questionsToConsider: up to five questions the decision-maker should answer before acting.
+${SCORE_GUIDE}`;
 }
 
 // Builds the full prompt: task, case and sources.

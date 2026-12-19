@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { brand } from "../../config/brand.js";
 import { engineSettings } from "../../config/limits.js";
 import { allChunks, recordAiCall } from "../db/knowledge.js";
-import { completeReport, failReport, insertReport, pruneReports, setLayer, setWaiting } from "../db/reports.js";
+import { completeReport, failReport, insertReport, pruneReports, saveFingerprint, setLayer, setWaiting } from "../db/reports.js";
 import { DailyLimitError, MOCK_NOTICES, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
 import { runDecisionAnalysis } from "./decisionEngine.js";
 import { runDisputeAnalysis } from "./disputeEngine.js";
@@ -13,6 +13,7 @@ import { buildLegalSection } from "./legal.js";
 import { mockLayers } from "./mockAnalyzer.js";
 import { SYSTEM_INSTRUCTION, layerPrompt } from "./prompts.js";
 import { retrieve } from "./retriever.js";
+import { caseFingerprint, copyEarlierReport } from "./reuse.js";
 import { AXES, MODEL_SCHEMAS, NAMES, SCHEMA_VERSION, validateLayer } from "./schemas.js";
 import {
   clamp,
@@ -248,6 +249,30 @@ export async function runAnalysis(db, services, reportId, input) {
   }
 }
 
+// Reuses this person's earlier result if the case is unchanged; otherwise runs the analysis.
+// Only live reports are reused. If the check itself fails, the case is simply analysed again.
+async function reuseOrRun(db, services, userId, id, input) {
+  const { llm, log = false } = services;
+  if (!llm?.isConfigured()) return runAnalysis(db, services, id, input);
+  let fingerprint = null;
+  try {
+    fingerprint = await caseFingerprint(db, llm.modelName, input);
+    const copy = await copyEarlierReport(db, userId, fingerprint, id);
+    if (copy) {
+      await completeReport(db, id, copy, copy.kind ? 1 : SYNTHESIS); // Dispute and Decision Checks have one step
+      await saveFingerprint(db, id, fingerprint);
+      return copy;
+    }
+  } catch (error) {
+    if (log) console.warn(`[reuse] ${id}: could not look for an earlier result. ${error.message}`);
+  }
+  const report = await runAnalysis(db, services, id, input);
+  if (fingerprint && report?.source === "live") {
+    await saveFingerprint(db, id, fingerprint).catch((error) => log && console.warn(`[reuse] ${id}: ${error.message}`));
+  }
+  return report;
+}
+
 // Saves a new report as running and starts its analysis in the background.
 // Returns the id at once, and `done`, a promise that settles when the analysis ends (used by tests).
 export async function startAnalysis(db, services, userId, input) {
@@ -263,6 +288,6 @@ export async function startAnalysis(db, services, userId, input) {
     fileName: input.fileName,
   });
   await pruneReports(db, userId, engineSettings.reportsKeptPerUser);
-  const done = runAnalysis(db, services, id, input);
+  const done = reuseOrRun(db, services, userId, id, input);
   return { id, done };
 }

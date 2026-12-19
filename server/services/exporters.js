@@ -57,6 +57,7 @@ function headerSection(report, row) {
     `- ${e(groundingBadge(report))}`,
   ];
   if (report.notice) lines.push(`- ${e(report.notice)}`);
+  if (report.reusedFrom) lines.push(`- Same case as your earlier report of ${e(report.reusedFrom)}, so that result was used again.`);
   if (report.case?.fileName) lines.push(`- From the uploaded file ${e(report.case.fileName)}`);
   return lines;
 }

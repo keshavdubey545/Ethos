@@ -16,6 +16,16 @@ Rules:
 8. Write for a senior manager: short sentences, plain words, no legal conclusions. Keep each text field to one or two sentences, unless the task asks for another length.
 9. You give an indication for human review, not a verdict.`;
 
+// What each part of the 0 to 100 scale means. Without it the model picks a slightly different number
+// every time. The bands are the same ones riskLevel() in scoring.js uses.
+export const SCORE_GUIDE = `How to choose a risk score, so that similar cases get similar scores. First pick the band that fits what the case says, then a multiple of 5 inside it:
+0 to 20: little or no concern, or the safeguards described deal with it.
+25 to 45: some concern. The harm would be small or easy to undo, or the safeguards cover only part of it.
+50 to 70: serious concern. People could be harmed in an important part of their lives, such as work, money, health or rights, and the safeguards described are missing or weak.
+75 to 95: severe concern. Serious harm is likely or already happening, and it is hard to undo or reaches many or vulnerable people.
+100: only when the case describes extreme harm with nothing to prevent it.
+If two bands seem to fit, choose the lower one unless the case states a fact that belongs in the higher one.`;
+
 // Stops text from closing its own block early by breaking up the marker if it appears inside.
 function neutraliseMarkers(text, marker) {
   return String(text).replaceAll(`</${marker}>`, `< /${marker}>`).replaceAll(`<${marker}>`, `< ${marker}>`);
@@ -41,10 +51,11 @@ const TASKS = {
   1: () =>
     `Task: assess the case through three schools of ethics, one entry each, using these theory ids: ${quoted(NAMES.theories)}.
 "utilitarian" judges outcomes for everyone affected. "deontological" judges duties, rights and consent. "virtue-care" judges the character of the organisation and its care for people who depend on the system.
-For each, give a verdict, a risk score, a two-sentence summary, key findings, points for and against, and confidence.`,
+For each, give a verdict, a risk score, a two-sentence summary, key findings, points for and against, and confidence.
+${SCORE_GUIDE}`,
   2: () =>
     `Task: check the case against operational standards.
-NIST AI RMF 1.0: one entry for each function ${quoted(NAMES.nist)}. "coverage" is how well the case shows that function is in place, from 0 (none) to 100 (fully). Here a higher number is better. List the gaps.
+NIST AI RMF 1.0: one entry for each function ${quoted(NAMES.nist)}. "coverage" is how well the case shows that function is in place, from 0 (none) to 100 (fully). Here a higher number is better. Use only 0 (nothing described), 25 (mentioned), 50 (partly in place), 75 (mostly in place) or 100. List the gaps.
 IEEE 7000: one entry for each EthiCheck review area ${quoted(NAMES.ieee7000)}, with status met, partial, gap or not stated. Use "not stated" when the case says nothing about it.`,
   3: () =>
     `Task: check the case against governance principles.
@@ -68,7 +79,8 @@ risks: the main risks, each with an id such as "R1", an axis, likelihood and imp
 tradeOffs: real tensions between two reasonable options, with a recommendation.
 roadmap: actions with priority P0 (do first), P1 or P2, an owner role, effort, the risk ids they lower and an estimated reduction in risk points (0 to 20).
 flaggedPhrases: short phrases copied exactly from the case description that drive the main concerns, each with a reason.
-assumptions: what you had to assume because the case did not say.`,
+assumptions: what you had to assume because the case did not say.
+${SCORE_GUIDE}`,
 };
 
 // Builds the full prompt for one layer. Layer 5 also receives the checked results of layers 1 to 4.

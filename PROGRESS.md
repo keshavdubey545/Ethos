@@ -172,6 +172,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - The live site gave one "502 Bad Gateway" and then took 15.6 seconds to load, after being idle. The port now opens before the database is ready, early requests wait, and idle connections stay open for 120 seconds. 134 of 134 tests pass.
 - Whether this removes the 502 on Render: NOT RUN until it is deployed.
 
+## Steady scores (19 Dec 2026)
+
+- The same case gave different scores on each run, because the model chose every number from 0 to 100 afresh. The model now follows a written score guide, and an unchanged case reuses the person's earlier live result and says so. 5 new tests; 139 of 139 pass.
+- Live Gemini run with the score guide: NOT RUN.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

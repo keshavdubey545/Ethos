@@ -63,6 +63,7 @@ function header(data, report) {
       el("div", { class: "report__badges" }, sourceDot(report.source), groundingBadge(report)),
       el("p", { class: "report__limits" }, LIMITATIONS),
       report.notice ? el("p", { class: "report__notice" }, report.notice) : null,
+      report.reusedFrom ? el("p", { class: "report__notice" }, `Same case as your earlier report of ${formatDateTime(report.reusedFrom)}, so that result was used again. For a fresh analysis, change the case or delete its earlier reports.`) : null,
       el("p", { class: "report__meta muted tabular" }, `Report ${report.reportId} · ${formatDateTime(report.createdAt)}${report.case?.fileName ? ` · From the uploaded file ${report.case.fileName}` : ""}`),
     ),
     el("div", { class: "report__actions" }, report.kind ? null : presentButton(data), el("button", { type: "button", class: "button button--secondary report__close", onclick: () => closeReport() }, "Close")),

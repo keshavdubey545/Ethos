@@ -174,3 +174,9 @@ export async function aiUsageToday(db) {
   const doc = await db.collection(COLLECTIONS.usage).findOne({ _id: today() });
   return { day: today(), generation_calls: doc?.generation_calls ?? 0, embedding_calls: doc?.embedding_calls ?? 0 };
 }
+
+// The fingerprint of every knowledge file, in a fixed order. They change when a file changes.
+export async function knowledgeFingerprints(db) {
+  const docs = await db.collection(COLLECTIONS.documents).find({}, { projection: { _id: 0, file_name: 1, file_hash: 1 } }).sort({ file_name: 1 }).toArray();
+  return docs.map((doc) => `${doc.file_name}:${doc.file_hash}`);
+}
