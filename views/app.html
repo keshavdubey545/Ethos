@@ -280,7 +280,7 @@
       <header class="view__header">
         <div>
           <h1 id="dispute-heading" class="view__title" tabindex="-1">Dispute Check</h1>
-          <p class="view__intro">For a dispute or a crime in India: with a seller, an employer, a bank or app, an insurer, a government office, a builder or landlord, or in the family, or as the victim of a crime. EthiCheck explains the issues, each side's case, the official routes and what to prepare. It does not say who is right.</p>
+          <p class="view__intro">For a dispute or a crime in India: with a seller, an employer, a bank or app, an insurer, a government office, a builder or landlord, or in the family, or as the victim of a crime, or when an important document or phone is lost or stolen. EthiCheck explains the issues, each side's case, the official routes and what to prepare. It does not say who is right.</p>
         </div>
         <div class="menu-wrap menu-wrap--below">
           <button type="button" class="button button--secondary" data-dispute-sample-button aria-expanded="false" aria-controls="dispute-sample-menu">Load a sample case</button>
@@ -298,13 +298,22 @@
           <label class="choice"><input type="radio" name="disputeType" value="consumer" checked> <span>Consumer: goods or services you paid for</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="workplace"> <span>Workplace: pay, the end of a job, or harassment</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="online"> <span>Online, payment or data: fraud, a bank or app, a platform decision, personal data</span></label>
-          <label class="choice"><input type="radio" name="disputeType" value="crime"> <span>Crime: theft, assault, threats, violence at home, or a crime online</span></label>
+          <label class="choice"><input type="radio" name="disputeType" value="crime"> <span>Crime or loss: theft, a lost document or phone, fraud, violence, threats and more</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="insurance"> <span>Insurance: a claim rejected, delayed or underpaid, or a policy problem</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="government"> <span>Government service: delays, a pension, a certificate, or information you asked for</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="family"> <span>Family: violence or abuse at home, or elderly parents not looked after</span></label>
           <label class="choice"><input type="radio" name="disputeType" value="housing"> <span>Housing: a builder over a flat or plot, or a landlord and tenant</span></label>
           <p class="field__error" data-error-for="disputeType"></p>
         </fieldset>
+        <div class="field" data-crime-field hidden>
+          <label class="field__label" for="dispute-crime">What kind of crime or loss is it?</label>
+          <p class="field__hint" id="dispute-crime-hint">This decides which official routes you see. If you are not sure, choose the last one.</p>
+          <select class="field__input" id="dispute-crime" name="crimeCategory" aria-describedby="dispute-crime-hint dispute-crime-error">
+            <option value="">Choose one</option>
+            {{> crime-options}}
+          </select>
+          <p class="field__error" id="dispute-crime-error" data-error-for="crimeCategory"></p>
+        </div>
         <div class="field">
           <label class="field__label" for="dispute-description">What happened?</label>
           <p class="field__hint" id="dispute-description-hint">Dates, amounts, who did what, and what you have already tried. Leave out names, account numbers and other details that identify people.</p>

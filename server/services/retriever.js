@@ -10,6 +10,8 @@ export const DISPUTE_SOURCES = [
   "india-workplace-disputes.md",
   "india-online-disputes.md",
   "india-crime-reporting.md",
+  "india-crime-helplines.md",
+  "india-lost-documents.md",
   "india-insurance-disputes.md",
   "india-government-grievances.md",
   "india-legal-aid.md",

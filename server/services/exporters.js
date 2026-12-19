@@ -179,12 +179,12 @@ function disputeToMarkdown(row, report) {
     for (const point of report.sides.otherSide) lines.push(`- ${e(point)}`);
   }
   if (report.decidingFacts?.length) lines.push("", "## What will matter most", "", ...report.decidingFacts.map((f) => `- ${e(f)}`));
-  lines.push("", `## Official routes (checked ${e(report.checkedOn)})`, "");
+  lines.push("", `## Official routes (checked ${e(report.checkedOn)} unless a route says otherwise)`, "");
   if (report.stateNote) lines.push(`> ${e(report.stateNote)}`, "");
   for (const route of report.routes) {
     lines.push(`### ${e(route.name)}${route.suggested ? " (suggested for this case)" : ""}`, "", e(route.what));
     for (const fact of route.facts) lines.push(`- ${e(fact)}`);
-    if (route.url) lines.push(`- Official page: ${link(route.url)}`);
+    if (route.url) lines.push(`- Official page: ${link(route.url)}${route.checkedOn ? ` (checked ${e(route.checkedOn)})` : ""}`);
     lines.push("");
   }
   if (report.laws.length) lines.push("## Laws named on the official pages", "");

@@ -1,6 +1,7 @@
 // Dispute Check: issues from the model, routes and facts only from config/disputes.js, never a verdict.
 import { describe, it, expect } from "vitest";
-import { DISPUTE_NOTE, EMERGENCY_NOTE, DISPUTE_TYPE_IDS, disputeTypeById } from "../config/disputes.js";
+import { crimeCategories, crimeRoutes } from "../config/crimes.js";
+import { CRIME_CATEGORY_IDS, DISPUTE_NOTE, EMERGENCY_NOTE, DISPUTE_TYPE_IDS, disputeKindFor, disputeTypeById } from "../config/disputes.js";
 import { disputeSamples } from "../public/js/disputeSamples.js";
 import { validateDisputeReply } from "../server/services/disputeEngine.js";
 import { DISPUTE_SOURCES, retrieve } from "../server/services/retriever.js";
@@ -178,8 +179,8 @@ describe("Dispute Check", () => {
     }
   });
 
-  it("has one sample case for each kind, each accepted and matched to at least one route of its kind", async () => {
-    expect(disputeSamples.map((s) => s.case.disputeType).sort()).toEqual([...DISPUTE_TYPE_IDS].sort());
+  it("has a sample case for every kind, each accepted and matched to at least one route of its kind", async () => {
+    expect([...new Set(disputeSamples.map((s) => s.case.disputeType))].sort()).toEqual([...DISPUTE_TYPE_IDS].sort());
     const agent = await signedInAgent(makeTestApp());
     for (const sample of disputeSamples) {
       const report = (await check(agent, dispute({ ...sample.case }))).report;
@@ -187,6 +188,48 @@ describe("Dispute Check", () => {
       // The mock's word rules recognise each sample, so it does not fall back to "the usual routes".
       expect(report.issues.some((issue) => issue.title !== disputeTypeById(sample.case.disputeType).name)).toBe(true);
     }
+  });
+
+  it("gives every kind of crime known routes, with the police and free legal aid", () => {
+    expect(new Set(CRIME_CATEGORY_IDS).size).toBe(CRIME_CATEGORY_IDS.length);
+    for (const category of crimeCategories) {
+      const kind = disputeKindFor({ disputeType: "crime", crimeCategory: category.id });
+      expect(kind.routes.every(Boolean), category.id).toBe(true);
+      expect(kind.laws.every(Boolean), category.id).toBe(true);
+      expect(kind.routes.some((r) => ["crime-police", "lost-police"].includes(r.id)), category.id).toBe(true);
+      expect(kind.routes.at(-1).id).toBe("legal-aid");
+      // The emergency number comes first whenever the 112 line is shown.
+      expect(kind.routes[0].id === "crime-emergency", category.id).toBe(kind.urgent !== null);
+    }
+    const used = new Set(crimeCategories.flatMap((c) => c.routes));
+    for (const route of crimeRoutes) expect(used.has(route.id), route.id).toBe(true);
+  });
+
+  it("helps with a lost marksheet and driving licence, suggesting only the documents named", async () => {
+    const agent = await signedInAgent(makeTestApp());
+    const sample = disputeSamples.find((s) => s.id === "crime-lost-documents");
+    const report = (await check(agent, dispute({ ...sample.case }))).report;
+    expect(report.disputeType.name).toBe("Crime: Lost or stolen document");
+    expect(report.urgent).toBeNull();
+    expect(report.laws).toEqual([]);
+    const suggested = report.routes.filter((r) => r.suggested).map((r) => r.id);
+    expect(suggested).toEqual(expect.arrayContaining(["lost-police", "doc-marksheet", "doc-driving-licence"]));
+    expect(suggested).not.toContain("doc-passport");
+    expect(suggested).not.toContain("online-cybercrime"); // the text does not mention misuse
+    expect(report.routes.map((r) => r.id)).toContain("doc-passport"); // still listed, not suggested
+    const md = (await agent.get(`/api/reports/${report.reportId}/export?format=md`)).text;
+    expect(md).toContain("Form 2");
+    expect(md).toContain("(checked 2026-12-19)");
+  });
+
+  it("refuses an unknown kind of crime, and treats a crime without one as before", async () => {
+    const agent = await signedInAgent(makeTestApp());
+    const bad = await agent.post("/api/analyze").send(dispute({ disputeType: "crime", crimeCategory: "piracy" }));
+    expect(bad.status).toBe(400);
+    expect(bad.body.field).toBe("crimeCategory");
+    const old = disputeKindFor({ disputeType: "crime" });
+    expect(old.name).toBe("Crime");
+    expect(old.routes).toEqual(disputeTypeById("crime").routes);
   });
 
   it("does not change Quick Check", async () => {

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { brand } from "../../config/brand.js";
 import { EMERGENCY_NOTE, disputeTypes } from "../../config/disputes.js";
+import { crimeCategories } from "../../config/crimes.js";
 import { engineSettings, inputLimits, ragSettings } from "../../config/limits.js";
 import { readSessionUser } from "../middleware/requireAuth.js";
 import { asyncRoute } from "../middleware/asyncRoute.js";
@@ -57,13 +58,18 @@ export function escapeHtml(text) {
     .replaceAll("'", "&#39;");
 }
 
-// Replaces every {{> partial}} with its file. Partials may include other partials,
+// The <option> list for "What kind of crime or loss is it?", built from config/crimes.js.
+function crimeOptions() {
+  return crimeCategories.map((category) => `<option value="${escapeHtml(category.id)}">${escapeHtml(category.name)}</option>`).join("\n");
+}
+
+// Replaces every {{> partial}} with its file ({{> crime-options}} is built from config instead). Partials may include other partials,
 // so this repeats, stopping after a few rounds in case two partials include each other.
 function expandPartials(html) {
   const pattern = /\{\{>\s*([\w-]+)\s*\}\}/g;
   let result = html;
   for (let round = 0; round < 5 && result.includes("{{>"); round++) {
-    result = result.replace(pattern, (match, partial) => readView(`partials/${partial}`));
+    result = result.replace(pattern, (match, partial) => (partial === "crime-options" ? crimeOptions() : readView(`partials/${partial}`)));
   }
   return result;
 }

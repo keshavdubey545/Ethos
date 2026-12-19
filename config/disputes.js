@@ -2,7 +2,9 @@
 // routes for each, and the laws named on those official pages. Every fact here was read on an
 // official Government of India page (the url beside it) on CHECKED_ON. The AI model never supplies
 // routes, forums, fees, numbers or time limits; it only explains the issues in the person's words.
-// When something changes, edit it here and update CHECKED_ON.
+// When something changes, edit it here and update CHECKED_ON. The kinds of crime and their own
+// routes are in config/crimes.js; those routes carry their own checked date.
+import { crimeCategories, crimeLaws, crimeRoutes } from "./crimes.js";
 
 export const CHECKED_ON = "2026-12-17";
 
@@ -200,7 +202,7 @@ export const disputeTypes = [
   {
     id: "crime",
     name: "Crime",
-    description: "You were the victim of a crime: theft, assault, threats, violence at home, or a crime online.",
+    description: "You were the victim of a crime, or an important document or phone was lost or stolen.",
     urgent: EMERGENCY_NOTE,
     routes: [
       {
@@ -403,7 +405,30 @@ export const disputeTypes = [
 
 export const DISPUTE_TYPE_IDS = disputeTypes.map((type) => type.id);
 
+// Every route and law, once each: some (free legal aid, cybercrime) belong to more than one kind.
+export const allRoutes = [...new Map([...disputeTypes.flatMap((type) => type.routes), ...crimeRoutes].map((route) => [route.id, route])).values()];
+export const allLaws = [...disputeTypes.flatMap((type) => type.laws), ...crimeLaws];
+
+export const CRIME_CATEGORY_IDS = crimeCategories.map((category) => category.id);
+
 // Finds one kind of dispute by id.
 export function disputeTypeById(id) {
   return disputeTypes.find((type) => type.id === id) ?? null;
+}
+
+// The kind of dispute for a saved case. For a crime it is narrowed to the chosen kind of crime:
+// its name, its routes and its laws. Cases saved before kinds of crime existed count as "other".
+export function disputeKindFor(caseData) {
+  const type = disputeTypeById(caseData.disputeType);
+  if (type?.id !== "crime") return type;
+  const category = crimeCategories.find((c) => c.id === caseData.crimeCategory) ?? crimeCategories.find((c) => c.id === "other");
+  const extraLaws = (category.laws ?? []).map((name) => allLaws.find((law) => law.name === name));
+  return {
+    ...type,
+    name: category.id === "other" ? type.name : `Crime: ${category.name}`,
+    urgent: category.urgent === false ? null : type.urgent,
+    routes: category.routes.map((id) => allRoutes.find((route) => route.id === id)),
+    laws: category.noLaws ? [] : [...type.laws, ...extraLaws],
+    category,
+  };
 }

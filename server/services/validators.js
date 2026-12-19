@@ -1,6 +1,6 @@
 // Checks and cleans everything a visitor sends. The browser forms use the same limits,
 // but the server never trusts the browser, so every rule is enforced again here.
-import { DISPUTE_TYPE_IDS } from "../../config/disputes.js";
+import { CRIME_CATEGORY_IDS, DISPUTE_TYPE_IDS } from "../../config/disputes.js";
 import { inputLimits } from "../../config/limits.js";
 
 export const DOMAINS = [
@@ -232,6 +232,9 @@ function validateFullCase(body) {
 // person's confirmation that they understand it is not legal advice.
 function validateDispute(body) {
   if (!DISPUTE_TYPE_IDS.includes(body.disputeType)) return { error: { field: "disputeType", message: "Choose the kind of dispute from the list." } };
+  const isCrime = body.disputeType === "crime";
+  const crimeCategory = body.crimeCategory || "other";
+  if (isCrime && !CRIME_CATEGORY_IDS.includes(crimeCategory)) return { error: { field: "crimeCategory", message: "Choose the kind of crime from the list." } };
   const description = cleanText(body.description, "what happened", { min: inputLimits.descriptionMin, max: inputLimits.disputeMax, required: true });
   if (description.error) return { error: { field: "description", message: description.error } };
   const outcome = cleanText(body.outcome, "the outcome you want");
@@ -239,7 +242,7 @@ function validateDispute(body) {
   if (body.acknowledged !== true) return { error: { field: "acknowledged", message: "Confirm that you understand this is not legal advice." } };
   const firstLine = description.value.split("\n")[0];
   const title = firstLine.length > 60 ? `${firstLine.slice(0, 57).trimEnd()}...` : firstLine;
-  const caseData = { mode: "dispute", disputeType: body.disputeType, description: description.value, outcome: outcome.value };
+  const caseData = { mode: "dispute", disputeType: body.disputeType, ...(isCrime ? { crimeCategory } : {}), description: description.value, outcome: outcome.value };
   return {
     value: {
       mode: "dispute",

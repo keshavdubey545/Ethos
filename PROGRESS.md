@@ -161,6 +161,12 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - Internal names stay `ethos`, because changing them would lose data or sign people out: the database, the session cookie, the browser storage keys, the package and the GitHub repository. Reports saved earlier keep the old name in their text.
 - Trademark and domain checks: NOT RUN.
 
+## More kinds of crime in Dispute Check (19 Dec 2026)
+
+- "Crime or loss" now asks which kind: 21 named kinds and "Another crime, or not sure". Each shows only its own official routes. Lost documents cover marksheets, driving licence, RC, passport, Aadhaar, PAN and voter ID.
+- New: `config/crimes.js`, two knowledge files, a sample case for a lost marksheet and driving licence, 3 tests. 133 of 133 tests pass.
+- Some official pages were read only as search excerpts; README lists them. Live AI run with the new kinds: NOT RUN.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

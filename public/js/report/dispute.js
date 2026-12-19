@@ -72,7 +72,7 @@ function routePanel(route, step) {
     ),
     el("p", {}, route.what),
     route.facts.length ? el("ul", { class: "plain-list" }, route.facts.map((fact) => el("li", {}, fact))) : null,
-    route.url ? el("p", { class: "framework-foot muted" }, "Official page: ", officialLink(route.url, route.urlLabel)) : null,
+    route.url ? el("p", { class: "framework-foot muted" }, "Official page: ", officialLink(route.url, route.urlLabel), route.checkedOn ? `. Checked ${formatDate(route.checkedOn)}.` : "") : null,
   );
 }
 
@@ -81,7 +81,7 @@ export function disputeRoutesTab(report) {
   return el(
     "div",
     {},
-    el("p", { class: "muted" }, `The usual order is from first to last; free legal aid can help at any stage. Facts were checked on official Government of India pages on ${formatDate(report.checkedOn)}. Rules change, so confirm them on the official page before you act.`),
+    el("p", { class: "muted" }, `The usual order is from first to last; free legal aid can help at any stage. Facts were checked on official Government of India pages on ${formatDate(report.checkedOn)}, unless a route shows another date. Rules change, so confirm them on the official page before you act.`),
     report.stateNote ? el("p", { class: "review-notice" }, report.stateNote) : null,
     el("div", { class: "laws" }, report.routes.map((route, i) => routePanel(route, i + 1))),
     report.laws.length

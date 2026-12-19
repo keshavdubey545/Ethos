@@ -3,7 +3,7 @@
 // The model never says who is right, never predicts an outcome, and never supplies a forum,
 // fee, number or time limit. If the live step fails, the whole report comes from simple rules.
 import { brand } from "../../config/brand.js";
-import { CHECKED_ON, DISPUTE_NOTE, GENERAL_DOCUMENTS, disputeTypeById, disputeTypes } from "../../config/disputes.js";
+import { CHECKED_ON, DISPUTE_NOTE, GENERAL_DOCUMENTS, allRoutes, disputeKindFor } from "../../config/disputes.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, setLayer, setWaiting } from "../db/reports.js";
 import { DailyLimitError, MOCK_NOTICES, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
@@ -15,8 +15,7 @@ export const DISPUTE_STAGES = ["Retrieving sources", "Issues and routes"];
 export const DISPUTE_SCHEMA_VERSION = 2; // 2 added each side's case
 const STEP = 1;
 
-// Some routes (free legal aid, cybercrime) belong to more than one kind, so ids are listed once.
-const ROUTE_IDS = [...new Set(disputeTypes.flatMap((type) => type.routes.map((route) => route.id)))];
+const ROUTE_IDS = allRoutes.map((route) => route.id);
 
 // Words that would mean the model is judging the case or predicting a result. A reply using them is refused.
 const VERDICT_WORDS = /\b(you will win|you will lose|you would win|you would lose|certain to succeed|you are entitled to|will be awarded|is guilty of|are guilty of|will be convicted|will be arrested|will go to jail|will be jailed|will be punished|stronger case|weaker case|likely to win|likely to lose|likely to succeed|likely to fail|chances of (winning|success))\b/i;
@@ -59,7 +58,7 @@ function disputeTask(type) {
 summary: two or three neutral sentences on what the dispute is about, from what the case says.
 issues: one to five separate issues in the dispute. For each, a short title, a plain explanation of why it matters, and routeIds: the ids of the official routes below that fit this issue.
 ${routes}
-sides: the strongest fair points each side could make. person: up to five points for the person who wrote the case. otherSide: up to five points the other side could fairly make in reply, as they might put them. Give both sides the same care. Do not weigh the points or say which side is stronger.
+sides: the strongest fair points each side could make. person: up to five points for the person who wrote the case. otherSide: up to five points the other side could fairly make in reply, as they might put them. Give both sides the same care. Do not weigh the points or say which side is stronger. If nobody else is involved, as with a lost document, otherSide is what the office dealing with it could fairly ask for.
 decidingFacts: up to five facts or questions that will matter most to how the dispute is decided, without saying how they will be decided.
 missingFacts: up to five facts the case does not give that a lawyer would ask for first.
 documents: up to six documents or records this person should gather, specific to this case.
@@ -153,21 +152,47 @@ const GENERAL_QUESTIONS = [
   "What evidence will I need to show what happened?",
 ];
 
-// Builds a mock reply from word rules. Used when there is no model or the live step fails.
-export function mockDispute(type, inputText) {
-  const issues = MOCK_RULES[type.id]
+// The issues whose word rules match the text.
+function issuesFromWords(type, inputText) {
+  return MOCK_RULES[type.id]
     .filter(([pattern]) => pattern.test(inputText))
     .map(([, title, explanation, routeIds]) => ({ title, explanation, routeIds, citations: [] }));
+}
+
+// Words that name each document (or its misuse), so the basic report suggests only the routes that fit.
+const DOCUMENT_WORDS = {
+  "doc-marksheet": /mark ?sheet|certificate|degree|diploma|transcript/i,
+  "doc-driving-licence": /driving licen[cs]e|\bDL\b/i,
+  "doc-vehicle-rc": /registration certificate|\bRC\b/,
+  "doc-passport": /passport/i,
+  "doc-aadhaar": /aadh?aar/i,
+  "doc-pan": /\bPAN\b/,
+  "doc-voter-id": /voter|\bEPIC\b/i,
+  "online-cybercrime": /misus|fraud|hack|loan|impersonat|fake/i,
+};
+
+// The one issue for the kind of crime the person chose. Routes for documents the text does not name are left out.
+function chosenCrimeIssue(type, inputText) {
+  const named = Object.keys(DOCUMENT_WORDS).filter((id) => DOCUMENT_WORDS[id].test(inputText));
+  const showAll = type.category.id !== "document" || !named.some((id) => id.startsWith("doc-"));
+  const fits = (id) => id !== "legal-aid" && (showAll || !DOCUMENT_WORDS[id] || named.includes(id));
+  return { title: type.category.name, explanation: type.category.about, routeIds: type.routes.map((route) => route.id).filter(fits), citations: [] };
+}
+
+// Builds a mock reply from word rules. Used when there is no model or the live step fails.
+export function mockDispute(type, inputText) {
+  const issues = type.category?.about ? [chosenCrimeIssue(type, inputText)] : issuesFromWords(type, inputText);
   if (issues.length === 0) {
     issues.push({ title: type.name, explanation: "The basic report could not tell the issue from the text, so it lists the usual routes.", routeIds: type.routes.map((r) => r.id), citations: [] });
   }
   if (LEGAL_AID_WORDS.test(inputText)) {
     issues.push({ title: "Paying for legal help", explanation: "The case suggests the cost of a lawyer may be a problem.", routeIds: ["legal-aid"], citations: [] });
   }
+  const sides = type.category?.sides ?? MOCK_SIDES[type.id];
   return {
     summary: `This basic report did not read the case closely. It matched words in the text and lists the usual routes for a ${type.name.toLowerCase()}.`,
     issues,
-    sides: { person: MOCK_SIDES[type.id][0], otherSide: MOCK_SIDES[type.id][1] },
+    sides: { person: sides[0], otherSide: sides[1] },
     decidingFacts: ["What the agreement, policy or rule actually says", "What written evidence there is for each side's account", "When each event happened, and whether any time limit has passed"],
     missingFacts: ["The dates of each event", "The amount of money involved, if any", "What you have already done to resolve it, and any reply"],
     documents: [],
@@ -189,7 +214,7 @@ function mergeUnique(first, second) {
 
 // Builds the finished dispute report. Every route, fact and law comes from config/disputes.js.
 export function assembleDisputeReport({ reportId, input, reply, source, modelName, passages, notice = null }) {
-  const type = disputeTypeById(input.case.disputeType);
+  const type = disputeKindFor(input.case);
   const routeById = new Map(type.routes.map((route) => [route.id, route]));
   const suggested = new Set(reply.issues.flatMap((issue) => issue.routeIds));
   const sources = source === "live" ? sourcesUsed(passages, reply) : [];
@@ -230,7 +255,7 @@ export function assembleDisputeReport({ reportId, input, reply, source, modelNam
 
 // Writes a dispute as plain labelled text for the CASE block.
 export function disputeToText(caseData) {
-  const type = disputeTypeById(caseData.disputeType);
+  const type = disputeKindFor(caseData);
   const lines = [`Kind of dispute: ${type.name}`, "Country: India"];
   if (caseData.outcome) lines.push(`Outcome the person wants: ${caseData.outcome}`);
   return `${lines.join("\n")}\n\nWhat happened:\n${caseData.description}`;
@@ -275,7 +300,7 @@ async function findPassages(db, embedder, caseText, log) {
 export async function runDisputeAnalysis(db, services, reportId, input) {
   const { llm, embedder, log = false } = services;
   try {
-    const type = disputeTypeById(input.case.disputeType);
+    const type = disputeKindFor(input.case);
     const caseText = disputeToText(input.case);
     await setLayer(db, reportId, 0);
     const passages = await findPassages(db, embedder, caseText, log);

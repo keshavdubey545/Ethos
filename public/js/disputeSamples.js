@@ -1,4 +1,5 @@
-// Eight sample disputes for "Load a sample case" on Dispute Check, one for each kind.
+// Sample disputes for "Load a sample case" on Dispute Check: one for each kind, and a second under
+// crime for lost documents.
 // They are illustrative examples written for EthiCheck: the people and events are invented, and
 // they leave out names and account numbers, as the form asks.
 
@@ -38,9 +39,21 @@ export const disputeSamples = [
     label: "Crime: phone snatched and pushed",
     case: {
       disputeType: "crime",
+      crimeCategory: "theft",
       description:
         "Last Saturday at about 9 pm, two men on a motorbike snatched my phone while I was walking home from the bus stop. When I held on, one of them pushed me and I fell and hurt my wrist. A shopkeeper saw it. I went to the nearest police station that night, but I was told the area belongs to another station and to go there. I have not been able to file a report yet. I have a doctor's note for my wrist and the phone's purchase bill.",
       outcome: "To report the crime and get my phone traced",
+    },
+  },
+  {
+    id: "crime-lost-documents",
+    label: "Loss: marksheet and driving licence missing",
+    case: {
+      disputeType: "crime",
+      crimeCategory: "document",
+      description:
+        "On 5 December I left a folder on a city bus. It had my original Class 12 marksheet and my driving licence. I went to the bus depot the next day but nobody had handed it in. I do not know if someone took it or if it is just lost. I have a photo of the marksheet and a photocopy of the licence. I need the marksheet for a college admission in January and I drive to work every day. I have not told the police yet.",
+      outcome: "Duplicates of both documents",
     },
   },
   {

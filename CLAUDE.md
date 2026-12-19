@@ -9,7 +9,7 @@ EthiCheck is an AI ethics assessment web app. The full specification is `ETHOS_B
 - Never report a result you did not observe. If something was not run, write "NOT RUN".
 - The website claims nothing the owner cannot prove: no customer logos, testimonials, user counts, awards, "trusted by" strips, uptime figures, press quotes, invented people, or certifications (SOC 2, ISO 27001 ...).
 - Every hand-written example on the public site carries a visible "Illustrative example" label.
-- Framework facts (names, dates, statuses, links) come only from `config/frameworks.js`; laws and authorities only from `config/laws.js`; dispute routes, forums, fees, numbers and time limits only from `config/disputes.js`. Never from the model or from memory. The model only says how relevant each listed law seems.
+- Framework facts (names, dates, statuses, links) come only from `config/frameworks.js`; laws and authorities only from `config/laws.js`; dispute routes, forums, fees, numbers and time limits only from `config/disputes.js` and `config/crimes.js`. Never from the model or from memory. The model only says how relevant each listed law seems.
 - Knowledge-base passages are "EthiCheck summary of <title>", never quotations from NIST, the EU or anyone else.
 - Required sentence on the workspace, every report and every export: "AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel." It lives in `config/brand.js` as `brand.limitations`.
 
@@ -41,7 +41,7 @@ EthiCheck is an AI ethics assessment web app. The full specification is `ETHOS_B
 - Gemini calls only in `server/services/llm.js` (generation, shared RPM queue) and `embedder.js`. Tests pass stub clients through `createApp({ llm, embedder })`; see `tests/helpers.js`.
 - Scores are computed in `scoring.js`, never by the model. Schemas live once in `schemas.js`, used for the model and for checking replies.
 - Five steps: 1 ethical theories, 2 NIST + IEEE, 3 EU AI Act/ALTAI/UNESCO/OECD, 4 legal perspective (India and EU), 5 synthesis. Five generation calls per report; steps 1 to 4 run at the same time.
-- Dispute Check (`disputeEngine.js`) is a separate one-call mode for disputes in India (consumer, workplace, online, crime, insurance, government service, family, housing). The model explains the issues and gives each side's case without weighing it; it never says who is right, and a reply that predicts a result is refused. It has no scores, and its knowledge files are never read by AI-system reports.
+- Dispute Check (`disputeEngine.js`) is a separate one-call mode for disputes in India (consumer, workplace, online, crime, insurance, government service, family, housing). Crime has a second list of kinds in `config/crimes.js`, each with its own routes. The model explains the issues and gives each side's case without weighing it; it never says who is right, and a reply that predicts a result is refused. It has no scores, and its knowledge files are never read by AI-system reports.
 - Decision Check (`decisionEngine.js`) is a one-call mode for decisions made by people. The model predicts consequences, theory stances and five area scores; `scoring.js` computes the overall score and the verdict (Ethical, Questionable, Unethical) by a fixed rule shown on the report.
 - Authorities in the legal section are chosen by `server/services/legal.js` from `config/laws.js`, never by the model.
 - A failed live layer means the whole report is mock (`source: "mock"`). Never mix them. Screens show only a small dot (filled = live, hollow = mock), but a mock report must always carry its "Basic report" notice on screen and in exports.
@@ -49,7 +49,7 @@ EthiCheck is an AI ethics assessment web app. The full specification is `ETHOS_B
 ## Folder map
 
 ```
-config/        brand.js, frameworks.js (Appendix, do not edit wording), laws.js (checked laws and authorities), disputes.js (checked dispute routes), limits.js
+config/        brand.js, frameworks.js (Appendix, do not edit wording), laws.js (checked laws and authorities), disputes.js (checked dispute routes), crimes.js (kinds of crime and their routes), limits.js
 server/        index.js (createApp({ mongoUri, dbName })), routes/, services/, db/ (database.js, users.js, reports.js ...), middleware/
 scripts/       command-line tools (contrast, links, ingest, demo check ...)
 knowledge/     Appendix knowledge files (copied exactly), one per source
