@@ -1,16 +1,16 @@
 ---
 title: EU Artificial Intelligence Act
 source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
-license_note: Summary written for Ethos in its own words. Not official legal text and not legal advice.
+license_note: Summary written for EthiCheck in its own words. Not official legal text and not legal advice.
 version: Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744
 retrieved_on: 2026-12-15
 ---
 
 ## How the Act sorts AI by risk
 
-The EU AI Act is binding law for organisations that provide or use AI systems in the European Union, including providers based elsewhere. It sorts systems by the risk they create. Practices with unacceptable risk are banned. High-risk systems are allowed but must meet detailed duties. Systems with transparency risk, such as chatbots and generated media, must tell people that AI is involved. Everything else is minimal risk and carries no specific duties under the Act. Ethos calls these tiers prohibited, high, limited and minimal, where limited means transparency risk. General-purpose AI models have their own separate rules.
+The EU AI Act is binding law for organisations that provide or use AI systems in the European Union, including providers based elsewhere. It sorts systems by the risk they create. Practices with unacceptable risk are banned. High-risk systems are allowed but must meet detailed duties. Systems with transparency risk, such as chatbots and generated media, must tell people that AI is involved. Everything else is minimal risk and carries no specific duties under the Act. EthiCheck calls these tiers prohibited, high, limited and minimal, where limited means transparency risk. General-purpose AI models have their own separate rules.
 
-The Act was changed in 2026 by the Digital Omnibus on AI. That law moved the start of the high-risk duties, added prohibitions and adjusted several rules. Ethos keeps all application dates in its framework settings and not in this text.
+The Act was changed in 2026 by the Digital Omnibus on AI. That law moved the start of the high-risk duties, added prohibitions and adjusted several rules. EthiCheck keeps all application dates in its framework settings and not in this text.
 
 Source: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 

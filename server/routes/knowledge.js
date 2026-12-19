@@ -13,7 +13,7 @@ async function summary(req, res) {
   res.json({
     documents: documents.map((d) => ({
       title: d.title,
-      label: `Ethos summary of ${d.title}`,
+      label: `EthiCheck summary of ${d.title}`,
       version: d.version,
       sourceUrl: d.source_url,
       retrievedOn: d.retrieved_on,

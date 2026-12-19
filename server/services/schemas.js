@@ -1,4 +1,4 @@
-// The shape of an Ethos report, defined once. The same schemas are sent to the model
+// The shape of an EthiCheck report, defined once. The same schemas are sent to the model
 // (as its required JSON output) and used here to check what comes back.
 import { frameworks, theories } from "../../config/frameworks.js";
 import { LAW_IDS, RELEVANCE } from "../../config/laws.js";
@@ -99,7 +99,7 @@ export const layer3Schema = object({
 });
 
 // Layer 4: how relevant each law in config/laws.js seems, and what the team must clarify.
-// The model never names authorities, sections, dates or penalties; Ethos adds those from config/laws.js.
+// The model never names authorities, sections, dates or penalties; EthiCheck adds those from config/laws.js.
 export const layer4Schema = object({
   legal: exactly(
     object({ law: oneOf(NAMES.laws), relevance: oneOf(RELEVANCE), reasoning: text, clarityQuestions: textList(4), citations }),

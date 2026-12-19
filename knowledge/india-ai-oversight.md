@@ -1,7 +1,7 @@
 ---
 title: India's AI oversight in finance and cyber security
 source_url: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64170
-license_note: Summary written for Ethos in its own words from official pages of the Reserve Bank of India and CERT-In. Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from official pages of the Reserve Bank of India and CERT-In. Not official text and not legal advice.
 version: RBI press release of 10 December 2026; CERT-In website as read on 16 December 2026
 retrieved_on: 2026-12-16
 ---

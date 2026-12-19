@@ -1,7 +1,7 @@
 ---
 title: OECD AI Principles
 source_url: https://oecd.ai/en/ai-principles
-license_note: Summary written for Ethos in its own words. Not official OECD text.
+license_note: Summary written for EthiCheck in its own words. Not official OECD text.
 version: Adopted May 2019, updated May 2024 (OECD/LEGAL/0449)
 retrieved_on: 2026-12-15
 ---

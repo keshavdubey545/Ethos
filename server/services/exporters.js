@@ -15,7 +15,7 @@ export function escapeMarkdown(value) {
     .replace(/^(\s*\d+)\./, "$1\\.");
 }
 
-// How the report was made, for exports: readers outside Ethos see only this line.
+// How the report was made, for exports: readers outside EthiCheck see only this line.
 export function sourceBadge(report) {
   return report.source === "mock" ? "Basic report, written by simple rules" : "Full report, AI-assisted";
 }
@@ -159,7 +159,7 @@ function closingSections(report) {
   lines.push("", "## Sources", "");
   if (report.sources.length === 0) lines.push("No knowledge-base sources used.");
   for (const s of report.sources) lines.push(`- ${s.id}: ${e(s.title)}, "${e(s.heading)}". ${link(s.url)}`);
-  lines.push("", "Passages are Ethos summaries, not official text.", "", "## Frameworks", "");
+  lines.push("", "Passages are EthiCheck summaries, not official text.", "", "## Frameworks", "");
   for (const f of frameworks) lines.push(`- ${e(f.name)}: ${e(f.status)}${/[.!?]$/.test(f.status) ? "" : "."} Checked ${f.checkedOn}. ${link(f.url)}`);
   lines.push("", `${e(brand.limitations)}`, "");
   return lines;
@@ -173,7 +173,7 @@ function disputeToMarkdown(row, report) {
     if (issue.routes.length) lines.push(`  Routes: ${issue.routes.map((r) => e(r.name)).join("; ")}`);
   }
   if (report.sides) {
-    lines.push("", "## Each side's case", "", "Ethos does not weigh these points or say which side is stronger.", "", "**Your side**", "");
+    lines.push("", "## Each side's case", "", "EthiCheck does not weigh these points or say which side is stronger.", "", "**Your side**", "");
     for (const point of report.sides.person) lines.push(`- ${e(point)}`);
     lines.push("", "**The other side**", "");
     for (const point of report.sides.otherSide) lines.push(`- ${e(point)}`);

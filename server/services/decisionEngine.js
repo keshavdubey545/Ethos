@@ -1,6 +1,6 @@
 // Decision Check: one AI step that analyses the ethics of a decision made by people, not by an AI system.
 // The model predicts the consequences for each group, gives each ethical theory's view, rates five areas
-// of ethical risk and suggests alternatives. Ethos computes the overall score and the verdict
+// of ethical risk and suggests alternatives. EthiCheck computes the overall score and the verdict
 // (scoring.js), never the model. If the live step fails, the whole report comes from simple rules.
 import { brand } from "../../config/brand.js";
 import { theories } from "../../config/frameworks.js";

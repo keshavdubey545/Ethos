@@ -1,8 +1,8 @@
-# Build Ethos: an AI ethics assessment platform
+# Build EthiCheck: an AI ethics assessment platform
 
-You are the lead product designer, principal full-stack engineer and AI governance specialist on this project. Build a complete, working web app called **Ethos**. It has a public website, a signed-in workspace, a backend, a database and a RAG (retrieval-augmented generation) knowledge base.
+You are the lead product designer, principal full-stack engineer and AI governance specialist on this project. Build a complete, working web app called **EthiCheck**. It has a public website, a signed-in workspace, a backend, a database and a RAG (retrieval-augmented generation) knowledge base.
 
-**What it is for.** The owner will present Ethos to 20 general managers from 20 multinational companies and ask for funding. Those people see polished enterprise software every week. They will judge Ethos in the first ten seconds on how it looks, in the next five minutes on whether it works live, and after that on whether its claims hold up. Design and build for all three.
+**What it is for.** The owner will present EthiCheck to 20 general managers from 20 multinational companies and ask for funding. Those people see polished enterprise software every week. They will judge EthiCheck in the first ten seconds on how it looks, in the next five minutes on whether it works live, and after that on whether its claims hold up. Design and build for all three.
 
 **Who runs it.** The owner is a first-year B.Tech student who must be able to explain every part of the code out loud. Make the product sophisticated and the code plain.
 
@@ -40,16 +40,16 @@ Look at the working folder first.
 
 **The Appendix at the end of this prompt holds nine finished files: `config/frameworks.js`, seven knowledge files and a README for the `knowledge/` folder.** In phase 1, before anything else, create each one at the path shown, copied exactly. Do not shorten, reword or regenerate them. They replace any older file with the same purpose. Afterwards, check that all seven knowledge files together contain 37 `##` headings. If the count differs, something was cut, so copy them again.
 
-- **If it already contains the earlier app ("Ethica")**, this is a redesign. Keep the working backend, database and tests. Rename Ethica to Ethos everywhere a user, export or document shows it. Rebuild the whole interface from Sections 4 to 8. Change the backend only where this document asks for something it lacks. Never drop, recreate or truncate existing tables. Back up the SQLite file to `data/backup-<timestamp>.sqlite` before any migration.
+- **If it already contains the earlier app ("Ethica")**, this is a redesign. Keep the working backend, database and tests. Rename Ethica to EthiCheck everywhere a user, export or document shows it. Rebuild the whole interface from Sections 4 to 8. Change the backend only where this document asks for something it lacks. Never drop, recreate or truncate existing tables. Back up the SQLite file to `data/backup-<timestamp>.sqlite` before any migration.
 - **If it is empty**, build everything from scratch.
 
 Keep the product name, tagline, contact email and legal entity name in one file, `config/brand.js`, and read them from there everywhere. The name may change after a trademark check, and that must be a one-file edit.
 
 ---
 
-## 2. What Ethos does
+## 2. What EthiCheck does
 
-A signed-in user describes an AI system, or pastes any text (an AI answer, a project idea, a policy, an article). Ethos:
+A signed-in user describes an AI system, or pastes any text (an AI answer, a project idea, a policy, an article). EthiCheck:
 
 1. retrieves relevant passages from a knowledge base of AI governance sources,
 2. evaluates the case through three schools of ethics,
@@ -57,7 +57,7 @@ A signed-in user describes an AI system, or pastes any text (an AI answer, a pro
 4. returns a scored report with citations, trade-offs and a prioritised plan to lower the risk,
 5. saves it to the user's private Case Library.
 
-Ethos gives an indication, not a verdict. This sentence appears in the workspace and on every report and export: **"AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel."**
+EthiCheck gives an indication, not a verdict. This sentence appears in the workspace and on every report and export: **"AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel."**
 
 ---
 
@@ -99,9 +99,9 @@ ethos/
 
 Organise the site the way a large enterprise software company does: the buyer's questions first, proof second, the technology under About.
 
-**Header:** Ethos wordmark | Platform | Solutions | Frameworks | Trust | About | theme switch | Sign in | **Start an assessment**
+**Header:** EthiCheck wordmark | Platform | Solutions | Frameworks | Trust | About | theme switch | Sign in | **Start an assessment**
 
-About opens a small panel with four links: Why Ethos, How the engine works (RAG pipeline), Knowledge and sources, Contact. Every panel works by click and keyboard, not hover alone. Below 960px the header becomes one menu button. When a session exists, "Sign in" becomes "Open workspace".
+About opens a small panel with four links: Why EthiCheck, How the engine works (RAG pipeline), Knowledge and sources, Contact. Every panel works by click and keyboard, not hover alone. Below 960px the header becomes one menu button. When a session exists, "Sign in" becomes "Open workspace".
 
 **Footer:** the same structure in columns, plus Privacy, Terms, the limitations sentence and the theme switch.
 
@@ -109,7 +109,7 @@ About opens a small panel with four links: Why Ethos, How the engine works (RAG 
 |---|---|---|
 | `/` | What is this, and why should I care? | Hero, the three checks (AI system, Dispute, Decision) with equal space, one illustrative example of each, what each is based on, who uses it, honest limits, closing call to action |
 | `/platform` | What does it actually do? | The five-layer analysis, "Follow one case", a guided look at the report, case builder and Text Check, exports, what a human still decides |
-| `/solutions` | Is it for someone like me? | By role: risk and compliance, product and engineering, leadership and board, ethics and research. By sector: healthcare, finance, hiring, education, public services. Each has a deep link, one realistic case and what Ethos would examine in it |
+| `/solutions` | Is it for someone like me? | By role: risk and compliance, product and engineering, leadership and board, ethics and research. By sector: healthcare, finance, hiring, education, public services. Each has a deep link, one realistic case and what EthiCheck would examine in it |
 | `/frameworks` | What is it based on? | Six frameworks and three schools of ethics, each with status, date, plain summary and official link. Interactive explorer (Section 7.3) |
 | `/trust` | Can we trust it with our information? | Data handling, where text is sent, security controls that exist today, accessibility, known limits, and a section titled "What we do not have yet" |
 | `/about` | Who is behind it, and why? | The problem, the principles, the method, the founder (marked placeholder for the owner to fill in), the road ahead |
@@ -125,7 +125,7 @@ Also build styled 404 and 500 pages.
 **Copy.** Plain, specific, confident. Sentence case. Buttons name what happens. Write for a busy general manager who has never heard of RAG. Banned: "revolutionary", "cutting-edge", "seamless", "unlock", "empower", "leverage", "next-generation". Use this hero copy:
 
 - Headline: **See what your AI will have to answer for.**
-- Supporting line: *Describe an AI system. Ethos checks it against six governance frameworks and three schools of ethics, then returns a scored report with its sources and a plan to lower the risk.*
+- Supporting line: *Describe an AI system. EthiCheck checks it against six governance frameworks and three schools of ethics, then returns a scored report with its sources and a plan to lower the risk.*
 - Buttons: **Start an assessment** and **See how it works**
 
 ---
@@ -134,7 +134,7 @@ Also build styled 404 and 500 pages.
 
 The old design (dark brown background, cream text, orange accent) goes completely. Keep none of it. The new palette is light and warm in a different way: a pale peach page, deep plum for text and actions, and peach only as a highlight fill.
 
-**The idea.** Ethos looks at one case through several lenses. The circle of a lens is the only decorative motif: it appears in the hero, the wordmark, the section illustrations, the progress view and the theme switch. Everything else stays quiet.
+**The idea.** EthiCheck looks at one case through several lenses. The circle of a lens is the only decorative motif: it appears in the hero, the wordmark, the section illustrations, the progress view and the theme switch. Everything else stays quiet.
 
 **Colour.** A light, warm palette carries the brand: soft peach and deep plum, with a warm espresso-plum dark theme. It should feel calm and pleasing to the eye. Use exactly these tokens as CSS custom properties in `tokens.css`.
 
@@ -166,7 +166,7 @@ Rules:
 - `npm run check:contrast` reads `tokens.css` and fails if text pairs fall below 4.5:1 or control borders and focus rings below 3:1, in either theme, on `--bg`, `--surface` and `--sunken`, and on the band. The palette above passes every pair; if you change any value, run the check again.
 
 **Type.**
-- **Archivo** for everything Ethos says: interface, headings, data. Headings use the wide end of the width axis at heavy weight, with tight line height. Body uses normal width.
+- **Archivo** for everything EthiCheck says: interface, headings, data. Headings use the wide end of the width axis at heavy weight, with tight line height. Body uses normal width.
 - **Source Serif 4** for everything a person wrote: case descriptions, quoted passages, flagged text. The reader can then always tell human words from machine analysis. Explain this rule once, on `/platform`.
 - Body 17px on the site and 15px in the workspace. Line length under 75 characters. Tabular figures for numbers in columns.
 
@@ -212,7 +212,7 @@ A pinned section that the visitor scrolls through. The hiring case from the hero
 The six frameworks side by side with their named principles. Choosing a theme such as transparency, accountability, fairness, privacy, safety or human oversight highlights every principle whose **published name** contains that theme, so a visitor sees where the frameworks agree. Build the mapping only from the `principles` in `config/frameworks.js`, and leave IEEE 7000 out because its area names are not published names. Do not claim legal equivalence between principles, and say so on the page.
 
 ### 7.4 About: the RAG pipeline (MUST)
-This is the home of all RAG content. `/about/technology` opens with one sentence: *"Ethos looks things up before it answers, and shows you where it looked."*
+This is the home of all RAG content. `/about/technology` opens with one sentence: *"EthiCheck looks things up before it answers, and shows you where it looked."*
 
 Then a large interactive diagram with seven connected stages:
 
@@ -336,7 +336,7 @@ All framework facts live in `config/frameworks.js` (given in full in the Appendi
 Two entries changed recently, and many web pages and your training data may still show the old position. The file is right:
 
 - **EU AI Act.** Regulation (EU) 2026/1744 amended it in July 2026. High-risk duties now start on 2 December 2027 (Annex III uses such as hiring) and 2 August 2028 (AI in regulated products), and two prohibitions were added from 2 December 2026.
-- **NIST AI RMF.** A public draft successor, renamed the Super Intelligence Risk Management Framework 2.0, came out on 9 December 2026. Comments close on 8 February 2027. Ethos assesses against version 1.0 until the new one is final.
+- **NIST AI RMF.** A public draft successor, renamed the Super Intelligence Risk Management Framework 2.0, came out on 9 December 2026. Comments close on 8 February 2027. EthiCheck assesses against version 1.0 until the new one is final.
 
 Show these changes as a feature, because tracking them is part of what a buyer pays for:
 
@@ -345,7 +345,7 @@ Show these changes as a feature, because tracking them is part of what a buyer p
 - In the interface, call the `limited` tier "Limited (transparency duties)", which is the Commission's transparency risk.
 - If any `checkedOn` date is more than 90 days old, `demo:check` warns the owner to review it.
 
-IEEE 7000 is copyrighted. Never reproduce its text. The area names in the file are Ethos review areas, not quoted headings.
+IEEE 7000 is copyrighted. Never reproduce its text. The area names in the file are EthiCheck review areas, not quoted headings.
 
 `npm run check:links` requests every link and prints its status. Some official sites block automated requests, so report those as "check by hand", not as broken.
 
@@ -354,7 +354,7 @@ IEEE 7000 is copyrighted. Never reproduce its text. The area names in the file a
 ## 11. Knowledge base and RAG
 
 - The `knowledge/` files are given in full in the Appendix: one Markdown file per framework plus `normative-ethical-theories.md`. Each has a header with `title`, `source_url`, `license_note`, `version` and `retrieved_on`, then one topic under each `##` heading, ending in a `Source:` line.
-- **These are summaries written for Ethos, not official text.** Everywhere a passage is shown or cited, label it "Ethos summary of <title>" and link the official source from its `Source:` line. Never present a passage as a quotation from NIST, the EU or any other body.
+- **These are summaries written for EthiCheck, not official text.** Everywhere a passage is shown or cited, label it "EthiCheck summary of <title>" and link the official source from its `Source:` line. Never present a passage as a quotation from NIST, the EU or any other body.
 - `npm run ingest` ignores `knowledge/README.md`. It makes one passage per `##` heading, keeps the title and heading with the passage, and takes the `Source:` line out of the text and stores it as the passage link. Split a section only if it is longer than 400 words, with a 40-word overlap. Never join two sections. It skips any section that contains "TODO". It hashes files and redoes only what changed, removes passages whose section is gone, embeds passages when a key is present, and never touches users or reports. It also runs at startup if there are no passages.
 - If `EMBEDDING_MODEL` changes, re-embed everything. Vectors from different models cannot be compared.
 - `retriever.js` scores by cosine similarity, and falls back to keyword matching (rarer words weigh more) when there are no vectors. Each layer searches only the sources it needs: layer 1 the ethical theories, layer 2 NIST and IEEE 7000, layer 3 the EU AI Act, ALTAI, UNESCO and OECD, layer 4 the legal knowledge files and the EU AI Act, layer 5 all of them. Take the top 5, and make sure each source in that layer contributes its best passage if that passage passes the threshold, so one long document cannot crowd out the others.
@@ -531,7 +531,7 @@ Work in phases. Each ends with a running app, passing tests and a git commit. Do
 
 Before phase 5, write a one-paragraph design plan for the home page. Ask whether it could belong to any other software company. If it could, change it.
 
-**README:** what Ethos is, architecture diagram (Mermaid), setup in under ten steps, environment variables, the RAG pipeline in plain words, the five layers and the system instruction, scoring, frameworks with sources and check dates, database collections, security, hosting and backups, limits, assumptions, what is not completed or not verified, and 20 questions and answers that help the owner explain the code.
+**README:** what EthiCheck is, architecture diagram (Mermaid), setup in under ten steps, environment variables, the RAG pipeline in plain words, the five layers and the system instruction, scoring, frameworks with sources and check dates, database collections, security, hosting and backups, limits, assumptions, what is not completed or not verified, and 20 questions and answers that help the owner explain the code.
 
 **Finish** by running install, ingest, tests, contrast check, link check and the server. Then report in three short lists: what works and how you verified it, what was not run or not finished, and what the owner must do before the pitch (API key, read through the knowledge-base summaries, founder details, legal pages, name check).
 
@@ -558,9 +558,9 @@ Later feedback asked to connect MongoDB, to add a law angle that gives clarity o
 **MongoDB.** One `MongoClient` opened in `createApp({ mongoUri, dbName })`, on `app.locals.db`. `app.locals.ready` is a promise that creates indexes (unique email; unique knowledge file name; unique passage per file, heading and part; reports by owner and date), marks interrupted reports as failed and loads the knowledge base; requests wait for it. Every function in `server/db/` keeps its name and return shape and becomes `async`. Duplicate key error 11000 becomes the existing 409. Library search escapes the text before using it in a regular expression. Tests start one `mongodb-memory-server` in a Vitest global setup and give each test app its own database name.
 
 **Legal perspective.**
-- `config/laws.js`, like `frameworks.js`, is the only source of legal facts: each law (id, region, short name, full name, kind, status, what it covers, check date, official link, authorities) and each authority (name, role, official link), plus the note "An indication for your lawyers, not legal advice. Ethos lists laws and authorities from its own checked list." Check every fact on an official site before writing it; leave out and list as unverified anything that cannot be read there.
+- `config/laws.js`, like `frameworks.js`, is the only source of legal facts: each law (id, region, short name, full name, kind, status, what it covers, check date, official link, authorities) and each authority (name, role, official link), plus the note "An indication for your lawyers, not legal advice. EthiCheck lists laws and authorities from its own checked list." Check every fact on an official site before writing it; leave out and list as unverified anything that cannot be read there.
 - The laws: India's Digital Personal Data Protection Act 2023 and Rules 2025, the IT Act 2000, the RBI's AI guidance (finance cases only), the EU GDPR and the EU AI Act. The authorities: the Data Protection Board of India, MeitY, CERT-In, the RBI, EU national data protection authorities, the EDPB, the European AI Office and national AI Act market surveillance authorities.
-- Knowledge files `india-dpdp.md`, `india-ai-oversight.md` and `eu-data-protection-enforcement.md`, written as "Ethos summary of ..." passages from the official pages.
+- Knowledge files `india-dpdp.md`, `india-ai-oversight.md` and `eu-data-protection-enforcement.md`, written as "EthiCheck summary of ..." passages from the official pages.
 - Layer 4 asks the model, for each law id in the list, exactly one entry: relevance ("likely applies", "may apply", "unlikely", "not stated"), plain reasoning, up to four questions the team must settle, and citations. It names no authority, section, penalty or date. A reply naming a law outside the list fails the schema check.
 - `server/services/legal.js` decides the regions from words in the case (India, the EU or both; both, marked "not stated", when the case names neither), shows the laws for those regions and domains, adds every fact from `config/laws.js`, and lists authorities only for laws that likely or may apply. The mock gives rule-based relevance, so mock reports still have a legal section, labelled mock.
 - Report: a Legal tab (the note, regions, each law with its relevance word, reasoning, questions and a "Status and official source" disclosure, then the authorities with official links), one line in the Board brief, one presentation screen and a section in the Markdown export. Relevance words use plum and neutral styles, never risk colours. The frameworks page lists the laws from the same file.
@@ -605,7 +605,7 @@ export const frameworks = [
       summary:
         "NIST calls the draft the Super Intelligence Risk Management Framework 2.0. " +
         "It keeps the four functions and is designed to be compatible with version 1.0. " +
-        "It adds a focus on generative and agentic systems. Ethos assesses against version 1.0 until the new version is final.",
+        "It adds a focus on generative and agentic systems. EthiCheck assesses against version 1.0 until the new version is final.",
       commentsClose: "2027-02-08",
       url: "https://www.nist.gov/itl/si-risk-management-framework",
     },
@@ -620,7 +620,7 @@ export const frameworks = [
     published: "2024-07-12",
     checkedOn: CHECKED_ON,
     url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-    // Ethos tier names. "limited" is what the Commission calls transparency risk.
+    // EthiCheck tier names. "limited" is what the Commission calls transparency risk.
     principles: ["prohibited", "high", "limited", "minimal"],
     update: {
       title: "High-risk duties were moved to December 2027 and August 2028",
@@ -712,7 +712,7 @@ export const frameworks = [
     published: "2021-09-15",
     checkedOn: CHECKED_ON,
     url: "https://standards.ieee.org/ieee/7000/6781/",
-    // Review areas used by Ethos. These are not quoted headings from the standard.
+    // Review areas used by EthiCheck. These are not quoted headings from the standard.
     principles: [
       "Concept of operations and context",
       "Ethical values elicitation and prioritisation",
@@ -769,7 +769,7 @@ export function euDatesForTier(tier, today = new Date()) {
 ---
 title: NIST AI Risk Management Framework (AI RMF 1.0)
 source_url: https://www.nist.gov/itl/ai-risk-management-framework
-license_note: Summary written for Ethos in its own words. Not official NIST text.
+license_note: Summary written for EthiCheck in its own words. Not official NIST text.
 version: AI RMF 1.0, January 2023
 retrieved_on: 2026-12-15
 ---
@@ -835,16 +835,16 @@ Source: https://airc.nist.gov/airmf-resources/airmf/3-sec-characteristics/
 ---
 title: EU Artificial Intelligence Act
 source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
-license_note: Summary written for Ethos in its own words. Not official legal text and not legal advice.
+license_note: Summary written for EthiCheck in its own words. Not official legal text and not legal advice.
 version: Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744
 retrieved_on: 2026-12-15
 ---
 
 ## How the Act sorts AI by risk
 
-The EU AI Act is binding law for organisations that provide or use AI systems in the European Union, including providers based elsewhere. It sorts systems by the risk they create. Practices with unacceptable risk are banned. High-risk systems are allowed but must meet detailed duties. Systems with transparency risk, such as chatbots and generated media, must tell people that AI is involved. Everything else is minimal risk and carries no specific duties under the Act. Ethos calls these tiers prohibited, high, limited and minimal, where limited means transparency risk. General-purpose AI models have their own separate rules.
+The EU AI Act is binding law for organisations that provide or use AI systems in the European Union, including providers based elsewhere. It sorts systems by the risk they create. Practices with unacceptable risk are banned. High-risk systems are allowed but must meet detailed duties. Systems with transparency risk, such as chatbots and generated media, must tell people that AI is involved. Everything else is minimal risk and carries no specific duties under the Act. EthiCheck calls these tiers prohibited, high, limited and minimal, where limited means transparency risk. General-purpose AI models have their own separate rules.
 
-The Act was changed in 2026 by the Digital Omnibus on AI. That law moved the start of the high-risk duties, added prohibitions and adjusted several rules. Ethos keeps all application dates in its framework settings and not in this text.
+The Act was changed in 2026 by the Digital Omnibus on AI. That law moved the start of the high-risk duties, added prohibitions and adjusted several rules. EthiCheck keeps all application dates in its framework settings and not in this text.
 
 Source: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 
@@ -919,7 +919,7 @@ Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
 ---
 title: Assessment List for Trustworthy AI (ALTAI)
 source_url: https://digital-strategy.ec.europa.eu/en/library/assessment-list-trustworthy-artificial-intelligence-altai-self-assessment
-license_note: Summary written for Ethos in its own words. Not official European Commission text.
+license_note: Summary written for EthiCheck in its own words. Not official European Commission text.
 version: Final list, 17 July 2020, based on the Ethics Guidelines of 8 April 2019
 retrieved_on: 2026-12-15
 ---
@@ -963,7 +963,7 @@ Source: https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trust
 ---
 title: UNESCO Recommendation on the Ethics of Artificial Intelligence
 source_url: https://www.unesco.org/en/artificial-intelligence/recommendation-ethics
-license_note: Summary written for Ethos in its own words. The original is published under CC BY-NC-SA 3.0 IGO and is not copied here.
+license_note: Summary written for EthiCheck in its own words. The original is published under CC BY-NC-SA 3.0 IGO and is not copied here.
 version: Adopted 23 November 2021
 retrieved_on: 2026-12-15
 ---
@@ -1019,7 +1019,7 @@ Source: https://www.unesco.org/en/artificial-intelligence/recommendation-ethics
 ---
 title: OECD AI Principles
 source_url: https://oecd.ai/en/ai-principles
-license_note: Summary written for Ethos in its own words. Not official OECD text.
+license_note: Summary written for EthiCheck in its own words. Not official OECD text.
 version: Adopted May 2019, updated May 2024 (OECD/LEGAL/0449)
 retrieved_on: 2026-12-15
 ---
@@ -1072,9 +1072,9 @@ This is a process standard. It asks how ethical values were handled during desig
 
 Source: https://standards.ieee.org/ieee/7000/6781/
 
-## Review questions Ethos uses
+## Review questions EthiCheck uses
 
-These questions were written for Ethos from the public description. They are not taken from the standard.
+These questions were written for EthiCheck from the public description. They are not taken from the standard.
 
 Concept of operations and context: does the case describe how the system will be used, where, and by whom? Values: were the people affected asked what matters to them, and were competing values put in order? Ethical requirements: did those values become specific requirements that can be checked? Risk-based design: did the team look for ethical harms and change the design because of them? Transparency: is there a record that lets someone outside the team see which values were considered and what was decided?
 
@@ -1089,7 +1089,7 @@ Source: https://standards.ieee.org/ieee/7000/6781/
 ---
 title: Normative ethical theories (utilitarian, deontological, virtue and care)
 source_url: https://plato.stanford.edu/entries/consequentialism/
-license_note: Summary written for Ethos in its own words from the Stanford and Internet Encyclopedias of Philosophy.
+license_note: Summary written for EthiCheck in its own words from the Stanford and Internet Encyclopedias of Philosophy.
 version: Entries as read on the date below
 retrieved_on: 2026-12-15
 ---
@@ -1146,9 +1146,9 @@ Source: https://iep.utm.edu/care-ethics/
 ### File: `knowledge/README.md`
 
 ````markdown
-# Ethos knowledge base
+# EthiCheck knowledge base
 
-These files are what Ethos searches before it analyses a case. They are **summaries written for Ethos in its own words**. They are not official text. The app should show them as "Ethos summary of ..." next to a link to the official source.
+These files are what EthiCheck searches before it analyses a case. They are **summaries written for EthiCheck in its own words**. They are not official text. The app should show them as "EthiCheck summary of ..." next to a link to the official source.
 
 Each `##` heading is one topic and becomes one passage. `npm run ingest` ignores this README.
 

@@ -1,5 +1,5 @@
 // Three complete sample cases for "Load a sample case". They are illustrative examples written
-// for Ethos: the organisations are invented and the details are realistic but not real.
+// for EthiCheck: the organisations are invented and the details are realistic but not real.
 
 export const samples = [
   {

@@ -93,11 +93,11 @@ describe("27. Markdown export", () => {
     const res = await agent.get(`/api/reports/${done.id}/export?format=md`);
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/text\/markdown/);
-    expect(res.headers["content-disposition"]).toBe(`attachment; filename="ethos-report-${done.id}.md"`);
+    expect(res.headers["content-disposition"]).toBe(`attachment; filename="ethicheck-report-${done.id}.md"`);
     expect(res.text).toContain("# Screener \\*v2\\* \\[beta\\]\\(x\\) \\<b\\>\\#1\\</b\\> \\| test\\_case");
     expect(res.text).toContain("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
     expect(res.text).toContain("## Sources");
-    expect(res.text).toContain("Ethos summary of");
+    expect(res.text).toContain("EthiCheck summary of");
     expect(res.text).toContain("Full report, AI");
   });
 

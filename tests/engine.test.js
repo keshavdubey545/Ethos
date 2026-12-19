@@ -170,7 +170,7 @@ describe("20 and 21. Checking model output", () => {
     expect(result.report.axes[2].citations).toEqual([offered[5][0]]);
     expect(JSON.stringify(result.report)).not.toContain("K99999");
     expect(result.report.ragUsed).toBe(true);
-    expect(result.report.sources.every((s) => s.title.startsWith("Ethos summary of "))).toBe(true);
+    expect(result.report.sources.every((s) => s.title.startsWith("EthiCheck summary of "))).toBe(true);
   });
 });
 

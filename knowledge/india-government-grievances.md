@@ -1,7 +1,7 @@
 ---
 title: Grievances about government services in India
 source_url: https://pgportal.gov.in/
-license_note: Summary written for Ethos in its own words from the official CPGRAMS and RTI Online portals. Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from the official CPGRAMS and RTI Online portals. Not official text and not legal advice.
 version: Pages as read on 17 December 2026
 retrieved_on: 2026-12-17
 ---

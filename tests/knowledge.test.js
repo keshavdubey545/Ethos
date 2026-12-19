@@ -111,7 +111,7 @@ describe("23. Retrieval", () => {
     expect(result.passages.length).toBeGreaterThan(0);
     expect(result.passages[0].fileName).toBe("eu-ai-act.md");
     expect(result.passages.every((p) => ["eu-ai-act.md", "altai.md", "unesco-recommendation.md", "oecd-ai-principles.md"].includes(p.fileName))).toBe(true);
-    expect(result.passages[0].label).toBe("Ethos summary of EU Artificial Intelligence Act");
+    expect(result.passages[0].label).toBe("EthiCheck summary of EU Artificial Intelligence Act");
   });
 
   it("lets each source contribute its best passage before filling the top 5", () => {

@@ -245,7 +245,7 @@ export async function openReport(id) {
   const built = tabs(data);
   buildAllPanels = built.buildAll;
   box.replaceChildren(el("div", { class: "report__inner" }, header(data, data.report), built.list, el("div", { class: "report__body" }, built.panels)));
-  document.title = `${data.title} | Ethos`;
+  document.title = `${data.title} | EthiCheck`;
   box.querySelector(".report__title").focus();
   announce(`Report opened: ${data.title}.`);
 }
@@ -260,7 +260,7 @@ export function closeReport({ updateHash = true } = {}) {
   buildAllPanels = null;
   box.replaceChildren();
   const viewTitle = document.querySelector("[data-view]:not([hidden]) .view__title");
-  if (viewTitle) document.title = `${viewTitle.textContent} | Ethos`;
+  if (viewTitle) document.title = `${viewTitle.textContent} | EthiCheck`;
   if (updateHash && location.hash.startsWith("#report-")) location.hash = returnHash;
   // Return focus to where the user was, if it is still on the page.
   if (openedFrom && openedFrom !== document.body && document.contains(openedFrom) && !openedFrom.closest("[hidden]")) openedFrom.focus();

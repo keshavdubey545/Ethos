@@ -55,7 +55,7 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-/* Words a person wrote are set in the serif; words Ethos produces are set in Archivo. */
+/* Words a person wrote are set in the serif; words EthiCheck produces are set in Archivo. */
 .human-text,
 blockquote {
   font-family: var(--font-serif);

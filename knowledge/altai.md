@@ -1,7 +1,7 @@
 ---
 title: Assessment List for Trustworthy AI (ALTAI)
 source_url: https://digital-strategy.ec.europa.eu/en/library/assessment-list-trustworthy-artificial-intelligence-altai-self-assessment
-license_note: Summary written for Ethos in its own words. Not official European Commission text.
+license_note: Summary written for EthiCheck in its own words. Not official European Commission text.
 version: Final list, 17 July 2020, based on the Ethics Guidelines of 8 April 2019
 retrieved_on: 2026-12-15
 ---

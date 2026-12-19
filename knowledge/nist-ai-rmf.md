@@ -1,7 +1,7 @@
 ---
 title: NIST AI Risk Management Framework (AI RMF 1.0)
 source_url: https://www.nist.gov/itl/ai-risk-management-framework
-license_note: Summary written for Ethos in its own words. Not official NIST text.
+license_note: Summary written for EthiCheck in its own words. Not official NIST text.
 version: AI RMF 1.0, January 2023
 retrieved_on: 2026-12-15
 ---

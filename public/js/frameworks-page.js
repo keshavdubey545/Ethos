@@ -69,10 +69,10 @@ function plainSummary(framework) {
   return `${framework.kind} from ${framework.issuer}, organised around ${parts}.`;
 }
 
-// The list heading for a framework's named parts. IEEE 7000 names are Ethos's own review areas.
+// The list heading for a framework's named parts. IEEE 7000 names are EthiCheck's own review areas.
 function partsHeading(framework) {
-  if (framework.id === "ieee-7000") return "Ethos review areas (not quoted from the standard)";
-  if (framework.id === "eu-ai-act") return "Risk tiers used by Ethos";
+  if (framework.id === "ieee-7000") return "EthiCheck review areas (not quoted from the standard)";
+  if (framework.id === "eu-ai-act") return "Risk tiers used by EthiCheck";
   if (framework.id === "nist-ai-rmf") return "Functions";
   return "Principles";
 }
@@ -180,7 +180,7 @@ const THEMES = [
   { label: "Human oversight", match: "oversight" },
 ];
 
-// IEEE 7000 area names are Ethos's own, not published, so the explorer leaves it out.
+// IEEE 7000 area names are EthiCheck's own, not published, so the explorer leaves it out.
 const explorerFrameworks = frameworks.filter((framework) => framework.id !== "ieee-7000");
 
 // The names shown in the explorer: principle names, or tier names for the EU AI Act.
@@ -196,7 +196,7 @@ function drawExplorerGrid(grid) {
         "section",
         { class: "explorer__column", "aria-label": framework.shortName },
         el("h3", { class: "explorer__name" }, framework.shortName),
-        // The EU AI Act's entries are Ethos's labels for its risk tiers, not published principle
+        // The EU AI Act's entries are EthiCheck's labels for its risk tiers, not published principle
         // names, so they are shown but never matched.
         el("ul", { class: "explorer__list" }, publishedNames(framework).map((name) => el("li", { class: "explorer__item", "data-name": framework.id === "eu-ai-act" ? "" : name.toLowerCase() }, name))),
       ),

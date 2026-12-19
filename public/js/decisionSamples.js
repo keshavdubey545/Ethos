@@ -1,5 +1,5 @@
 // Four sample decisions for "Load a sample case" on Decision Check. They are illustrative examples
-// written for Ethos: the people and organisations are invented.
+// written for EthiCheck: the people and organisations are invented.
 
 export const decisionSamples = [
   {

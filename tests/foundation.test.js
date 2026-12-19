@@ -136,7 +136,7 @@ describe("Pages", () => {
     expect(res.text).not.toContain("{{");
     expect(res.text).toContain('class="site-header"');
     expect(res.text).toContain('class="site-footer"');
-    expect(res.text).toContain('class="wordmark__name">Ethos<');
+    expect(res.text).toContain('class="wordmark__name">EthiCheck<');
     expect(res.text).toContain("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
   });
 

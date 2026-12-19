@@ -1,5 +1,5 @@
 // Eight sample disputes for "Load a sample case" on Dispute Check, one for each kind.
-// They are illustrative examples written for Ethos: the people and events are invented, and
+// They are illustrative examples written for EthiCheck: the people and events are invented, and
 // they leave out names and account numbers, as the form asks.
 
 export const disputeSamples = [

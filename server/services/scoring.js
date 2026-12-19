@@ -1,4 +1,4 @@
-// Every number in a report that is computed by Ethos, never by the model.
+// Every number in a report that is computed by EthiCheck, never by the model.
 // All scores mean risk: higher is worse. (NIST coverage is the one exception and is labelled "Coverage".)
 import { AXES } from "./schemas.js";
 
@@ -105,7 +105,7 @@ export const DECISION_AREAS = [
 
 export const VERDICT_WORDS = { ethical: "Ethical", questionable: "Questionable", unethical: "Unethical" };
 
-// The verdict, computed by Ethos from the area scores and the three theories' stances, never by the model.
+// The verdict, computed by EthiCheck from the area scores and the three theories' stances, never by the model.
 // Unethical: overall risk 50 or more, or two or more theories oppose the decision.
 // Ethical: overall risk below 25, no theory opposes, and at least two support it.
 // Questionable: everything in between.
@@ -121,5 +121,5 @@ export function decisionVerdict(overall, stances) {
 
 // The rule above in words, shown on every Decision Check report.
 export const VERDICT_RULE =
-  "Ethos computes the verdict, not the AI: Unethical if the overall ethical risk is 50 or more, or if two or more theories oppose the decision. " +
+  "EthiCheck computes the verdict, not the AI: Unethical if the overall ethical risk is 50 or more, or if two or more theories oppose the decision. " +
   "Ethical if the overall risk is below 25, no theory opposes it and at least two support it. Otherwise Questionable.";

@@ -49,7 +49,7 @@ function showView(name, id, moveFocus) {
   views[name](id);
   const title = document.querySelector(`[data-view="${name}"] .view__title`);
   if (moveFocus && title) title.focus({ preventScroll: false });
-  if (title) document.title = `${title.textContent} | Ethos`;
+  if (title) document.title = `${title.textContent} | EthiCheck`;
 }
 
 // The view currently on screen, if any.

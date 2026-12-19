@@ -1,12 +1,12 @@
 // Illustrative data for "Follow one case" on the Platform page. Hand-written, labelled on the page.
 // Passage titles and headings are real section names from knowledge/; the match scores are invented.
-// The numbers follow Ethos's own rules: overall = average of the five axes, and the
+// The numbers follow EthiCheck's own rules: overall = average of the five axes, and the
 // projected residual = overall minus the reductions of the ticked actions.
 
 export const followPassages = [
-  { label: "Ethos summary of EU Artificial Intelligence Act", heading: "High-risk uses: employment, education and essential services", score: 0.71 },
-  { label: "Ethos summary of NIST AI Risk Management Framework (AI RMF 1.0)", heading: "Three kinds of bias", score: 0.58 },
-  { label: "Ethos summary of OECD AI Principles", heading: "Transparency and explainability", score: 0.49 },
+  { label: "EthiCheck summary of EU Artificial Intelligence Act", heading: "High-risk uses: employment, education and essential services", score: 0.71 },
+  { label: "EthiCheck summary of NIST AI Risk Management Framework (AI RMF 1.0)", heading: "Three kinds of bias", score: 0.58 },
+  { label: "EthiCheck summary of OECD AI Principles", heading: "Transparency and explainability", score: 0.49 },
 ];
 
 export const followAxes = [

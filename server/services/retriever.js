@@ -122,7 +122,7 @@ function toPassage({ chunk, score }) {
     fileName: chunk.file_name,
     title: chunk.title,
     heading: chunk.heading,
-    label: `Ethos summary of ${chunk.title}`,
+    label: `EthiCheck summary of ${chunk.title}`,
     url: chunk.source_link ?? chunk.source_url,
     text: chunk.text,
     score: Math.round(score * 1000) / 1000,

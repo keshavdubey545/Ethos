@@ -1,7 +1,7 @@
 ---
 title: Online, payment and data dispute routes in India
 source_url: https://gac.gov.in/
-license_note: Summary written for Ethos in its own words from official pages of the National Cyber Crime Reporting Portal (Ministry of Home Affairs), the Grievance Appellate Committee, the Reserve Bank of India's Complaint Management System and the DPDP Rules, 2025. Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from official pages of the National Cyber Crime Reporting Portal (Ministry of Home Affairs), the Grievance Appellate Committee, the Reserve Bank of India's Complaint Management System and the DPDP Rules, 2025. Not official text and not legal advice.
 version: Pages as read on 16 and 17 December 2026
 retrieved_on: 2026-12-17
 ---

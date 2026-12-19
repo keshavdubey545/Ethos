@@ -1,4 +1,4 @@
-// Decision Check: the ethics of a decision made by people. The model predicts; Ethos computes the verdict.
+// Decision Check: the ethics of a decision made by people. The model predicts; EthiCheck computes the verdict.
 import { describe, it, expect } from "vitest";
 import { decisionSamples } from "../public/js/decisionSamples.js";
 import { validateDecisionReply } from "../server/services/decisionEngine.js";
@@ -71,7 +71,7 @@ describe("Decision Check", () => {
 
     const md = (await agent.get(`/api/reports/${result.id}/export?format=md`)).text;
     expect(md).toContain("## Verdict: Unethical");
-    expect(md).toContain("Ethos computes the verdict, not the AI");
+    expect(md).toContain("EthiCheck computes the verdict, not the AI");
     expect(md).toContain("Laid-off staff");
     expect(md).toContain("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
   });

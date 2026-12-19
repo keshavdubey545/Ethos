@@ -1,5 +1,5 @@
 // Dispute Check: one AI step that explains the issues in a dispute between people or organisations
-// in India, then Ethos adds the official routes, facts and laws from config/disputes.js.
+// in India, then EthiCheck adds the official routes, facts and laws from config/disputes.js.
 // The model never says who is right, never predicts an outcome, and never supplies a forum,
 // fee, number or time limit. If the live step fails, the whole report comes from simple rules.
 import { brand } from "../../config/brand.js";
@@ -131,7 +131,7 @@ const MOCK_RULES = {
   ],
 };
 
-// Each side's case in a mock: general points for each kind, written by Ethos, not read from the case.
+// Each side's case in a mock: general points for each kind, written by EthiCheck, not read from the case.
 const MOCK_SIDES = {
   consumer: [["The goods or service did not match what was promised or paid for", "You complained in writing and gave the seller a chance to fix it"], ["The seller may say the fault came from use or is not covered by the warranty", "The seller may say it offered a repair or replacement"]],
   workplace: [["The work was done and the pay or benefit was due under the contract", "Deductions or the ending of the job did not follow the agreed terms"], ["The employer may say the contract, policy or notice terms allowed what it did", "The employer may say the amount is still being settled or is disputed"]],
@@ -146,7 +146,7 @@ const MOCK_SIDES = {
 // Words suggesting the person cannot afford a lawyer: then free legal aid is suggested too.
 const LEGAL_AID_WORDS = /afford|cannot pay|can't pay|no money|poor|free legal|low income/i;
 
-// Questions worth asking a lawyer in any dispute (Ethos's own general advice).
+// Questions worth asking a lawyer in any dispute (EthiCheck's own general advice).
 const GENERAL_QUESTIONS = [
   "Which time limits apply to my case, and from which date do they run?",
   "Which office, forum or commission should hear this, given where I live and the amount involved?",

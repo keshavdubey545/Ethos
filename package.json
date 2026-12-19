@@ -2,7 +2,7 @@
   "name": "ethos",
   "version": "0.1.0",
   "private": true,
-  "description": "Ethos: AI ethics and governance assessment platform",
+  "description": "EthiCheck: AI ethics and governance assessment platform",
   "type": "module",
   "engines": {
     "node": ">=22.12"

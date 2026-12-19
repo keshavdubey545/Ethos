@@ -1,7 +1,7 @@
 ---
 title: Normative ethical theories (utilitarian, deontological, virtue and care)
 source_url: https://plato.stanford.edu/entries/consequentialism/
-license_note: Summary written for Ethos in its own words from the Stanford and Internet Encyclopedias of Philosophy.
+license_note: Summary written for EthiCheck in its own words from the Stanford and Internet Encyclopedias of Philosophy.
 version: Entries as read on the date below
 retrieved_on: 2026-12-15
 ---

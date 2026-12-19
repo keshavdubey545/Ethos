@@ -43,7 +43,7 @@ export function citations(item, report) {
   return list;
 }
 
-// A framework's official link and the date Ethos last checked its facts.
+// A framework's official link and the date EthiCheck last checked its facts.
 function frameworkFooter(id) {
   const f = getFramework(id);
   return el(
@@ -303,7 +303,7 @@ export function standardsTab(report) {
     ),
     section(
       `${getFramework("ieee-7000").shortName} review areas`,
-      el("p", { class: "muted" }, "Ethos review areas based on IEEE's public description of the standard. Not quoted from the standard."),
+      el("p", { class: "muted" }, "EthiCheck review areas based on IEEE's public description of the standard. Not quoted from the standard."),
       el(
         "ul",
         { class: "checklist" },
@@ -386,11 +386,11 @@ function authorityList(authorities) {
 export function legalTab(report) {
   const legal = report.legal;
   if (!legal) {
-    return el("p", { class: "muted" }, "This report was made before Ethos added the legal perspective. Duplicate the case and run it again to get one.");
+    return el("p", { class: "muted" }, "This report was made before EthiCheck added the legal perspective. Duplicate the case and run it again to get one.");
   }
   const regionText = legal.regionsStated
     ? `Laws for ${legal.regions.map((r) => REGION_NAMES[r]).join(" and ")}, where the case says the system is used.`
-    : "The case does not say where the system is used, so Ethos shows laws for both India and the EU.";
+    : "The case does not say where the system is used, so EthiCheck shows laws for both India and the EU.";
   return el(
     "div",
     {},

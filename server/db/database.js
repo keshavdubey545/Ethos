@@ -1,4 +1,4 @@
-// Connects to MongoDB, creates the indexes Ethos relies on, and tidies up after an unexpected stop.
+// Connects to MongoDB, creates the indexes EthiCheck relies on, and tidies up after an unexpected stop.
 // Every record keeps the same field names it had in the earlier SQLite version, so the rest of
 // the code reads rows the same way; only the calls became async.
 import crypto from "node:crypto";

@@ -17,17 +17,17 @@ const viewsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 export const pages = [
   { route: "/", view: "index", title: `${brand.name}: check an AI system, a dispute or a decision`, description: "Describe an AI system, a dispute in India or a decision made by people, and get a clear report you can check." },
   { route: "/platform", view: "platform", title: `Platform | ${brand.name}`, description: "How AI Model Check works: the five-step analysis, the report, and what a human still decides." },
-  { route: "/solutions", view: "solutions", title: `Solutions | ${brand.name}`, description: "How Ethos helps risk, product, leadership and ethics teams across sectors." },
-  { route: "/frameworks", view: "frameworks", title: `Frameworks | ${brand.name}`, description: "The six governance frameworks and three schools of ethics Ethos assesses against." },
-  { route: "/trust", view: "trust", title: `Trust | ${brand.name}`, description: "How Ethos handles your information, its security controls and its known limits." },
-  { route: "/about", view: "about", title: `About | ${brand.name}`, description: "Why Ethos exists, its principles and its method." },
-  { route: "/about/technology", view: "about-technology", title: `How the engine works | ${brand.name}`, description: "How Ethos looks things up before it answers, and shows you where it looked." },
-  { route: "/about/sources", view: "about-sources", title: `Knowledge and sources | ${brand.name}`, description: "Every document in the Ethos knowledge base, with its version and official link." },
-  { route: "/contact", view: "contact", title: `Contact | ${brand.name}`, description: "Ask about a pilot of Ethos." },
-  { route: "/legal/privacy", view: "legal-privacy", title: `Privacy | ${brand.name}`, description: "Draft privacy notice for Ethos." },
-  { route: "/legal/terms", view: "legal-terms", title: `Terms | ${brand.name}`, description: "Draft terms of use for Ethos." },
-  { route: "/login", view: "login", title: `Sign in | ${brand.name}`, description: "Sign in to Ethos or create an account." },
-  { route: "/app", view: "app", title: `Workspace | ${brand.name}`, description: "The Ethos workspace." },
+  { route: "/solutions", view: "solutions", title: `Solutions | ${brand.name}`, description: "How EthiCheck helps risk, product, leadership and ethics teams across sectors." },
+  { route: "/frameworks", view: "frameworks", title: `Frameworks | ${brand.name}`, description: "The six governance frameworks and three schools of ethics EthiCheck assesses against." },
+  { route: "/trust", view: "trust", title: `Trust | ${brand.name}`, description: "How EthiCheck handles your information, its security controls and its known limits." },
+  { route: "/about", view: "about", title: `About | ${brand.name}`, description: "Why EthiCheck exists, its principles and its method." },
+  { route: "/about/technology", view: "about-technology", title: `How the engine works | ${brand.name}`, description: "How EthiCheck looks things up before it answers, and shows you where it looked." },
+  { route: "/about/sources", view: "about-sources", title: `Knowledge and sources | ${brand.name}`, description: "Every document in the EthiCheck knowledge base, with its version and official link." },
+  { route: "/contact", view: "contact", title: `Contact | ${brand.name}`, description: "Ask about a pilot of EthiCheck." },
+  { route: "/legal/privacy", view: "legal-privacy", title: `Privacy | ${brand.name}`, description: "Draft privacy notice for EthiCheck." },
+  { route: "/legal/terms", view: "legal-terms", title: `Terms | ${brand.name}`, description: "Draft terms of use for EthiCheck." },
+  { route: "/login", view: "login", title: `Sign in | ${brand.name}`, description: "Sign in to EthiCheck or create an account." },
+  { route: "/app", view: "app", title: `Workspace | ${brand.name}`, description: "The EthiCheck workspace." },
 ];
 
 const errorPages = {

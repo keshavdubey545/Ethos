@@ -155,6 +155,12 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - Steps 1 to 4 of an AI report run at the same time, knowledge passages are read from the database once per report instead of five times, and prompts ask for shorter text. `[timing]` log lines show how long each step took.
 - The speed gain with the real model: NOT RUN (no key on this machine).
 
+## New name: EthiCheck (19 Dec 2026)
+
+- Ethos is now EthiCheck on the site, in reports and exports, in the knowledge files and in the documents. Entries above this one keep the old name.
+- Internal names stay `ethos`, because changing them would lose data or sign people out: the database, the session cookie, the browser storage keys, the package and the GitHub repository. Reports saved earlier keep the old name in their text.
+- Trademark and domain checks: NOT RUN.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

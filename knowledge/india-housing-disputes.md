@@ -1,7 +1,7 @@
 ---
 title: Housing dispute routes in India
 source_url: https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1810454
-license_note: Summary written for Ethos in its own words from releases of the Press Information Bureau for the Ministry of Housing and Urban Affairs. Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from releases of the Press Information Bureau for the Ministry of Housing and Urban Affairs. Not official text and not legal advice.
 version: Pages as read on 17 December 2026
 retrieved_on: 2026-12-17
 ---

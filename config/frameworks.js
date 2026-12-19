@@ -21,7 +21,7 @@ export const frameworks = [
       summary:
         "NIST calls the draft the Super Intelligence Risk Management Framework 2.0. " +
         "It keeps the four functions and is designed to be compatible with version 1.0. " +
-        "It adds a focus on generative and agentic systems. Ethos assesses against version 1.0 until the new version is final.",
+        "It adds a focus on generative and agentic systems. EthiCheck assesses against version 1.0 until the new version is final.",
       commentsClose: "2027-02-08",
       url: "https://www.nist.gov/itl/si-risk-management-framework",
     },
@@ -36,7 +36,7 @@ export const frameworks = [
     published: "2024-07-12",
     checkedOn: CHECKED_ON,
     url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-    // Ethos tier names. "limited" is what the Commission calls transparency risk.
+    // EthiCheck tier names. "limited" is what the Commission calls transparency risk.
     principles: ["prohibited", "high", "limited", "minimal"],
     update: {
       title: "High-risk duties were moved to December 2027 and August 2028",
@@ -128,7 +128,7 @@ export const frameworks = [
     published: "2021-09-15",
     checkedOn: CHECKED_ON,
     url: "https://standards.ieee.org/ieee/7000/6781/",
-    // Review areas used by Ethos. These are not quoted headings from the standard.
+    // Review areas used by EthiCheck. These are not quoted headings from the standard.
     principles: [
       "Concept of operations and context",
       "Ethical values elicitation and prioritisation",

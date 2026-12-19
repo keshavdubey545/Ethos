@@ -1,7 +1,7 @@
 ---
 title: UNESCO Recommendation on the Ethics of Artificial Intelligence
 source_url: https://www.unesco.org/en/artificial-intelligence/recommendation-ethics
-license_note: Summary written for Ethos in its own words. The original is published under CC BY-NC-SA 3.0 IGO and is not copied here.
+license_note: Summary written for EthiCheck in its own words. The original is published under CC BY-NC-SA 3.0 IGO and is not copied here.
 version: Adopted 23 November 2021
 retrieved_on: 2026-12-15
 ---

@@ -37,7 +37,7 @@ function sidesSection(report) {
   const column = (title, points) => el("div", { class: "side panel" }, el("h4", { class: "issue__title" }, title), list(points));
   return section(
     "Each side's case",
-    el("p", { class: "muted" }, "The strongest fair points each side could make. Ethos does not weigh them or say which side is stronger."),
+    el("p", { class: "muted" }, "The strongest fair points each side could make. EthiCheck does not weigh them or say which side is stronger."),
     el("div", { class: "sides" }, column("Your side", report.sides.person), column("The other side", report.sides.otherSide)),
   );
 }

@@ -1,4 +1,4 @@
-// The single source of truth for Dispute Check: the kinds of dispute Ethos covers, the official
+// The single source of truth for Dispute Check: the kinds of dispute EthiCheck covers, the official
 // routes for each, and the laws named on those official pages. Every fact here was read on an
 // official Government of India page (the url beside it) on CHECKED_ON. The AI model never supplies
 // routes, forums, fees, numbers or time limits; it only explains the issues in the person's words.
@@ -8,7 +8,7 @@ export const CHECKED_ON = "2026-12-17";
 
 // Shown at the top of every dispute report and export.
 export const DISPUTE_NOTE =
-  "Ethos does not say who is right or what will happen. It points out the issues, the official routes and what to prepare. " +
+  "EthiCheck does not say who is right or what will happen. It points out the issues, the official routes and what to prepare. " +
   "Speak to a lawyer before you act, especially about time limits.";
 
 const DPDP_RULES_PDF = "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf";
@@ -50,7 +50,7 @@ const CYBERCRIME_ROUTE = {
   urlLabel: "cybercrime.gov.in",
 };
 
-// Ethos's own general advice, not legal facts: shown for every kind of dispute.
+// EthiCheck's own general advice, not legal facts: shown for every kind of dispute.
 export const GENERAL_DOCUMENTS = [
   "A short timeline of what happened, with dates",
   "Bills, receipts, contracts, offer letters or order confirmations",
@@ -319,7 +319,7 @@ export const disputeTypes = [
     description: "A problem in the family: violence or abuse at home, or elderly parents not being looked after.",
     urgent: EMERGENCY_NOTE,
     stateNote:
-      "Divorce, custody, maintenance between spouses and family property depend on the personal law that applies and are decided by courts. Ethos lists no route for them: free legal aid or a lawyer can tell you where to go.",
+      "Divorce, custody, maintenance between spouses and family property depend on the personal law that applies and are decided by courts. EthiCheck lists no route for them: free legal aid or a lawyer can tell you where to go.",
     routes: [
       {
         id: "family-women-helpline",

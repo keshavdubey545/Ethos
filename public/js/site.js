@@ -34,7 +34,7 @@ function initDisclosures() {
   });
 }
 
-// The single menu button that replaces the header below 960px.
+// The single menu button that replaces the header below 1060px.
 function initMenuToggle() {
   const toggle = document.querySelector("[data-menu-toggle]");
   const nav = document.querySelector("[data-site-nav]");

@@ -21,7 +21,7 @@ async function exportReport(req, res) {
   const completed = JSON.parse(row.completed_item_ids || "[]");
   res.type(format.type);
   // The id is made only of letters, digits, - and _, so it is safe in a file name.
-  res.attachment(`ethos-report-${row.id}.${req.query.format}`);
+  res.attachment(`ethicheck-report-${row.id}.${req.query.format}`);
   res.send(format.build(row, report, completed));
 }
 

@@ -1,4 +1,4 @@
-// A small wrapper around fetch for the Ethos API. Always sends and expects JSON.
+// A small wrapper around fetch for the EthiCheck API. Always sends and expects JSON.
 // Returns { ok, status, data } and never throws for HTTP errors, so callers can show messages.
 
 // Sends one request to /api and reads the JSON reply.

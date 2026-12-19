@@ -1,7 +1,7 @@
 ---
 title: Free legal aid in India
 source_url: https://nalsa.gov.in/legal-aid/
-license_note: Summary written for Ethos in its own words from the official website of the National Legal Services Authority. Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from the official website of the National Legal Services Authority. Not official text and not legal advice.
 version: Page as read on 17 December 2026
 retrieved_on: 2026-12-17
 ---

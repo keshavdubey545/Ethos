@@ -138,7 +138,7 @@
 }
 
 /* Between the phone menu and a wide screen, tighten the header so nothing wraps. */
-@media (min-width: 960px) and (max-width: 1180px) {
+@media (min-width: 1060px) and (max-width: 1180px) {
   .site-header__inner {
     gap: 12px;
   }
@@ -235,8 +235,8 @@
   height: 22px;
 }
 
-/* Below 960px the whole header becomes one menu button. */
-@media (max-width: 959px) {
+/* Below 1060px the whole header becomes one menu button. */
+@media (max-width: 1059px) {
   .menu-toggle {
     display: inline-flex;
   }

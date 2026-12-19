@@ -1,6 +1,6 @@
-# CLAUDE.md: rules for working on Ethos
+# CLAUDE.md: rules for working on EthiCheck
 
-Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD_PROMPT.md`. Read it before changing anything; this file is the short version.
+EthiCheck is an AI ethics assessment web app. The full specification is `ETHOS_BUILD_PROMPT.md`. Read it before changing anything; this file is the short version.
 
 ## Ground rules (these win)
 
@@ -10,7 +10,7 @@ Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD
 - The website claims nothing the owner cannot prove: no customer logos, testimonials, user counts, awards, "trusted by" strips, uptime figures, press quotes, invented people, or certifications (SOC 2, ISO 27001 ...).
 - Every hand-written example on the public site carries a visible "Illustrative example" label.
 - Framework facts (names, dates, statuses, links) come only from `config/frameworks.js`; laws and authorities only from `config/laws.js`; dispute routes, forums, fees, numbers and time limits only from `config/disputes.js`. Never from the model or from memory. The model only says how relevant each listed law seems.
-- Knowledge-base passages are "Ethos summary of <title>", never quotations from NIST, the EU or anyone else.
+- Knowledge-base passages are "EthiCheck summary of <title>", never quotations from NIST, the EU or anyone else.
 - Required sentence on the workspace, every report and every export: "AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel." It lives in `config/brand.js` as `brand.limitations`.
 
 **Code**
@@ -90,7 +90,7 @@ tests/         Vitest + Supertest
 | --risk-high | #AE3A00 | #FF9466 |
 | --risk-critical | #A0103B | #FF8DA6 |
 
-Rules: peach (`--accent`) is never text, thin lines or icons on a light background, only a fill behind dark text or next to plum. At most two full-width plum bands (`.band`, #7A3352 in both themes) per page; on a band the main button is peach and the focus ring peach. Risk colours mean risk only, always with a word and a shape (low circle, moderate square, high triangle, critical diamond). Radii: 6px controls, 20px stage panels. Shadows only on floating things. Archivo for Ethos's words, Source Serif 4 for human-written text. Lens circle is the only decorative motif.
+Rules: peach (`--accent`) is never text, thin lines or icons on a light background, only a fill behind dark text or next to plum. At most two full-width plum bands (`.band`, #7A3352 in both themes) per page; on a band the main button is peach and the focus ring peach. Risk colours mean risk only, always with a word and a shape (low circle, moderate square, high triangle, critical diamond). Radii: 6px controls, 20px stage panels. Shadows only on floating things. Archivo for EthiCheck's words, Source Serif 4 for human-written text. Lens circle is the only decorative motif.
 
 Banned: stock photos, emoji icons, purple-blue gradients, glass blur, glowing orbs, particles, all-caps eyebrow labels, one coloured word in a headline, arrows in button text, numbered markers on non-sequences. Banned words: revolutionary, cutting-edge, seamless, unlock, empower, leverage, next-generation.
 

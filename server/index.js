@@ -174,12 +174,12 @@ async function startServer() {
   const mongoUri = mongoUriFromEnv() || (await startMemoryMongo());
   const app = createApp({ mongoUri });
   await app.locals.ready;
-  app.listen(port, () => console.log(`Ethos is running at http://localhost:${port}`));
+  app.listen(port, () => console.log(`EthiCheck is running at http://localhost:${port}`));
 }
 
 if (isRunDirectly()) {
   startServer().catch((error) => {
-    console.error(`Ethos could not start: ${error.message}`);
+    console.error(`EthiCheck could not start: ${error.message}`);
     process.exit(1);
   });
 }

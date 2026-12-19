@@ -159,7 +159,7 @@ function sourcesUsed(passagesByLayer, layers) {
   }));
 }
 
-// Builds the final report from five checked layers (live or mock). Every score here is computed by Ethos.
+// Builds the final report from five checked layers (live or mock). Every score here is computed by EthiCheck.
 export function assembleReport({ reportId, input, layers, source, modelName, passagesByLayer, notice = null }) {
   const synthesis = layers[SYNTHESIS];
   const axes = inOrder(synthesis.axes, "axis", AXES.map((a) => a.id)).map((a) => ({

@@ -255,7 +255,7 @@ function mockSynthesis(axes, s, inputText) {
   const top = ranked[0];
   return {
     executiveSummary: [
-      `Ethos's rule-based check rates this case ${riskLevel(overall)} overall, with ${AXES.find((a) => a.id === top.axis).label.toLowerCase()} the weakest area.`,
+      `EthiCheck's rule-based check rates this case ${riskLevel(overall)} overall, with ${AXES.find((a) => a.id === top.axis).label.toLowerCase()} the weakest area.`,
       `The main concern is ${risks[0].title.toLowerCase()}.`,
       "This basic report comes from simple rules, not from an AI model, so a person should review it before anyone relies on it.",
     ].join(" "),
@@ -267,7 +267,7 @@ function mockSynthesis(axes, s, inputText) {
       .filter((f) => f.match)
       .map((f) => ({ text: f.match[0], reason: f.reason })),
     assumptions: [
-      "This report comes from Ethos's simple rules, not from an AI model.",
+      "This report comes from EthiCheck's simple rules, not from an AI model.",
       "Points the case does not mention were treated as not stated.",
     ],
   };

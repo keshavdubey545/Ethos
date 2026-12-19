@@ -1,5 +1,5 @@
 // The tabs of a Decision Check report: Verdict, Consequences, Theories and Alternatives.
-// The scores and the verdict were computed by Ethos (server/services/scoring.js); the model wrote
+// The scores and the verdict were computed by EthiCheck (server/services/scoring.js); the model wrote
 // the predictions, the theory views, the area rationales and the alternatives.
 import { el, levelBadge } from "../dom.js";
 import { citations } from "./tabs.js";

@@ -1,7 +1,7 @@
 ---
 title: Reporting a crime in India
 source_url: https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2150269
-license_note: Summary written for Ethos in its own words from official pages of the Emergency Response Support System (112), the Press Information Bureau (Ministry of Home Affairs) and the National Commission for Women helpline. Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from official pages of the Emergency Response Support System (112), the Press Information Bureau (Ministry of Home Affairs) and the National Commission for Women helpline. Not official text and not legal advice.
 version: Pages as read on 17 December 2026
 retrieved_on: 2026-12-17
 ---

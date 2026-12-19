@@ -1,4 +1,4 @@
-// Text and notes for the home-page Lens. Illustrative example, written by hand for Ethos:
+// Text and notes for the home-page Lens. Illustrative example, written by hand for EthiCheck:
 // the company and the numbers are invented. Each phrase must appear in the text exactly.
 
 export const lensText =

@@ -1,7 +1,7 @@
 ---
 title: India's Digital Personal Data Protection Rules, 2025
 source_url: https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf
-license_note: Summary written for Ethos in its own words from the Gazette of India notification. Not official legal text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from the Gazette of India notification. Not official legal text and not legal advice.
 version: G.S.R. 846(E), Gazette of India Extraordinary No. 760, 13 November 2025
 retrieved_on: 2026-12-16
 ---

@@ -1,7 +1,7 @@
 ---
 title: Consumer dispute routes in India
 source_url: https://e-jagriti.gov.in/faq
-license_note: Summary written for Ethos in its own words from official pages of the National Consumer Helpline and the e-Jagriti portal (Department of Consumer Affairs). Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from official pages of the National Consumer Helpline and the e-Jagriti portal (Department of Consumer Affairs). Not official text and not legal advice.
 version: National Consumer Helpline and e-Jagriti pages as read on 17 December 2026
 retrieved_on: 2026-12-17
 ---

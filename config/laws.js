@@ -85,7 +85,7 @@ export const authorities = [
   },
 ];
 
-// The laws Ethos checks. "region" decides when a law is shown; "domains", when set, limits a law to those case domains.
+// The laws EthiCheck checks. "region" decides when a law is shown; "domains", when set, limits a law to those case domains.
 export const laws = [
   {
     id: "india-dpdp",
@@ -163,7 +163,7 @@ export const LAW_IDS = laws.map((law) => law.id);
 export const RELEVANCE = ["likely applies", "may apply", "unlikely", "not stated"];
 
 // The sentence shown with every legal perspective.
-export const LEGAL_NOTE = "An indication for your lawyers, not legal advice. Ethos lists laws and authorities from its own checked list.";
+export const LEGAL_NOTE = "An indication for your lawyers, not legal advice. EthiCheck lists laws and authorities from its own checked list.";
 
 // Finds an authority by id.
 export function authorityById(id) {

@@ -1,7 +1,7 @@
 ---
 title: Workplace dispute routes in India
 source_url: https://samadhan.labour.gov.in/
-license_note: Summary written for Ethos in its own words from official pages of the Ministry of Labour and Employment (labour.gov.in, SAMADHAN) and the SHe-Box portal (Ministry of Women and Child Development). Not official text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from official pages of the Ministry of Labour and Employment (labour.gov.in, SAMADHAN) and the SHe-Box portal (Ministry of Women and Child Development). Not official text and not legal advice.
 version: Pages as read on 17 December 2026
 retrieved_on: 2026-12-17
 ---

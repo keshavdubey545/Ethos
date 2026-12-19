@@ -1,6 +1,6 @@
-# Ethos knowledge base
+# EthiCheck knowledge base
 
-These files are what Ethos searches before it analyses a case. They are **summaries written for Ethos in its own words**. They are not official text. The app should show them as "Ethos summary of ..." next to a link to the official source.
+These files are what EthiCheck searches before it analyses a case. They are **summaries written for EthiCheck in its own words**. They are not official text. The app should show them as "EthiCheck summary of ..." next to a link to the official source.
 
 Each `##` heading is one topic and becomes one passage. `npm run ingest` ignores this README.
 

@@ -1,7 +1,7 @@
 ---
 title: EU data protection and AI Act enforcement
 source_url: https://commission.europa.eu/law/law-topic/data-protection/data-protection-eu_en
-license_note: Summary written for Ethos in its own words from European Commission and EDPB pages. Not official legal text and not legal advice.
+license_note: Summary written for EthiCheck in its own words from European Commission and EDPB pages. Not official legal text and not legal advice.
 version: Commission and EDPB pages as read on 16 December 2026
 retrieved_on: 2026-12-16
 ---

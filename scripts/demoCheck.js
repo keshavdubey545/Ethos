@@ -136,7 +136,7 @@ async function printUsage(db) {
 
 // Runs every check and sets the exit code: 1 if anything failed.
 async function main() {
-  console.log("Ethos demo check\n");
+  console.log("EthiCheck demo check\n");
   checkEnvironment();
   const connection = await checkDatabase();
   const db = connection?.db;
