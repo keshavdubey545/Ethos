@@ -168,13 +168,30 @@ function isRunDirectly() {
   return process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 }
 
+// How long an idle connection stays open. Node closes it after 5 seconds by default, and a host's
+// proxy (Render) that reuses a connection at that moment shows the visitor "502 Bad Gateway".
+const KEEP_ALIVE_MS = 120_000;
+
+// Opens the port and returns the server once it accepts connections.
+export function listen(app, port) {
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port, () => resolve(server));
+    server.on("error", reject);
+    server.keepAliveTimeout = KEEP_ALIVE_MS;
+    server.headersTimeout = KEEP_ALIVE_MS + 5_000; // must be longer than keepAliveTimeout
+  });
+}
+
 // Starts the server: connects to MongoDB (or a temporary one in development) and listens.
+// The port opens first, so a visitor who arrives while the app wakes up waits for the page
+// (createApp holds requests until app.locals.ready) instead of getting an error from the host.
 async function startServer() {
   const port = Number.parseInt(process.env.PORT || "3000", 10);
   const mongoUri = mongoUriFromEnv() || (await startMemoryMongo());
   const app = createApp({ mongoUri });
-  await app.locals.ready;
-  app.listen(port, () => console.log(`EthiCheck is running at http://localhost:${port}`));
+  const started = Date.now();
+  await Promise.all([listen(app, port), app.locals.ready]);
+  console.log(`EthiCheck is running at http://localhost:${port} (database ready in ${((Date.now() - started) / 1000).toFixed(1)} s)`);
 }
 
 if (isRunDirectly()) {

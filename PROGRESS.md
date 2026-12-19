@@ -167,6 +167,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - New: `config/crimes.js`, two knowledge files, a sample case for a lost marksheet and driving licence, 3 tests. 133 of 133 tests pass.
 - Some official pages were read only as search excerpts; README lists them. Live AI run with the new kinds: NOT RUN.
 
+## Fewer 502 pages when the site wakes up (19 Dec 2026)
+
+- The live site gave one "502 Bad Gateway" and then took 15.6 seconds to load, after being idle. The port now opens before the database is ready, early requests wait, and idle connections stay open for 120 seconds. 134 of 134 tests pass.
+- Whether this removes the 502 on Render: NOT RUN until it is deployed.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.
