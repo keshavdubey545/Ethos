@@ -1,7 +1,8 @@
 // Text Check: paste any text or upload a document, choose what it is, and analyse it.
 import { apiRequest } from "./api.js";
-import { clearErrors, limits, showAlert, showFieldError } from "./dom.js";
+import { announce, clearErrors, el, limits, showAlert, showFieldError } from "./dom.js";
 import { session } from "./session.js";
+import { textSamples } from "./textSamples.js";
 
 const L = limits();
 const ACCEPTED = [".pdf", ".docx", ".txt", ".md"];
@@ -131,6 +132,36 @@ export function loadQuickCheck(caseData) {
   updateCounter();
 }
 
+// Fills the sample menu: choosing a sample fills the form.
+function initSamples() {
+  const button = document.querySelector("[data-text-sample-button]");
+  const menu = document.querySelector("[data-text-sample-menu]");
+  const setOpen = (open) => {
+    button.setAttribute("aria-expanded", String(open));
+    menu.hidden = !open;
+  };
+  for (const sample of textSamples) {
+    const choose = () => {
+      clearErrors(form);
+      loadQuickCheck(sample.case);
+      setOpen(false);
+      form.elements.text.focus();
+      announce(`Loaded the sample text: ${sample.label}.`);
+    };
+    menu.append(el("button", { type: "button", class: "menu-item", onclick: choose }, sample.label));
+  }
+  button.addEventListener("click", () => setOpen(menu.hidden));
+  document.addEventListener("click", (event) => {
+    if (!button.contains(event.target) && !menu.contains(event.target)) setOpen(false);
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      button.focus();
+    }
+  });
+}
+
 // Connects the form once.
 export function initQuickCheck() {
   form = document.getElementById("quick-form");
@@ -138,6 +169,7 @@ export function initQuickCheck() {
   form.addEventListener("input", updateCounter);
   form.elements.file.addEventListener("change", upload);
   form.addEventListener("submit", submit);
+  initSamples();
   updateCounter();
 }
 

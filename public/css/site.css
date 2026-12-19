@@ -677,11 +677,10 @@
 
 /* ---------- Home sections ---------- */
 
-/* The three checks side by side. subgrid lines up the same part of each check in one row. */
+/* The four checks side by side. subgrid lines up the same part of each check in one row. */
 .checks {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(4, auto);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 40px;
   border-top: 2px solid var(--text);
 }
@@ -731,6 +730,23 @@
 
 .check .button {
   justify-self: start;
+}
+
+/* Two by two on middle widths. */
+@media (min-width: 960px) and (max-width: 1180px) {
+  .checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .check:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .check:nth-child(n + 3) {
+    margin-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
 }
 
 /* One example per check: the case on the left, part of its report on the right. */
@@ -789,7 +805,6 @@
 @media (max-width: 959px) {
   .checks {
     grid-template-columns: 1fr;
-    grid-template-rows: none;
   }
 
   .check + .check {
@@ -1658,6 +1673,18 @@ code {
   padding-top: 24px;
 }
 
+/* Named with .section so it wins over the general spacing between items in a container. */
+.section > .jump__grid > * {
+  margin-top: 0;
+}
+
+/* On phones the sticky header is taller than a section's top space. */
+@media (max-width: 959px) {
+  .section[id] {
+    scroll-margin-top: 40px;
+  }
+}
+
 .jump__title {
   margin-bottom: 8px;
   font-size: 16px;
@@ -1753,6 +1780,11 @@ code {
   list-style: none;
   counter-reset: layer;
   border-top: 2px solid var(--text);
+}
+
+/* Text, Dispute and Decision Check each have four steps. */
+.layers--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .layers__item {
@@ -2188,6 +2220,15 @@ code {
 
 .framework__body > .notice-box {
   justify-self: stretch;
+}
+
+/* Dispute routes have long names, so they are a plain list and not chips. */
+.route-list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
 }
 
 .facts {

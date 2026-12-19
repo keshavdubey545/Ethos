@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { brand } from "../../config/brand.js";
 import { EMERGENCY_NOTE, disputeTypes } from "../../config/disputes.js";
+import { VERDICT_RULE } from "../services/scoring.js";
 import { crimeCategories } from "../../config/crimes.js";
 import { engineSettings, inputLimits, ragSettings } from "../../config/limits.js";
 import { readSessionUser } from "../middleware/requireAuth.js";
@@ -16,10 +17,10 @@ const viewsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 
 // Every public page: its address, template, title and description.
 export const pages = [
-  { route: "/", view: "index", title: `${brand.name}: check an AI system, a dispute or a decision`, description: "Describe an AI system, a dispute in India or a decision made by people, and get a clear report you can check." },
-  { route: "/platform", view: "platform", title: `Platform | ${brand.name}`, description: "How AI Model Check works: the five-step analysis, the report, and what a human still decides." },
-  { route: "/solutions", view: "solutions", title: `Solutions | ${brand.name}`, description: "How EthiCheck helps risk, product, leadership and ethics teams across sectors." },
-  { route: "/frameworks", view: "frameworks", title: `Frameworks | ${brand.name}`, description: "The six governance frameworks and three schools of ethics EthiCheck assesses against." },
+  { route: "/", view: "index", title: `${brand.name}: check an AI system, a text, a dispute or a decision`, description: "Check an AI system, a piece of text, a dispute in India or a decision made by people, and get a clear report you can check." },
+  { route: "/platform", view: "platform", title: `Platform | ${brand.name}`, description: "How AI Model Check, Text Check, Dispute Check and Decision Check work, and what a human still decides." },
+  { route: "/solutions", view: "solutions", title: `Solutions | ${brand.name}`, description: "Examples for AI systems, texts, disputes in India and decisions made by people." },
+  { route: "/frameworks", view: "frameworks", title: `Frameworks | ${brand.name}`, description: "The frameworks, laws, schools of ethics and official Indian routes behind each EthiCheck check." },
   { route: "/trust", view: "trust", title: `Trust | ${brand.name}`, description: "How EthiCheck handles your information, its security controls and its known limits." },
   { route: "/about", view: "about", title: `About | ${brand.name}`, description: "Why EthiCheck exists, its principles and its method." },
   { route: "/about/technology", view: "about-technology", title: `How the engine works | ${brand.name}`, description: "How EthiCheck looks things up before it answers, and shows you where it looked." },
@@ -112,6 +113,8 @@ export function renderPage(viewName, values) {
     "gemini.notice": geminiNotice(),
     // The emergency line on the Dispute Check form, from config/disputes.js.
     "disputes.emergency": EMERGENCY_NOTE,
+    // The Decision Check verdict rule, shown on /frameworks exactly as it is on a report.
+    "decision.rule": VERDICT_RULE,
     "disputes.helplineName": consumerRouteName("consumer-nch"),
     "disputes.commissionName": consumerRouteName("consumer-commission"),
     "gemini.termsUrl": engineSettings.geminiPaidTier ? GEMINI_TERMS_PAID : GEMINI_TERMS_UNPAID,

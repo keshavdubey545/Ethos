@@ -12,10 +12,10 @@
     <div class="container hero__grid">
       <div class="hero__copy">
         <h1 class="display" id="hero-title">See what a choice will have to answer for.</h1>
-        <p class="lead">Describe an AI system, a dispute or a decision made by people. {{brand.name}} reads it against checked sources and returns a clear report you can question, and a person still decides.</p>
+        <p class="lead">Describe an AI system, a dispute or a decision made by people, or paste a piece of writing. {{brand.name}} reads it against checked sources and returns a clear report you can question, and a person still decides.</p>
         <div class="button-row">
           <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
-          <a class="button button--secondary button--large" href="#checks">See the three checks</a>
+          <a class="button button--secondary button--large" href="#checks">See the four checks</a>
         </div>
       </div>
 
@@ -46,23 +46,33 @@
     </div>
   </section>
 
-  <!-- The three checks get the same three parts each, so none outweighs the others. -->
+  <!-- The four checks get the same three parts each, so none outweighs the others. -->
   <section class="section section--rule" id="checks" aria-labelledby="checks-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="checks-title">Three checks, one for each kind of question.</h2>
-        <p class="lead">Is this AI system safe to use? What can I do about this dispute? Is this decision right? Pick the one you have.</p>
+        <h2 class="headline" id="checks-title">Four checks, one for each kind of question.</h2>
+        <p class="lead">Is this AI system safe to use? Is this text safe to rely on? What can I do about this dispute? Is this decision right? Pick the one you have.</p>
       </div>
       <div class="checks">
         <article class="check">
           <h3 class="check__title">AI Model Check</h3>
           <p class="check__for">For an AI model or system you are planning, buying or running.</p>
           <dl class="check__parts">
-            <div><dt>You describe</dt><dd>What the system does, its data and the people it affects. Or paste a text or upload a document for a Text Check.</dd></div>
+            <div><dt>You describe</dt><dd>What the system does, its data and the people it affects, in a four-step form.</dd></div>
             <div><dt>You get</dt><dd>Five risk scores, gaps against six governance frameworks, the laws in India and the EU to look at, and a plan.</dd></div>
             <div><dt>It leaves to people</dt><dd>Whether to build or use the system.</dd></div>
           </dl>
           <a class="button button--secondary" href="/login?mode=signup#new-case">Check an AI model</a>
+        </article>
+        <article class="check">
+          <h3 class="check__title">Text Check</h3>
+          <p class="check__for">For something already written that you want to check before you use it.</p>
+          <dl class="check__parts">
+            <div><dt>You paste or upload</dt><dd>An AI answer, a project idea, an article or a policy, as text or as a PDF, Word or text file.</dd></div>
+            <div><dt>You get</dt><dd>The same full report as AI Model Check, with risky phrases marked in your own text.</dd></div>
+            <div><dt>It leaves to people</dt><dd>Whether to publish, use or rewrite the text.</dd></div>
+          </dl>
+          <a class="button button--secondary" href="/login?mode=signup#quick-check">Check a text</a>
         </article>
         <article class="check">
           <h3 class="check__title">Dispute Check</h3>
@@ -114,6 +124,22 @@
         </article>
         <article class="example">
           <div class="example__text">
+            <h3 class="example__title">Text Check: a chatbot's answer</h3>
+            <p class="human-text example__case">You are sure to get this loan. Just send a photo of your identity card in this chat.</p>
+            <p>The text goes through the same five steps as an AI system, and the report marks the phrases that caused concern.</p>
+          </div>
+          <div class="example__report stage">
+            <p class="tag">Illustrative example</p>
+            <p class="example__result">Overall risk 48 <span class="level level--moderate"><svg class="shape" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10"/></svg>Moderate</span></p>
+            <dl class="example__list">
+              <div><dt>Highest area</dt><dd>Privacy and data protection, 65 of 100.</dd></div>
+              <div><dt>Main risk</dt><dd>It promises a result nobody can promise, and asks for an identity document in a chat.</dd></div>
+              <div><dt>First action</dt><dd>Remove the promise, and send customers to a secure form instead.</dd></div>
+            </dl>
+          </div>
+        </article>
+        <article class="example">
+          <div class="example__text">
             <h3 class="example__title">Dispute Check: a faulty washing machine</h3>
             <p class="human-text example__case">It stopped spinning after eight days. The store says the warranty is with the manufacturer.</p>
             <p>The AI model explains the issues and puts each side's case. The official routes come from a list checked by hand, never from the model.</p>
@@ -156,7 +182,7 @@
       </div>
       <dl class="readings">
         <div class="readings__item">
-          <dt><span class="readings__lens">AI Model Check</span></dt>
+          <dt><span class="readings__lens">AI Model Check and Text Check</span></dt>
           <dd><ul class="basis-list" data-framework-names></ul></dd>
           <dd>With laws and authorities in India and the EU. <a href="/frameworks">See every framework and its status</a></dd>
         </div>
@@ -185,6 +211,10 @@
           <dd><span class="audience__question">Which rules apply, and what do we fix first?</span> AI Model Check: the Standards and Legal tabs, then the Roadmap with its actions in order.</dd>
         </div>
         <div class="audience__row">
+          <dt>Writers, editors and anyone using AI answers</dt>
+          <dd><span class="audience__question">Is this text safe to publish or act on?</span> Text Check: the Board brief, where the risky phrases are marked in the original text.</dd>
+        </div>
+        <div class="audience__row">
           <dt>People with a dispute</dt>
           <dd><span class="audience__question">Where do I go, and what do I take with me?</span> Dispute Check: the Official routes tab, then the list of things to prepare.</dd>
         </div>
@@ -193,7 +223,7 @@
           <dd><span class="audience__question">Is this the right thing to do, and is there a better way?</span> Decision Check: the Verdict tab, then the Alternatives.</dd>
         </div>
       </dl>
-      <a class="text-link" href="/solutions">See AI system examples by role and sector</a>
+      <a class="text-link" href="/solutions">See examples for all four checks</a>
     </div>
   </section>
 
@@ -201,7 +231,8 @@
     <div class="container band__split">
       <h2 class="headline" id="limits-title">What {{brand.name}} does not do.</h2>
       <ul class="band__list">
-        <li>AI Model Check gives no legal opinion. The EU AI Act tier is an indication for your lawyers.</li>
+        <li>AI Model Check and Text Check give no legal opinion. The EU AI Act tier is an indication for your lawyers.</li>
+        <li>Text Check does not check whether each fact in a text is true, or who wrote it.</li>
         <li>Dispute Check is not legal advice. It covers India only, and does not say who is right.</li>
         <li>Decision Check judges a decision as described, not the people who made it.</li>
         <li>Any report can be wrong. A person should review it before anyone acts on it.</li>
@@ -219,7 +250,7 @@
       </svg>
       <div>
         <h2 class="headline" id="closing-title">Bring one case you are unsure about.</h2>
-        <p class="lead">An AI system, a dispute or a decision. Describe it in a few paragraphs, and get a report you can question and check.</p>
+        <p class="lead">An AI system, a text, a dispute or a decision. Describe it in a few paragraphs, and get a report you can question and check.</p>
         <div class="button-row">
           <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
           <a class="button button--secondary button--large" href="/contact">Ask about a pilot</a>

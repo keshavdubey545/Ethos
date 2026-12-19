@@ -236,6 +236,12 @@
           <h1 id="quick-heading" class="view__title" tabindex="-1">Text Check</h1>
           <p class="view__intro">Check a piece of writing for ethical, governance and legal risk, without filling in a full case. Paste the text or upload a document: an AI answer, a project idea, an article or a policy.</p>
         </div>
+        <div class="menu-wrap menu-wrap--below">
+          <button type="button" class="button button--secondary" data-text-sample-button aria-expanded="false" aria-controls="text-sample-menu">Load a sample case</button>
+          <div class="popover" id="text-sample-menu" data-text-sample-menu hidden>
+            <p class="popover__note">Illustrative examples. The people and organisations are invented.</p>
+          </div>
+        </div>
       </header>
       {{> input-notices}}
       <form class="panel form" id="quick-form" novalidate>

@@ -150,6 +150,8 @@ export function createApp(options = {}) {
   serveFonts(app);
   // The browser reads framework facts from the same file as the server, so they live in one place.
   app.get("/config/frameworks.js", (req, res) => res.type("text/javascript").sendFile(path.join(rootDir, "config", "frameworks.js")));
+  app.get("/config/disputes.js", (req, res) => res.type("text/javascript").sendFile(path.join(rootDir, "config", "disputes.js")));
+  app.get("/config/crimes.js", (req, res) => res.type("text/javascript").sendFile(path.join(rootDir, "config", "crimes.js")));
   app.get("/config/laws.js", (req, res) => res.type("text/javascript").sendFile(path.join(rootDir, "config", "laws.js")));
   // Browsers keep a copy but ask every time whether it changed (the ETag answers "not modified"),
   // so a new deploy shows at once on every device instead of after a cache hour runs out.

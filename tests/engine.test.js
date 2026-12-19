@@ -3,6 +3,8 @@
 import { describe, it, expect } from "vitest";
 import { SYSTEM_INSTRUCTION } from "../server/services/prompts.js";
 import { MOCK_NOTICES } from "../server/services/llm.js";
+import { CONTENT_TYPES } from "../server/services/validators.js";
+import { textSamples } from "../public/js/textSamples.js";
 import {
   fullCase,
   goodLayerReply,
@@ -233,5 +235,18 @@ describe("Schemas sent to the model", () => {
     expect(validateLayer(3, JSON.stringify(reply), new Set()).error).toBeTruthy();
     reply.oecd = NAMES.oecd.map(entry);
     expect(validateLayer(3, JSON.stringify(reply), new Set()).value).toBeTruthy();
+  });
+});
+
+describe("Text Check samples", () => {
+  it("has one sample for each kind of text, and each gives a complete report with its domain and five scores", async () => {
+    expect(textSamples.map((sample) => sample.case.contentType).sort()).toEqual(Object.keys(CONTENT_TYPES).sort());
+    const agent = await signedInAgent(makeTestApp());
+    for (const sample of textSamples) {
+      const result = await analyse(agent, { mode: "quick", ...sample.case });
+      expect(result.status, sample.id).toBe("complete");
+      expect(result.report.case.domain, sample.id).toBe(sample.case.domain);
+      expect(result.report.axes, sample.id).toHaveLength(5);
+    }
   });
 });

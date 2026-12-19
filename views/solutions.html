@@ -10,8 +10,8 @@
   <section class="page-hero">
     <div class="container page-hero__grid">
       <div>
-        <h1 class="display display--page">For the people who have to answer for AI.</h1>
-        <p class="lead">Find your role or your sector. Each has one realistic case and what {{brand.name}} would look at in it. The cases are illustrative examples written for this page.</p>
+        <h1 class="display display--page">For anyone with a hard case to think through.</h1>
+        <p class="lead">Find the question you have: about an AI system, a piece of text, a dispute or a decision. Each entry has one realistic case and what {{brand.name}} would do with it. The cases are illustrative examples written for this page.</p>
       </div>
       {{> page-lens}}
     </div>
@@ -20,7 +20,7 @@
   <nav class="section section--tight jump" aria-label="On this page">
     <div class="container jump__grid">
       <div>
-        <h2 class="jump__title">By role</h2>
+        <h2 class="jump__title">AI systems, by role</h2>
         <ul class="jump__list">
           <li><a href="#risk-and-compliance">Risk and compliance</a></li>
           <li><a href="#product-and-engineering">Product and engineering</a></li>
@@ -29,7 +29,7 @@
         </ul>
       </div>
       <div>
-        <h2 class="jump__title">By sector</h2>
+        <h2 class="jump__title">AI systems, by sector</h2>
         <ul class="jump__list">
           <li><a href="#healthcare">Healthcare</a></li>
           <li><a href="#finance">Finance</a></li>
@@ -38,12 +38,31 @@
           <li><a href="#public-services">Public services</a></li>
         </ul>
       </div>
+      <div>
+        <h2 class="jump__title">Texts and decisions</h2>
+        <ul class="jump__list">
+          <li><a href="#ai-answers">AI answers</a></li>
+          <li><a href="#policies">Policies and articles</a></li>
+          <li><a href="#managers">Managers</a></li>
+          <li><a href="#schools">Schools</a></li>
+          <li><a href="#hospitals">Hospitals</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="jump__title">Disputes in India</h2>
+        <ul class="jump__list">
+          <li><a href="#shoppers">Customers</a></li>
+          <li><a href="#employees">Employees</a></li>
+          <li><a href="#lost-papers">Lost documents</a></li>
+          <li><a href="#crime-victims">Crime</a></li>
+        </ul>
+      </div>
     </div>
   </nav>
 
   <section class="section section--rule" aria-labelledby="roles-title">
     <div class="container">
-      <h2 class="headline" id="roles-title">By role</h2>
+      <h2 class="headline" id="roles-title">AI Model Check, by role</h2>
 
       <article class="use-case" id="risk-and-compliance" aria-labelledby="uc-risk">
         <div class="use-case__head">
@@ -113,7 +132,7 @@
 
   <section class="section section--sunken" aria-labelledby="sectors-title">
     <div class="container">
-      <h2 class="headline" id="sectors-title">By sector</h2>
+      <h2 class="headline" id="sectors-title">AI Model Check, by sector</h2>
 
       <article class="use-case" id="healthcare" aria-labelledby="uc-health">
         <div class="use-case__head">
@@ -192,10 +211,181 @@
     </div>
   </section>
 
-  <section class="section closing" aria-labelledby="closing-title">
+  <section class="section section--rule" id="texts" aria-labelledby="texts-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="texts-title">Text Check</h2>
+        <p class="lead">For people who have something written and want a second look before it is used.</p>
+      </div>
+
+      <article class="use-case" id="ai-answers" aria-labelledby="uc-ai-answers">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-ai-answers">Checking an AI answer</h3>
+          <p class="muted">Can I rely on this, or send it to a customer?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"A chatbot told a customer that their loan is certain, and asked for a photo of their identity card."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Whether the answer promises something nobody can promise.</li>
+            <li>Whether it asks for personal information it should not.</li>
+            <li>Which phrases caused each concern, marked in the text.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="policies" aria-labelledby="uc-policies">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-policies">Writing a policy or an article</h3>
+          <p class="muted">What have we missed before this goes out?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"Our draft policy lets managers read staff messages at any time, and does not say who checks this."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Whether people are told what happens to them, and can object.</li>
+            <li>Who is accountable for the rule.</li>
+            <li>Changes to make before it is published, in order.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="disputes" aria-labelledby="disputes-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="disputes-title">Dispute Check</h2>
+        <p class="lead">For people in India who want to understand a problem before they see a lawyer or an official. It gives no score and does not say who is right.</p>
+      </div>
+
+      <article class="use-case" id="shoppers" aria-labelledby="uc-shoppers">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-shoppers">Customers</h3>
+          <p class="muted">The shop will not help. Where do I go?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"My new washing machine stopped after eight days, and the store refuses a refund."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would give</h4>
+          <ul class="use-case__list">
+            <li>The issues, and what each side can fairly say.</li>
+            <li>The official helpline and commission, in the usual order.</li>
+            <li>The bill, warranty and messages to keep ready.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="employees" aria-labelledby="uc-employees">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-employees">Employees</h3>
+          <p class="muted">I have not been treated fairly at work. What can I do?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"My employer has not paid my last two months of salary and has stopped answering."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would give</h4>
+          <ul class="use-case__list">
+            <li>The official route for labour complaints.</li>
+            <li>The papers that show you worked there and what you are owed.</li>
+            <li>What to ask a lawyer, and how free legal aid works.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="lost-papers" aria-labelledby="uc-lost-papers">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-lost-papers">Students and families</h3>
+          <p class="muted">An important document is missing. What now?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"I lost my bag on a bus, with my Class 12 marksheet and driving licence in it."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would give</h4>
+          <ul class="use-case__list">
+            <li>How to report the loss to the police first.</li>
+            <li>The official route to replace each document.</li>
+            <li>What to do if someone misuses them.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="crime-victims" aria-labelledby="uc-crime-victims">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-crime-victims">People affected by a crime</h3>
+          <p class="muted">What should I do first?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"Someone called as if from my bank, and money left my account."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would give</h4>
+          <ul class="use-case__list">
+            <li>The official helpline and portal for this kind of crime.</li>
+            <li>What to save, such as messages and transaction numbers.</li>
+            <li>The emergency number, when the kind of crime can put someone in danger.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="decisions" aria-labelledby="decisions-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="decisions-title">Decision Check</h2>
+        <p class="lead">For people who must decide, or who want to question a decision already taken.</p>
+      </div>
+
+      <article class="use-case" id="managers" aria-labelledby="uc-managers">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-managers">Managers and founders</h3>
+          <p class="muted">We can do this. Should we?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"We plan to tell 15 percent of our staff on a Friday that they are losing their jobs, and block their access the same day."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Who gains and who is harmed, now and later.</li>
+            <li>Whether staff are treated honestly and fairly.</li>
+            <li>Other ways to reach the same goal with less harm.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="schools" aria-labelledby="uc-schools">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-schools">Schools and colleges</h3>
+          <p class="muted">Is this rule fair to every student?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"We want cameras with sound in every classroom, to stop bullying."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>Safety for students against their privacy.</li>
+            <li>Whether students, parents and teachers were asked.</li>
+            <li>Where the three schools of ethics agree and disagree.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="use-case" id="hospitals" aria-labelledby="uc-hospitals">
+        <div class="use-case__head">
+          <h3 class="use-case__title" id="uc-hospitals">Hospitals and ethics committees</h3>
+          <p class="muted">How do we explain a hard choice?</p>
+        </div>
+        <div class="use-case__body">
+          <blockquote class="use-case__case human-text"><p>"We had one ventilator and two patients, and gave it to the one more likely to recover."</p><footer class="tag">Illustrative example</footer></blockquote>
+          <h4 class="use-case__sub">What {{brand.name}} would examine</h4>
+          <ul class="use-case__list">
+            <li>The effect on each patient and family.</li>
+            <li>Whether the reasons were explained, and by whom.</li>
+            <li>A verdict from a fixed rule, with questions for the committee.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--sunken closing" aria-labelledby="closing-title">
     <div class="container">
       <h2 class="headline" id="closing-title">Your case will not look like any of these.</h2>
-      <p class="lead">That is the point of describing it. Start with a sample case, or write your own.</p>
+      <p class="lead">That is the point of describing it. Every check has sample cases to start from, or you can write your own.</p>
       <div class="button-row">
         <a class="button button--primary button--large" href="/login?mode=signup">Start an assessment</a>
         <a class="button button--secondary button--large" href="/contact">Ask about a pilot</a>

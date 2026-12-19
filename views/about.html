@@ -11,7 +11,7 @@
     <div class="container page-hero__grid">
       <div>
         <h1 class="display display--page">Why {{brand.name}} exists.</h1>
-        <p class="lead">Organisations are putting AI into decisions about people faster than they can explain those decisions. {{brand.name}} is a first, honest step towards closing that gap.</p>
+        <p class="lead">Hard choices are often made quickly and explained poorly, whether by an AI system, a company or a person. {{brand.name}} helps people slow down, see who is affected and check the reasons.</p>
       </div>
       {{> page-lens}}
     </div>
@@ -22,7 +22,21 @@
       <div class="split__lead"><h2 class="headline" id="problem-title">The problem.</h2></div>
       <div class="split__body prose">
         <p>Ethics reviews of AI systems are slow and depend on who happens to be in the room. Governance frameworks are long, they overlap, and they change. Teams that want to do the right thing often do not know where to start, and the people who sign off on a system rarely see the reasoning behind it.</p>
+        <p>The same gap appears outside AI. People share text from an AI tool without knowing what is risky in it. Someone with a dispute in India may not know which office to go to, or what to take along. Managers, schools and hospitals make decisions that affect many people without setting out who gains and who is harmed.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="checks-title">
+    <div class="container">
+      <h2 class="headline" id="checks-title">Four checks for that gap.</h2>
+      <dl class="audience">
+        <div class="audience__row"><dt>AI Model Check</dt><dd>Reviews an AI system against ethics, governance frameworks and laws, and gives a risk score and a plan.</dd></div>
+        <div class="audience__row"><dt>Text Check</dt><dd>Gives the same review for a piece of writing, such as an AI answer, an article or a policy.</dd></div>
+        <div class="audience__row"><dt>Dispute Check</dt><dd>Explains a dispute, crime or loss in India, puts both sides' case, and lists the official places to go.</dd></div>
+        <div class="audience__row"><dt>Decision Check</dt><dd>Looks at a decision made by people: its consequences, three ethical views, better options and a verdict.</dd></div>
+      </dl>
+      <p><a href="/platform">See how each check works</a></p>
     </div>
   </section>
 
@@ -30,10 +44,10 @@
     <div class="container">
       <h2 class="headline" id="principles-title">Principles.</h2>
       <dl class="audience">
-        <div class="audience__row"><dt>Show the source</dt><dd>Every finding that relies on a framework links to the passage behind it, and every passage links to the official text.</dd></div>
-        <div class="audience__row"><dt>Indicate, do not decide</dt><dd>{{brand.name}} gives an indication for people to review. It does not give legal opinions or verdicts.</dd></div>
-        <div class="audience__row"><dt>Say what is missing</dt><dd>A case that is silent on a point is marked "not stated", not assumed to be fine. The Trust page lists what the product does not have yet.</dd></div>
-        <div class="audience__row"><dt>Keep facts out of the model</dt><dd>Framework names, statuses and dates come from a file checked by hand, never from the AI model's memory.</dd></div>
+        <div class="audience__row"><dt>Show the source</dt><dd>A finding that relies on a source links to the passage behind it. Official routes link to the official page where there is one.</dd></div>
+        <div class="audience__row"><dt>Indicate, do not decide</dt><dd>{{brand.name}} gives an indication for people to review. It gives no legal opinions and never says who is right in a dispute. Decision Check does give an ethical verdict, from a fixed rule printed on the report, for people to question.</dd></div>
+        <div class="audience__row"><dt>Say what is missing</dt><dd>When a case is silent on a point, the report says so or asks about it. The Trust page lists what the product does not have yet.</dd></div>
+        <div class="audience__row"><dt>Keep facts out of the model</dt><dd>Names of frameworks, laws, helplines and forums, with their dates and links, come from lists checked by hand, never from the AI model's memory.</dd></div>
       </dl>
     </div>
   </section>
@@ -42,7 +56,9 @@
     <div class="container split">
       <div class="split__lead"><h2 class="headline" id="method-title">The method.</h2></div>
       <div class="split__body prose">
-        <p>{{brand.name}} looks up passages from its knowledge base before the AI model reads a case. The model then works in five steps: ethical theories, operational standards, governance principles, a legal perspective for India and the EU, and a synthesis. {{brand.name}} checks every answer against a schema, removes citations it cannot trace, and works out the scores itself.</p>
+        <p>{{brand.name}} looks up passages from its knowledge base before the AI model reads a case, in every check.</p>
+        <p>An AI system or a text goes through five steps: ethical theories, operational standards, governance principles, a legal perspective for India and the EU, and a synthesis. A dispute or a decision takes one step with its own rules: a dispute is explained without weighing the sides, and a decision is tested against its consequences and three schools of ethics.</p>
+        <p>{{brand.name}} then checks the answer against a fixed format, removes citations it cannot trace, and works out the overall score, the risk level and any verdict itself.</p>
         <p><a href="/about/technology">See how the engine works, stage by stage</a></p>
       </div>
     </div>
@@ -67,7 +83,7 @@
         <p class="band__text">What we would work on next, in the order pilots ask for it:</p>
         <ul class="band__list">
           <li>Team workspaces and single sign-on.</li>
-          <li>More sources: national laws and sector rules.</li>
+          <li>A lawyer's review of Dispute Check, and more laws and sector rules.</li>
           <li>Testing the scores against reviews by human experts.</li>
           <li>An independent security audit.</li>
         </ul>

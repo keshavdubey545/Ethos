@@ -1,7 +1,9 @@
-// /frameworks: the EU AI Act timeline, the six frameworks, the laws in the legal perspective and
-// the three schools of ethics, drawn from config/frameworks.js and config/laws.js so the facts live in one place.
+// /frameworks: the EU AI Act timeline, the six frameworks, the laws in the legal perspective, the three
+// schools of ethics and the Dispute Check routes, drawn from the files in config/ so the facts live in one place.
 import { frameworks, getFramework, theories } from "/config/frameworks.js";
 import { authorities, laws } from "/config/laws.js";
+import { CHECKED_ON, disputeTypes } from "/config/disputes.js";
+import { CRIMES_CHECKED_ON, crimeCategories, crimeLaws, crimeRoutes } from "/config/crimes.js";
 import { lenses } from "./data/lens.js";
 import { clear, el, formatDate } from "./dom.js";
 
@@ -152,6 +154,41 @@ function lawEntry(law) {
   );
 }
 
+// One official route: a link to its page, or plain text when it has none (such as writing to the seller).
+function routeItem(route) {
+  if (!route.url) return el("li", {}, route.name);
+  return el("li", {}, el("a", { href: route.url, target: "_blank", rel: "noopener" }, route.name, el("span", { class: "visually-hidden" }, " (opens in a new tab)")));
+}
+
+// One kind of dispute: its official routes, the laws those pages name, and for crime every kind of crime.
+function disputeEntry(type) {
+  const isCrime = type.id === "crime";
+  const routes = isCrime ? [...new Map([...type.routes, ...crimeRoutes].map((route) => [route.id, route])).values()] : type.routes;
+  const lawsNamed = isCrime ? [...type.laws, ...crimeLaws] : type.laws;
+  const kinds = crimeCategories.filter((category) => category.id !== "other").map((category) => el("li", {}, category.name));
+  return el(
+    "article",
+    { class: "framework", id: `dispute-${type.id}`, "aria-labelledby": `dispute-${type.id}-title` },
+    el(
+      "div",
+      { class: "framework__head" },
+      el("h3", { class: "framework__title", id: `dispute-${type.id}-title` }, type.name),
+      el("p", { class: "muted" }, type.description),
+      el("p", { class: "muted" }, isCrime ? `Checked ${formatDate(CHECKED_ON)}; kinds of crime and their routes, ${formatDate(CRIMES_CHECKED_ON)}` : `Checked ${formatDate(CHECKED_ON)}`),
+    ),
+    el(
+      "div",
+      { class: "framework__body" },
+      isCrime ? el("h4", { class: "framework__sub" }, "Kinds of crime and loss") : null,
+      isCrime ? el("ul", { class: "framework__parts" }, kinds) : null,
+      el("h4", { class: "framework__sub" }, "Official routes"),
+      el("ul", { class: "route-list" }, routes.map(routeItem)),
+      lawsNamed.length ? el("h4", { class: "framework__sub" }, "Laws named on those pages") : null,
+      lawsNamed.length ? el("ul", { class: "framework__parts" }, lawsNamed.map((law) => el("li", {}, law.name))) : null,
+    ),
+  );
+}
+
 // The three schools of ethics, each with its question and reference links.
 function drawTheories(list) {
   for (const theory of theories) {
@@ -248,4 +285,5 @@ drawTimeline(document.querySelector("[data-timeline]"));
 frameworks.forEach((framework) => document.querySelector("[data-framework-list]").append(frameworkEntry(framework)));
 laws.forEach((law) => document.querySelector("[data-law-list]").append(lawEntry(law)));
 drawTheories(document.querySelector("[data-theory-list]"));
+disputeTypes.forEach((type) => document.querySelector("[data-dispute-list]").append(disputeEntry(type)));
 initExplorer(document.querySelector("[data-explorer]"));

@@ -10,7 +10,21 @@
   <section class="page-hero">
     <div class="container">
       <h1 class="display display--page">What {{brand.name}} is based on.</h1>
-      <p class="lead">Six governance frameworks and three schools of ethics. Names, statuses, dates and links come from one file that {{brand.name}} keeps by hand, and each shows the date it was last checked. The AI model never supplies these facts.</p>
+      <p class="lead">Governance frameworks, laws, schools of ethics and official Indian routes. Names, statuses, dates and links come from lists that {{brand.name}} keeps by hand, and each shows the date it was last checked. The AI model never supplies these facts.</p>
+    </div>
+  </section>
+
+  <section class="section section--rule" aria-labelledby="which-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="which-title">Which check uses what.</h2>
+      </div>
+      <dl class="audience">
+        <div class="audience__row"><dt>AI Model Check</dt><dd>The <a href="#frameworks-title">six governance frameworks</a>, the <a href="#laws-title">laws in India and the EU</a>, and the <a href="#theories-title">three schools of ethics</a>.</dd></div>
+        <div class="audience__row"><dt>Text Check</dt><dd>The same frameworks, laws and schools as AI Model Check, applied to a piece of writing.</dd></div>
+        <div class="audience__row"><dt>Dispute Check</dt><dd>The <a href="#dispute-basis">official routes and laws</a> for eight kinds of dispute in India. No frameworks and no score.</dd></div>
+        <div class="audience__row"><dt>Decision Check</dt><dd>The <a href="#theories-title">three schools of ethics</a> and <a href="#decision-basis">five areas of ethical risk</a>.</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -59,7 +73,7 @@
     <div class="container">
       <div class="section-head">
         <h2 class="headline" id="laws-title">Laws in the legal perspective</h2>
-        <p class="lead">Each report says how relevant these Indian and EU laws seem, and which authorities they involve. It is an indication for your lawyers, not legal advice.</p>
+        <p class="lead">Each AI Model Check and Text Check report says how relevant these Indian and EU laws seem, and which authorities they involve. It is an indication for your lawyers, not legal advice.</p>
       </div>
       <div class="framework-list" data-law-list></div>
       <noscript><p>Turn on JavaScript to see the list of laws.</p></noscript>
@@ -70,9 +84,37 @@
     <div class="container">
       <div class="section-head">
         <h2 class="headline" id="theories-title">Three schools of ethics</h2>
-        <p class="lead">Each school asks a different question of the same case. The report scores the case under all three.</p>
+        <p class="lead">Each school asks a different question of the same case. AI Model Check, Text Check and Decision Check all use them.</p>
       </div>
       <dl class="readings readings--theories" data-theory-list></dl>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="dispute-basis" aria-labelledby="dispute-basis-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="dispute-basis-title">Official routes in Dispute Check</h2>
+        <p class="lead">The places a report can send you, for each kind of dispute in India. The AI model can only pick from this list. Official rules change, so confirm them on the linked page.</p>
+      </div>
+      <div class="framework-list" data-dispute-list></div>
+      <noscript><p>Turn on JavaScript to see the list of routes.</p></noscript>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="decision-basis" aria-labelledby="decision-basis-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="decision-basis-title">Five areas in Decision Check</h2>
+        <p class="lead">Each is scored from 0 to 100, where a higher score means more ethical risk. {{brand.name}} chose these areas; they are not quoted from a standard.</p>
+      </div>
+      <dl class="audience">
+        <div class="audience__row"><dt>Harm to people</dt><dd>Who could be hurt, how badly, and whether it can be put right.</dd></div>
+        <div class="audience__row"><dt>Fairness</dt><dd>Whether the gains and losses are shared fairly, and similar people are treated alike.</dd></div>
+        <div class="audience__row"><dt>Honesty and openness</dt><dd>Whether people are told the truth, in time.</dd></div>
+        <div class="audience__row"><dt>Respect for choice and dignity</dt><dd>Whether people have a say and are treated with respect.</dd></div>
+        <div class="audience__row"><dt>Accountability</dt><dd>Whether someone answers for the decision and it can be questioned.</dd></div>
+      </dl>
+      <p class="muted">{{decision.rule}}</p>
     </div>
   </section>
 </main>

@@ -177,6 +177,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - The same case gave different scores on each run, because the model chose every number from 0 to 100 afresh. The model now follows a written score guide, and an unchanged case reuses the person's earlier live result and says so. 5 new tests; 139 of 139 pass.
 - Live Gemini run with the score guide: NOT RUN.
 
+## All four checks on the public pages, and Text Check samples (19 Dec 2026)
+
+- Home, Platform, Solutions, Frameworks, Trust, About and the other public pages now explain all four checks, not mainly AI Model Check. Statements that were out of date were corrected (what the knowledge base holds, the request size limit, who sets the scores).
+- Text Check has "Load a sample case" with four invented texts. 141 of 141 tests pass. The samples were tried in the browser with the basic rules; live Gemini: NOT RUN.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

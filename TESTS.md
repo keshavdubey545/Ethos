@@ -6,7 +6,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 
 ## Last run
 
-19 Dec 2026, Node 26.13.1, Windows 11: **139 of 139 passed** in 14 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case, sample cases, Decision Check and retries for an overloaded model).
+19 Dec 2026, Node 26.13.1, Windows 11: **141 of 141 passed** in 14 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case, sample cases, Decision Check and retries for an overloaded model).
 
 | # | Test | File | Result |
 |---|---|---|---|
@@ -35,7 +35,9 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 | - | Every public page: no unfilled values, one h1, no inline scripts or style attributes, no banned words; example and draft labels; Gemini notice for both tiers | `foundation.test.js` | Pass |
 | - | Portfolio summary: own finished reports only, counts by level, weakest area, empty state, needs a session | `reports.test.js` | Pass |
 | - | Header: signed out shows Sign in and the sign-up button; signed in shows only Open workspace | `foundation.test.js`, `accounts.test.js` | Pass |
-| - | Home page: three checks with equal parts and links, route names from `config/disputes.js`, example score and verdict follow the real rules | `foundation.test.js` | Pass |
+| - | Every page in the main menu names all four checks, and `/frameworks` prints the verdict rule the code applies | `foundation.test.js` | Pass |
+| - | Text Check has one sample for each kind of text, and each gives a complete report | `engine.test.js` | Pass |
+| - | Home page: four checks with equal parts and links, route names from `config/disputes.js`, example score and verdict follow the real rules | `foundation.test.js` | Pass |
 | - | Follow one case, explorer and Try it markup present on their pages | `foundation.test.js` | Pass |
 | - | Contact form stores, trap field drops, limits checked | `contact.test.js` | Pass |
 | - | Schemas sent to the model have no list lengths, ranges or long enum names, keep the same fields; the full check still rejects an invented principle name | `engine.test.js` | Pass |

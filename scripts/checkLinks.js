@@ -43,6 +43,12 @@ function idsIn(html) {
   return new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 }
 
+// The name of every workspace view.
+function workspaceViews() {
+  const html = fs.readFileSync(path.join(rootDir, "views", "app.html"), "utf8");
+  return new Set([...html.matchAll(/\sdata-view="([^"]+)"/g)].map((m) => m[1]));
+}
+
 // Links that scripts draw into pages, read from the files they come from.
 function scriptLinks() {
   const links = [];
@@ -87,7 +93,9 @@ async function checkInternal(base, href, pageIds) {
     if (res.status >= 400) return { status: res.status, result: "broken" };
     // /login and /app answer with a page or a redirect; both are fine for a visitor.
     if (!anchor) return { status: res.status, result: "ok" };
-    ids = idsIn(await res.text());
+    const html = await res.text();
+    // "/login#dispute-check" opens that workspace view after sign-in, so look for the view in app.html.
+    ids = target.startsWith("/login") ? workspaceViews() : idsIn(html);
   }
   if (anchor && !ids.has(anchor)) return { status: "missing #" + anchor, result: "broken" };
   return { status: 200, result: "ok" };

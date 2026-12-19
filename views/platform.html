@@ -12,17 +12,51 @@
     <div class="container page-hero__grid">
       <div>
         <h1 class="display display--page">One case in. One report you can check.</h1>
-        <p class="lead">This page explains AI Model Check and Text Check. You describe an AI system or paste a piece of text. {{brand.name}} reads it in five steps against its sources, scores the risk, and gives you a plan. A person still makes the decision.</p>
+        <p class="lead">{{brand.name}} has four checks: for an AI system, a piece of text, a dispute in India and a decision made by people. This page shows how each one works, from what you enter to what you get. A person still makes the decision.</p>
       </div>
       {{> page-lens}}
     </div>
   </section>
 
-  <section class="section section--rule" aria-labelledby="layers-title">
+  <nav class="section section--tight jump" aria-label="On this page">
+    <div class="container">
+      <ul class="jump__list jump__list--row">
+        <li><a href="#compare">The four checks compared</a></li>
+        <li><a href="#ai-model-check">AI Model Check</a></li>
+        <li><a href="#text-check">Text Check</a></li>
+        <li><a href="#dispute-check">Dispute Check</a></li>
+        <li><a href="#decision-check">Decision Check</a></li>
+        <li><a href="#shared">What they share</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="section section--rule" id="compare" aria-labelledby="compare-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="layers-title">Five steps, each with its own sources.</h2>
-        <p class="lead">Each step reads only the sources it needs. The last step brings the first four together. {{brand.name}} works out every score itself from the checked answers; the AI model never sets a number directly.</p>
+        <h2 class="headline" id="compare-title">The four checks compared.</h2>
+        <p class="lead">They share one library and one workspace, but each answers a different question in a different way.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table data-table--compare">
+          <caption class="visually-hidden">What each check asks, judges on and returns</caption>
+          <thead><tr><th scope="col">Check</th><th scope="col">The question</th><th scope="col">What it judges on</th><th scope="col">What you get</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AI Model Check</th><td>Is this AI system safe and fair to use?</td><td>Three schools of ethics, six governance frameworks, and laws in India and the EU</td><td>A risk score from 0 to 100, the main risks and an action plan</td></tr>
+            <tr><th scope="row">Text Check</th><td>Is this text safe to publish or rely on?</td><td>The same as AI Model Check</td><td>The same report, with risky phrases marked in the text</td></tr>
+            <tr><th scope="row">Dispute Check</th><td>What can I do about this problem in India?</td><td>It does not judge. It explains the case and lists official routes</td><td>Each side's case, where to go and what to prepare. No score</td></tr>
+            <tr><th scope="row">Decision Check</th><td>Is this decision by people ethical?</td><td>Likely consequences, three schools of ethics and five areas of ethical risk</td><td>A score, better options, and a verdict from a fixed rule</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="ai-model-check" aria-labelledby="layers-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="layers-title">AI Model Check: five steps, each with its own sources.</h2>
+        <p class="lead">You fill in four short steps about the system, or load a sample case. Each step of the analysis reads only the sources it needs, and the last brings the first four together. The AI model scores five areas with a written guide; {{brand.name}} works out the overall score and the risk level from them.</p>
       </div>
       <ol class="layers">
         <li class="layers__item">
@@ -79,7 +113,7 @@
         <li class="follow__step">
           <div class="follow__text">
             <h3 class="follow__title"><span class="follow__num">3</span> Five risk scores</h3>
-            <p>The model answers fixed questions with those passages in view. {{brand.name}} turns the checked answers into five scores and an overall score, and shows the highest single area beside it.</p>
+            <p>The model answers fixed questions with those passages in view. {{brand.name}} checks the five scores, works out the overall score, and shows the highest single area beside it.</p>
           </div>
           <div class="follow__visual stage" data-follow-visual="scores"></div>
         </li>
@@ -99,7 +133,7 @@
   <section class="section section--sunken" aria-labelledby="report-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="report-title">A guided look at the report.</h2>
+        <h2 class="headline" id="report-title">The report for an AI system or a text.</h2>
         <p class="lead">Seven tabs, from a one-page brief for the board to the detail behind every score.</p>
       </div>
       <div class="report-tour">
@@ -133,21 +167,142 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="inputs-title">
+  <section class="section section--rule" id="text-check" aria-labelledby="text-check-title">
     <div class="container">
       <div class="section-head">
-        <h2 class="headline" id="inputs-title">Two ways to start.</h2>
+        <h2 class="headline" id="text-check-title">Text Check: the same report, from any piece of writing.</h2>
+        <p class="lead">Use it when you have words and not a system: an answer from an AI tool, a project idea, an article or a policy.</p>
       </div>
+      <ol class="layers layers--four">
+        <li class="layers__item">
+          <h3 class="layers__title">Paste or upload</h3>
+          <p>Paste up to 15,000 characters, or upload a PDF, Word or text file of up to 5 MB. Four sample texts show what to expect.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Check the text</h3>
+          <p>The words from a file appear in the box first, so you can read and edit them. The file itself is not kept.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Run the five steps</h3>
+          <p>The text is read through the same five steps and the same sources as an AI system.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Read the report</h3>
+          <p>You get the same seven tabs. Phrases that caused a finding are marked in your text and linked to it.</p>
+        </li>
+      </ol>
       <div class="two-up">
         <div class="two-up__item">
-          <h3 class="two-up__title">AI Model Check</h3>
-          <p>Four short steps for a system you are planning or running: what it does, the model and its data, the people affected and the scale, then a review. Drafts save in your browser as you type, and three sample cases show what a complete one looks like.</p>
+          <h3 class="two-up__title">What it judges on</h3>
+          <p>Fairness, privacy, transparency, safety and accountability, each from 0 to 100, with the same scoring guide as AI Model Check.</p>
         </div>
         <div class="two-up__item">
-          <h3 class="two-up__title">Text Check</h3>
-          <p>Paste any text: an answer from an AI tool, a project idea, an article or a policy. {{brand.name}} reads it the same way and returns the same kind of report.</p>
+          <h3 class="two-up__title">What it does not do</h3>
+          <p>It does not check whether every fact in the text is true, and it does not detect who or what wrote it.</p>
+          <a class="button button--secondary" href="/login?mode=signup#quick-check">Check a text</a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="dispute-check" aria-labelledby="dispute-check-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="dispute-check-title">Dispute Check: your options, without taking sides.</h2>
+        <p class="lead">For a dispute, a crime or a loss in India: consumer, workplace, online, crime, insurance, government service, family and housing matters. It has no score.</p>
+      </div>
+      <ol class="layers layers--four">
+        <li class="layers__item">
+          <h3 class="layers__title">Say what happened</h3>
+          <p>Choose the kind of problem, then write what happened and what you want. For a crime or loss, choose from 21 named kinds, such as a lost marksheet or a theft.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Find the sources</h3>
+          <p>{{brand.name}} looks up its summaries of official Indian pages that are closest to your case.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Explain both sides</h3>
+          <p>The AI model sets out the issues and the strongest fair points of each side. A reply that predicts a winner or calls someone guilty is refused.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Add the official routes</h3>
+          <p>The AI model may only pick from {{brand.name}}'s checked list of helplines, portals and forums. It cannot add one.</p>
+        </li>
+      </ol>
+      <div class="two-up">
+        <div class="two-up__item">
+          <h3 class="two-up__title">What the report shows</h3>
+          <dl class="tab-list">
+            <div><dt>Overview</dt><dd>The issues in plain words, and each side's case.</dd></div>
+            <div><dt>Official routes</dt><dd>Where to go, in the usual order, with links, and fees or time limits where the official page gives them.</dd></div>
+            <div><dt>Prepare</dt><dd>Papers to collect, facts that are missing, and questions for a lawyer.</dd></div>
+          </dl>
+        </div>
+        <div class="two-up__item">
+          <h3 class="two-up__title">What it is based on</h3>
+          <p>Official Government of India pages, read and dated by hand. The names, numbers and links in a report come from that list, never from the AI model.</p>
+          <p>It is not legal advice. {{disputes.emergency}}</p>
+          <p><a href="/frameworks#dispute-basis">See every kind of dispute and its routes</a></p>
+          <a class="button button--secondary" href="/login?mode=signup#dispute-check">Check a dispute</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="decision-check" aria-labelledby="decision-check-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="decision-check-title">Decision Check: is this the right thing to do?</h2>
+        <p class="lead">For a decision by a person or an organisation, such as a manager, a hospital or a school, before or after it is taken.</p>
+      </div>
+      <ol class="layers layers--four">
+        <li class="layers__item">
+          <h3 class="layers__title">Describe the decision</h3>
+          <p>Write what was decided or is being considered, the reasons, and who it affects. Sample decisions show how.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Predict the consequences</h3>
+          <p>The AI model sets out the likely benefit or harm for each group, in the short and the long term.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Ask three schools</h3>
+          <p>Outcomes, duties, and character and care each support the decision, oppose it or are mixed, with a reason.</p>
+        </li>
+        <li class="layers__item">
+          <h3 class="layers__title">Work out the verdict</h3>
+          <p>The AI model scores five areas. {{brand.name}} averages them and applies a fixed rule, printed on the report.</p>
+        </li>
+      </ol>
+      <div class="two-up">
+        <div class="two-up__item">
+          <h3 class="two-up__title">What it judges on</h3>
+          <p>Five areas of ethical risk, each from 0 to 100: harm to people, fairness, honesty and openness, respect for choice and dignity, and accountability.</p>
+          <p>The report has tabs for the Verdict, Consequences, Theories and Alternatives.</p>
+        </div>
+        <div class="two-up__item">
+          <h3 class="two-up__title">How the verdict is decided</h3>
+          <dl class="tab-list">
+            <div><dt>Unethical</dt><dd>The overall risk is 50 or more, or at least two schools oppose the decision.</dd></div>
+            <div><dt>Ethical</dt><dd>The overall risk is below 25, no school opposes it and at least two support it.</dd></div>
+            <div><dt>Questionable</dt><dd>Everything in between.</dd></div>
+          </dl>
+          <a class="button button--secondary" href="/login?mode=signup#decision-check">Check a decision</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunken" id="shared" aria-labelledby="shared-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="headline" id="shared-title">What all four checks share.</h2>
+      </div>
+      <dl class="audience">
+        <div class="audience__row"><dt>One private library</dt><dd>Your newest 100 reports are kept in the Case Library, where only you can see them. Open, search, duplicate or delete any of them.</dd></div>
+        <div class="audience__row"><dt>The same case, the same result</dt><dd>Send an unchanged case again from the same account and {{brand.name}} reuses your earlier AI report and says so.</dd></div>
+        <div class="audience__row"><dt>A clear label when the AI is not available</dt><dd>Simple rules then write the report, marked as a basic report. The two kinds are never mixed.</dd></div>
+        <div class="audience__row"><dt>Export</dt><dd>Markdown, JSON or PDF, always with the limitations sentence.</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -168,9 +323,10 @@
     <div class="container band__split">
       <h2 class="headline" id="human-title">What a person still decides.</h2>
       <ul class="band__list">
-        <li>Whether the system should be built or used at all.</li>
+        <li>Whether a system should be built, a text published or a decision taken.</li>
         <li>Whether a finding is right for your organisation and its context.</li>
-        <li>The legal position. The EU AI Act tier is an indication for your lawyers, not a conclusion.</li>
+        <li>The legal position. A law, a tier or a route in a report is a starting point for a lawyer, not a conclusion.</li>
+        <li>Who is right in a dispute. {{brand.name}} never says.</li>
         <li>Which actions to take, and who owns them.</li>
       </ul>
       <a class="button button--accent" href="/login?mode=signup">Start an assessment</a>

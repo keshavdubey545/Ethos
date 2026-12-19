@@ -11,7 +11,7 @@
     <div class="container page-hero__grid">
       <div>
         <h1 class="display display--page">What happens to your information.</h1>
-        <p class="lead">This page describes what the software does today, and nothing more. Where something is missing, it says so.</p>
+        <p class="lead">This page covers all four checks: AI Model Check, Text Check, Dispute Check and Decision Check. It describes what the software does today, and says so where something is missing.</p>
       </div>
       {{> page-lens}}
     </div>
@@ -43,7 +43,7 @@
             <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How to remove it</th></tr></thead>
             <tbody>
               <tr><th scope="row">Your account: name, email, default domain, and a bcrypt hash of your password</th><td>To sign you in</td><td>No self-service deletion yet. Ask through the contact page.</td></tr>
-              <tr><th scope="row">Your reports: the case or text you entered, and the results</th><td>Your Case Library</td><td>Delete a report in the Case Library. Only the newest 100 reports per account are kept.</td></tr>
+              <tr><th scope="row">Your reports: the AI system, text, dispute or decision you entered, and the results</th><td>Your Case Library</td><td>Delete a report in the Case Library. Only the newest 100 reports per account are kept.</td></tr>
               <tr><th scope="row">Contact form messages: name, work email, company, message</th><td>To reply about a pilot</td><td>Ask through the contact page.</td></tr>
               <tr><th scope="row">A daily count of AI calls, with no content</th><td>To stay within the AI provider's limits</td><td>Not personal data.</td></tr>
             </tbody>
@@ -62,7 +62,8 @@
         <h2 class="headline" id="sent-title">Where case text is sent.</h2>
       </div>
       <div class="split__body prose">
-        <p>When an AI model is set up, the text of each case is sent to Google's Gemini API for analysis, and to turn it into numbers for searching the knowledge base. Nothing else is sent: not your name, not your email.</p>
+        <p>When an AI model is set up, the text of each case, whichever check you use, is sent to Google's Gemini API for analysis, and to turn it into numbers for searching the knowledge base. Your account name and email are not sent.</p>
+        <p>A dispute or a decision often involves other people. Leave out names, phone numbers, addresses, account numbers and medical details. Write "my employer" or "a neighbour" instead.</p>
         {{> data-notice}}
         <p>When no AI model is set up, or the daily AI limit is reached, nothing is sent. The report then comes from {{brand.name}}'s rule-based fallback on this server and says at the top that it is a basic report written by simple rules.</p>
         <p class="muted">The notice above was written from Google's Gemini API Additional Terms of Service (effective 23 March 2026), read on 15 December 2026. Google's terms decide how Google handles the text; check them before you rely on this summary.</p>
@@ -80,7 +81,7 @@
           <li>Passwords are stored only as bcrypt hashes. A wrong email and a wrong password give the same answer, so the sign-in form does not reveal who has an account.</li>
           <li>The session is a signed token in a cookie that page scripts cannot read, sent only to this site, and over HTTPS only in production. It lasts one day, or 30 days with "Remember me".</li>
           <li>Every report is checked against its owner. One account cannot read, change, export or delete another's reports.</li>
-          <li>Every input is checked on the server with the same limits as the forms. Requests that change data must be JSON, from this site, and under 50 KB.</li>
+          <li>Every input is checked on the server with the same limits as the forms. Requests that change data must be JSON, from this site, and under 100 KB, except an uploaded document, which may be up to 5 MB.</li>
           <li>A content security policy lets pages run scripts only from this site. Text you enter, model answers and knowledge-base passages are always shown as text, never run as code.</li>
           <li>Rate limits on sign-in failures, sign-ups, analyses, reads and the contact form. Addresses are held in memory for each limit's time window, not saved to the database.</li>
           <li>Case text is passed to the model inside a block marked as data, and the model is told to ignore any instruction inside it. This lowers the risk of hidden instructions; it cannot rule it out. Citations to passages the model was not given are removed.</li>
@@ -111,8 +112,10 @@
         <ul>
           <li>The AI model can be wrong, and can misread a passage it was given.</li>
           <li>Scores are estimates from the text you provide. A case that leaves things out gets a less reliable report.</li>
-          <li>The knowledge base holds {{brand.name}} summaries of seven sources. It does not include national laws, sector rules or court decisions.</li>
-          <li>The EU AI Act tier is an indication for legal review, not a legal conclusion.</li>
+          <li>The knowledge base holds {{brand.name}} summaries, not official text. It covers the frameworks on the Frameworks page, a few laws in India and the EU, and official Indian routes. It does not include court decisions or most sector rules.</li>
+          <li>AI Model Check and Text Check: the EU AI Act tier and the laws listed are an indication for legal review, not a legal conclusion. Text Check does not check whether each fact in a text is true.</li>
+          <li>Dispute Check: it covers India only, has not been reviewed by a lawyer, and does not say who is right. Fees, numbers and time limits can change, so confirm them on the official page.</li>
+          <li>Decision Check: the verdict follows a fixed rule from scores the AI model gave. It judges the decision as described, and can change when the description changes.</li>
           <li>{{brand.limitations}}</li>
         </ul>
       </div>
@@ -128,7 +131,8 @@
         <li>Single sign-on.</li>
         <li>Team workspaces. Every report belongs to one account.</li>
         <li>A choice of where data is stored.</li>
-        <li>External validation of the scores.</li>
+        <li>External validation of the scores and verdicts.</li>
+        <li>A lawyer's review of Dispute Check and the legal perspective.</li>
         <li>Self-service account deletion and password reset.</li>
       </ul>
       <a class="button button--accent" href="/contact">Ask us about any of these</a>

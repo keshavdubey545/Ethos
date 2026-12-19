@@ -13,7 +13,7 @@
       <p class="breadcrumb"><a href="/about">About</a></p>
       <h1 class="display display--page">How the engine works</h1>
       <p class="lead lead--strong">{{brand.name}} looks things up before it answers, and shows you where it looked.</p>
-      <p class="lead">This is called retrieval-augmented generation, or RAG. Choose a stage to see what happens there, why it matters, and the settings {{brand.name}} uses today.</p>
+      <p class="lead">This is called retrieval-augmented generation, or RAG. All four checks use it, each with its own part of the library. Choose a stage to see what happens there, why it matters, and the settings {{brand.name}} uses today.</p>
     </div>
   </section>
 
@@ -45,7 +45,7 @@
           <section class="pipeline__panel" role="tabpanel" id="stage-1" aria-labelledby="stage-tab-1" tabindex="0">
             <h3 class="pipeline__title">Collect official sources</h3>
             <div class="pipeline__cols">
-              <div><h4>What happens</h4><p>{{brand.name}} keeps a small library: six governance frameworks and three schools of ethics. Each is an {{brand.name}} summary in plain words, linked to the official text.</p></div>
+              <div><h4>What happens</h4><p>{{brand.name}} keeps a small library: governance frameworks, schools of ethics, laws in India and the EU, and official Indian routes for disputes. Each is an {{brand.name}} summary in plain words, linked to its source.</p></div>
               <div><h4>Why it matters</h4><p>Findings rest on named sources a reader can check, not on whatever the AI model remembers, which may be out of date.</p></div>
             </div>
             <details class="pipeline__tech"><summary>Technical detail</summary><p>One Markdown file per source in <code>knowledge/</code>, each with its title, version, official link and the date it was read. <code>npm run ingest</code> loads them, and the server loads them on start if the database has none.</p></details>
@@ -83,14 +83,15 @@
             <details class="pipeline__tech">
               <summary>Technical detail</summary>
               <p>Cosine similarity, with a threshold of {{rag.vectorThreshold}}. With keyword matching the threshold is {{rag.keywordThreshold}}. Up to {{rag.topK}} passages per step, after each source's best passage that passes.</p>
-              <p>Step 1 reads the ethical theories. Step 2 reads NIST AI RMF and IEEE 7000. Step 3 reads the EU AI Act, ALTAI, UNESCO and OECD. Step 4 reads all of them.</p>
+              <p>AI Model Check and Text Check: step 1 reads the ethical theories; step 2 NIST AI RMF and IEEE 7000; step 3 the EU AI Act, ALTAI, UNESCO and OECD; step 4 the Indian and EU law summaries; step 5 all of these.</p>
+              <p>Dispute Check reads only the Indian dispute summaries, and AI system reports never read those. Decision Check reads the ethical theories.</p>
             </details>
           </section>
           <section class="pipeline__panel" role="tabpanel" id="stage-6" aria-labelledby="stage-tab-6" tabindex="0">
             <h3 class="pipeline__title">Analyse the case with those passages in view</h3>
             <div class="pipeline__cols">
-              <div><h4>What happens</h4><p>The AI model reads the case with the passages beside it, in five steps: ethical theories, operational standards, governance principles, a legal perspective for India and the EU, then a synthesis.</p></div>
-              <div><h4>Why it matters</h4><p>The model is told to treat the case and passages as data, to say "not stated" when the case is silent, and never to state legal dates. {{brand.name}} works out every score itself, from the model's checked answers.</p></div>
+              <div><h4>What happens</h4><p>The AI model reads the case with the passages beside it. An AI system or a text takes five steps: ethical theories, operational standards, governance principles, a legal perspective for India and the EU, then a synthesis. A dispute or a decision takes one step with its own instructions.</p></div>
+              <div><h4>Why it matters</h4><p>The model is told to treat the case and passages as data, to say "not stated" when the case is silent, and never to state legal dates. It scores each area with a written guide. {{brand.name}} works out the overall score, the risk level and the Decision Check verdict. A dispute gets no score, and a reply that predicts who will win is refused.</p></div>
             </div>
             <details class="pipeline__tech"><summary>Technical detail</summary><p>A Gemini model, named in <code>GEMINI_MODEL</code>. Each step returns JSON that is checked against a schema, with a 90-second limit and one retry. The whole report has 360 seconds. If any step still fails, the whole report comes from a rule-based fallback and says so at the top. The two kinds are never mixed.</p></details>
           </section>
@@ -142,7 +143,7 @@
       <h2 class="headline" id="not-fix-title">What RAG does not fix.</h2>
       <ul class="band__list">
         <li>Out-of-date sources. A summary is only as current as the day it was written. Each shows the date it was read.</li>
-        <li>Missing sources. If a rule is not in the library, {{brand.name}} cannot cite it. National laws and sector rules are not in it yet.</li>
+        <li>Missing sources. If a rule is not in the library, {{brand.name}} cannot cite it. It has only a few national laws and almost no sector rules or court decisions.</li>
         <li>Misreading. The model can still misread a passage it was given. That is why every citation links to the passage, and a person reviews every report.</li>
       </ul>
     </div>

@@ -107,7 +107,7 @@ About opens a small panel with four links: Why EthiCheck, How the engine works (
 
 | Route | The visitor's question | Content |
 |---|---|---|
-| `/` | What is this, and why should I care? | Hero, the three checks (AI system, Dispute, Decision) with equal space, one illustrative example of each, what each is based on, who uses it, honest limits, closing call to action |
+| `/` | What is this, and why should I care? | Hero, the four checks (AI system, Text, Dispute, Decision) with equal space, one illustrative example of each, what each is based on, who uses it, honest limits, closing call to action |
 | `/platform` | What does it actually do? | The five-layer analysis, "Follow one case", a guided look at the report, case builder and Text Check, exports, what a human still decides |
 | `/solutions` | Is it for someone like me? | By role: risk and compliance, product and engineering, leadership and board, ethics and research. By sector: healthcare, finance, hiring, education, public services. Each has a deep link, one realistic case and what EthiCheck would examine in it |
 | `/frameworks` | What is it based on? | Six frameworks and three schools of ethics, each with status, date, plain summary and official link. Interactive explorer (Section 7.3) |

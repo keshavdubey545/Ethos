@@ -233,7 +233,8 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 - The Case Library API already accepts `q`, `domain` and `level` for search and filters.
 - The server serves `config/frameworks.js` at `/config/frameworks.js`, so the workspace imports framework names, dates, statuses and links from the one file instead of copying them.
 - `GET /api/reports/:id` also returns the submitted `case`, so Duplicate can refill AI Model Check or Text Check. A duplicated full case gets " (copy)" after its title.
-- The three sample cases are illustrative: the organisations are invented. The sample menu says so.
+- The sample cases in all four checks are illustrative: the people and organisations are invented. Each sample menu says so. Text Check has four, one for each kind of text (`public/js/textSamples.js`).
+- The public pages describe all four checks. `/frameworks` lists the dispute routes from `config/disputes.js` and `config/crimes.js`, which are public facts, so both files are served to the browser like `config/laws.js`.
 - Loading a sample fills every field and opens the Review step, so it can be analysed with one click or edited first.
 - Flagged phrases are highlighted as whole words: if a phrase ends inside a word ("reject" in "rejected"), the highlight runs to the end of that word.
 - The keyword retrieval threshold is 0.04 (it was 0.05). Measured on the three samples and two unrelated texts (a recipe, a football report) with no embeddings: unrelated texts scored 0.029 or less on every passage except one at 0.057; passages relevant to the samples scored mostly 0.04 to 0.12. At 0.05, relevant passages such as the EU employment passage for the hiring sample (0.045) were dropped. Theory passages score low (0.01 to 0.06) because cases rarely use the theories' words, so layer 1 often gets no passages from keywords. The vector threshold (0.35) is still untuned: there are no embeddings without a key.

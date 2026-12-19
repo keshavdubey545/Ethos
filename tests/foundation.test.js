@@ -9,7 +9,7 @@ import { frameworks, euDatesForTier } from "../config/frameworks.js";
 import { engineSettings } from "../config/limits.js";
 import { disputeTypes } from "../config/disputes.js";
 import { followAxes } from "../public/js/data/follow.js";
-import { decisionVerdict } from "../server/services/scoring.js";
+import { VERDICT_RULE, decisionVerdict } from "../server/services/scoring.js";
 
 const app = makeTestApp();
 // /app is the signed-in workspace, so a visitor is redirected; it is tested in accounts.test.js.
@@ -101,11 +101,11 @@ describe("Pages", () => {
     expect(home.text).toContain('href="/login?mode=signup">Start an assessment</a>');
   });
 
-  it("the home page gives the three checks equal parts, and its examples follow the real rules", async () => {
+  it("the home page gives the four checks equal parts, and its examples follow the real rules", async () => {
     const home = (await request(app).get("/")).text;
-    expect(home.match(/<article class="check">/g)).toHaveLength(3);
-    expect(home.match(/<article class="example">/g)).toHaveLength(3);
-    for (const view of ["new-case", "dispute-check", "decision-check"]) expect(home).toContain(`href="/login?mode=signup#${view}"`);
+    expect(home.match(/<article class="check">/g)).toHaveLength(4);
+    expect(home.match(/<article class="example">/g)).toHaveLength(4);
+    for (const view of ["new-case", "quick-check", "dispute-check", "decision-check"]) expect(home).toContain(`href="/login?mode=signup#${view}"`);
     // Route names come from config/disputes.js.
     const routes = disputeTypes.find((type) => type.id === "consumer").routes;
     expect(home).toContain(routes.find((r) => r.id === "consumer-nch").name);
@@ -115,6 +115,16 @@ describe("Pages", () => {
     expect(home).toContain(`Overall risk ${overall} `);
     expect(decisionVerdict(40, ["mixed", "opposes", "opposes"]).label).toBe("Unethical");
     expect(home).toContain("Verdict: Unethical");
+  });
+
+  it("every page in the main menu covers all four checks", async () => {
+    for (const route of ["/", "/platform", "/solutions", "/frameworks", "/trust", "/about", "/about/technology"]) {
+      const html = (await request(app).get(route)).text;
+      for (const name of ["AI Model Check", "Text Check", "Dispute Check", "Decision Check"]) expect(html, `${route}: ${name}`).toContain(name);
+    }
+    // The verdict rule is the one the code applies, and the route lists load from the config files.
+    expect((await request(app).get("/frameworks")).text).toContain(VERDICT_RULE);
+    for (const file of ["disputes", "crimes"]) expect((await request(app).get(`/config/${file}.js`)).status, file).toBe(200);
   });
 
   it("the Gemini data notice matches the account tier", async () => {
