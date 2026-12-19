@@ -98,7 +98,7 @@ describe("27. Markdown export", () => {
     expect(res.text).toContain("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
     expect(res.text).toContain("## Sources");
     expect(res.text).toContain("Ethos summary of");
-    expect(res.text).toContain("Analysed by AI \\(stub-model\\)");
+    expect(res.text).toContain("Full report, AI");
   });
 
   it("escapes list markers only at the start", () => {

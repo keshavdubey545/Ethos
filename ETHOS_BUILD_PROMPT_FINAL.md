@@ -8,7 +8,7 @@ You are the lead product designer, principal full-stack engineer and AI governan
 
 Do not ask clarifying questions. Follow the decisions here, and record any other decision in the README under "Assumptions".
 
-**About this version.** This is the final, combined prompt. It includes the owner's changes made after the first build: a light, warm peach and plum palette with a warm dark theme (Section 5); static files that browsers re-check on every visit, so a deploy shows at once (Section 3); longer AI time limits, an optional thinking level, and lighter schemas for the model with full checking of replies, learned from the live deploy (Sections 8 and 12); two extra tests (Section 15); deployment on free plans (Sections 16 and 17); and, from later feedback, MongoDB in place of SQLite, a legal perspective for India and the EU, and document upload in Quick Check (Section 18).
+**About this version.** This is the final, combined prompt. It includes the owner's changes made after the first build: a light, warm peach and plum palette with a warm dark theme (Section 5); static files that browsers re-check on every visit, so a deploy shows at once (Section 3); longer AI time limits, an optional thinking level, and lighter schemas for the model with full checking of replies, learned from the live deploy (Sections 8 and 12); two extra tests (Section 15); deployment on free plans (Sections 16 and 17); and, from later feedback, MongoDB in place of SQLite, a legal perspective for India and the EU, and document upload in Text Check (Section 18).
 
 ---
 
@@ -28,7 +28,7 @@ Do not ask clarifying questions. Follow the decisions here, and record any other
 
 | Tier | Contents |
 |---|---|
-| MUST | Every page in Section 4. Light and dark mode. The home hero interaction. The interactive RAG pipeline under About. Accounts. Quick Check and full case builder. The five-layer analysis. RAG with citations. The full report. Case Library. All three exports. Labelled mock fallback. Configurable rate limits. `demo:check`. Tests. README. |
+| MUST | Every page in Section 4. Light and dark mode. The home hero interaction. The interactive RAG pipeline under About. Accounts. Text Check and full case builder. The five-layer analysis. RAG with citations. The full report. Case Library. All three exports. Labelled mock fallback. Configurable rate limits. `demo:check`. Tests. README. |
 | SHOULD | "Follow one case" scroll story. Frameworks explorer. Live retrieval tester. Presentation mode. Portfolio strip. Contact form. Draft autosave. Sample cases. Loading skeletons. DEMO.md. |
 | NICE | Version history with score changes. Two-report comparison. Command palette. |
 
@@ -108,7 +108,7 @@ About opens a small panel with four links: Why Ethos, How the engine works (RAG 
 | Route | The visitor's question | Content |
 |---|---|---|
 | `/` | What is this, and why should I care? | Hero, the three checks (AI system, Dispute, Decision) with equal space, one illustrative example of each, what each is based on, who uses it, honest limits, closing call to action |
-| `/platform` | What does it actually do? | The five-layer analysis, "Follow one case", a guided look at the report, case builder and Quick Check, exports, what a human still decides |
+| `/platform` | What does it actually do? | The five-layer analysis, "Follow one case", a guided look at the report, case builder and Text Check, exports, what a human still decides |
 | `/solutions` | Is it for someone like me? | By role: risk and compliance, product and engineering, leadership and board, ethics and research. By sector: healthcare, finance, hiring, education, public services. Each has a deep link, one realistic case and what Ethos would examine in it |
 | `/frameworks` | What is it based on? | Six frameworks and three schools of ethics, each with status, date, plain summary and official link. Interactive explorer (Section 7.3) |
 | `/trust` | Can we trust it with our information? | Data handling, where text is sent, security controls that exist today, accessibility, known limits, and a section titled "What we do not have yet" |
@@ -243,8 +243,8 @@ Below the diagram:
 ## 8. The signed-in workspace
 
 **Shell.** A left sidebar, collapsible, that becomes a bottom bar on phones:
-- Add New Case
-- Quick Check
+- AI Model Check
+- Text Check
 - Case Library
 - *More info:* How the engine works, Knowledge and sources
 - Account menu: Profile, theme, Sign out
@@ -257,14 +257,14 @@ The engine and sources pages open inside the shell using the same content as the
 - Wrong details: "Email or password is incorrect."
 - Success always goes to `/app#new-case`. A visitor who is already signed in goes straight there.
 
-**Add New Case** (`#new-case`, the default view). Four steps with a progress rail, localStorage autosave cleared on submit, and a "Load a sample case" menu with three complete examples in `samples.js` (AI resume screener, hospital triage model, predictive policing tool; 150 to 300 words each, every field filled).
+**AI Model Check** (`#new-case`, the default view). Four steps with a progress rail, localStorage autosave cleared on submit, and a "Load a sample case" menu with three complete examples in `samples.js` (AI resume screener, hospital triage model, predictive policing tool; 150 to 300 words each, every field filled).
 
 1. *Overview:* title (3 to 120), domain (healthcare, finance, hiring, education, law enforcement, social media, autonomous systems, public services, other), tags (add by typing or suggestion, 10 maximum), description (10 to 3,000).
 2. *System and data:* model type (classifier, generative, recommender, computer vision, reinforcement learning, other), automation (human in the loop, human on the loop, fully automated), data sources, sensitivity (personal, biometric, health, financial, children's, public), training data origin, existing safeguards.
 3. *People and impact:* affected groups, scope (individual, group, societal), reversibility (reversible, partly, irreversible), regions, scale estimate.
 4. *Review:* everything with Edit links, and a combined counter (5,000 characters maximum).
 
-**Quick Check** (`#quick-check`). An optional "Upload a document" field (Section 18), one large text area with a counter (15,000), content type (AI output, project idea, article, policy), optional domain, Analyse.
+**Text Check** (`#quick-check`). An optional "Upload a document" field (Section 18), one large text area with a counter (15,000), content type (AI output, project idea, article, policy), optional domain, Analyse.
 
 **Progress.** After submit, show "Retrieving sources", "Ethical theories", "Operational standards", "Governance principles", "Legal perspective", "Synthesis". Each lens closes into place as its layer finishes. Poll every 1.5 seconds for up to 6.5 minutes. Cancel stops waiting, and the report still appears in the library when it finishes. Show only real progress from the server, never a fake percentage.
 
@@ -272,7 +272,7 @@ The engine and sources pages open inside the shell using the same content as the
 
 **Profile** (`#profile`). Email (read only), display name, default domain, theme.
 
-**Report** (`#report-<id>`, full-screen dialog, Esc closes, focus stays inside and returns on close). Its header shows the limitations sentence, source badge ("Analysed by AI (model name)" or "Mock analysis, not from a live AI"), grounding badge ("Grounded in N sources" or "No knowledge-base sources used"), ID and time. Tabs move with arrow keys:
+**Report** (`#report-<id>`, full-screen dialog, Esc closes, focus stays inside and returns on close). Its header shows the limitations sentence, a small source dot for the developer (filled for live, hollow for mock), a "Basic report" notice when the report is a mock, grounding badge ("Grounded in N sources" or "No knowledge-base sources used"), ID and time. Tabs move with arrow keys:
 
 - **Board brief:** one screen a general manager can act on. Overall score and level, the highest single risk area, a three-sentence summary, the top three risks, the top three actions, and the human review notice. Below it: radar, axis bars, original text with flagged phrases, assumptions.
 - **Theories:** three panels with verdict, score, summary, findings, reference link and "Why this score?" evidence.
@@ -366,7 +366,7 @@ IEEE 7000 is copyrighted. Never reproduce its text. The area names in the file a
 
 ## 12. Analysis engine
 
-Five model calls in sequence: (1) ethical theories, (2) NIST and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) legal perspective for India and the EU (Section 18), (5) synthesis, which receives the validated results of the first four.
+Five model calls; the first four run at the same time and the fifth waits for them: (1) ethical theories, (2) NIST and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) legal perspective for India and the EU (Section 18), (5) synthesis, which receives the validated results of the first four.
 
 Each call uses structured JSON output with a schema for that layer, a 90 second timeout, JSON repair and one retry. Models that think before answering can need more than 40 seconds for a large JSON answer. Give the whole report a limit of 360 seconds, so it always finishes inside the 6.5 minute polling window. If a layer still fails or the limit passes, the whole report comes from the deterministic rule-based `mockAnalyzer.js` with `source: "mock"`. Never mix live and mock results in one report. The mock label must show in the workspace, every export and presentation mode.
 
@@ -374,7 +374,7 @@ Each call uses structured JSON output with a schema for that layer, a 90 second 
 - Send every Gemini generation call through one shared queue in `llm.js` that never exceeds `GEMINI_MAX_RPM` (default 5; the owner sets it from the Rate Limit page in Google AI Studio).
 - A report that is waiting shows "Waiting for a free slot". The 360 second limit and the 6.5 minute polling window start only when its first call is sent.
 - On a 429 reply for the per-minute limit, wait for the delay the API suggests and try again once. This does not use up the retry for invalid output.
-- On a 429 reply for the daily limit, do not retry. Use the mock report and show: "Today's AI limit has been reached. This is a mock analysis."
+- On a 429 reply for the daily limit, do not retry. Use the mock report and show the "Basic report" notice for the daily limit.
 - Embed passages in batches during ingest, and embed each case only once per report.
 - Keep a daily count of generation calls in a small `ai_usage` table. `demo:check` prints it and how many reports the remaining allowance covers, using `GEMINI_DAILY_LIMIT` (default 20).
 
@@ -483,7 +483,7 @@ Vitest and Supertest, on one in-memory MongoDB with a fresh database per test ap
 8. Production start fails with a placeholder JWT secret.
 9. Each input limit is enforced at and just past its boundary.
 10. A state-changing request that is not JSON is refused.
-11. Quick Check runs from submission to a complete report.
+11. Text Check runs from submission to a complete report.
 12. The full case runs to completion and keeps its tags.
 13. A second analysis while one is running returns 429.
 14. Without a key the report is labelled mock everywhere, including exports.
@@ -547,7 +547,7 @@ The owner deploys on free plans: a free web host and a free Gemini API key. Docu
 
 **Choosing models on a free key.** The owner chooses model names from Google's model pages; check them there, never from memory. Prefer a stable, free-tier model that supports structured outputs and answers quickly (a "Lite" model is a good fit). The embedding model must accept the `RETRIEVAL_DOCUMENT` and `RETRIEVAL_QUERY` task types that `embedder.js` sends; Google's page says some newer embedding models reject that field. The owner's deployment, checked against Google's pages on 16 December 2026, uses `gemini-3.5-flash-lite` for generation and `gemini-embedding-001` for embeddings.
 
-**When reports come out as mock.** The report shows one of three notices. "No AI model is configured" means the key or model variable is missing. "Today's AI limit has been reached" means the daily allowance is used. "The live analysis could not finish" means a call failed: the server log line `live analysis failed, using mock. Layer N failed twice: <reason>` gives the cause. Fix the cause; never hide the mock label.
+**When reports come out as mock.** The dot is hollow and the report opens with one of four "Basic report" notices. "Not set up" means the key or model variable is missing. "Today's limit" means the daily allowance is used. "Busy" means the model is overloaded. "Could not finish" means a call failed: the server log line `live analysis failed, using mock. Layer N failed twice: <reason>` gives the cause. Fix the cause; never hide the notice.
 
 ---
 
@@ -565,7 +565,7 @@ Later feedback asked to connect MongoDB, to add a law angle that gives clarity o
 - `server/services/legal.js` decides the regions from words in the case (India, the EU or both; both, marked "not stated", when the case names neither), shows the laws for those regions and domains, adds every fact from `config/laws.js`, and lists authorities only for laws that likely or may apply. The mock gives rule-based relevance, so mock reports still have a legal section, labelled mock.
 - Report: a Legal tab (the note, regions, each law with its relevance word, reasoning, questions and a "Status and official source" disclosure, then the authorities with official links), one line in the Board brief, one presentation screen and a section in the Markdown export. Relevance words use plum and neutral styles, never risk colours. The frameworks page lists the laws from the same file.
 
-**Document upload.** Quick Check gets an optional "Upload a document" field (5 MB). The browser reads the file and sends `{fileName, dataBase64}` as JSON to `POST /api/documents/extract` (signed in, rate limited by `RATE_UPLOADS_PER_HOUR`, default 30). The server checks the extension and the first bytes (`%PDF-` for PDF, the ZIP signature for .docx, no zero bytes and valid UTF-8 for text), reads the text in memory with `unpdf` or `mammoth`, strips control characters and returns it. The file is never written to disk or the database. A PDF with no text gets "No text was found. A scanned document is a picture of pages, so copy its text in by hand instead." The text fills the Quick Check box for the person to check before analysing; the report keeps the file name and shows it in the header and the export. The Trust and privacy pages say uploads are not kept.
+**Document upload.** Text Check gets an optional "Upload a document" field (5 MB). The browser reads the file and sends `{fileName, dataBase64}` as JSON to `POST /api/documents/extract` (signed in, rate limited by `RATE_UPLOADS_PER_HOUR`, default 30). The server checks the extension and the first bytes (`%PDF-` for PDF, the ZIP signature for .docx, no zero bytes and valid UTF-8 for text), reads the text in memory with `unpdf` or `mammoth`, strips control characters and returns it. The file is never written to disk or the database. A PDF with no text gets "No text was found. A scanned document is a picture of pages, so copy its text in by hand instead." The text fills the Text Check box for the person to check before analysing; the report keeps the file name and shows it in the header and the export. The Trust and privacy pages say uploads are not kept.
 
 ---
 

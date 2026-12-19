@@ -40,11 +40,11 @@ Ethos is an AI ethics assessment web app. The full specification is `ETHOS_BUILD
 
 - Gemini calls only in `server/services/llm.js` (generation, shared RPM queue) and `embedder.js`. Tests pass stub clients through `createApp({ llm, embedder })`; see `tests/helpers.js`.
 - Scores are computed in `scoring.js`, never by the model. Schemas live once in `schemas.js`, used for the model and for checking replies.
-- Five steps: 1 ethical theories, 2 NIST + IEEE, 3 EU AI Act/ALTAI/UNESCO/OECD, 4 legal perspective (India and EU), 5 synthesis. Five generation calls per report.
+- Five steps: 1 ethical theories, 2 NIST + IEEE, 3 EU AI Act/ALTAI/UNESCO/OECD, 4 legal perspective (India and EU), 5 synthesis. Five generation calls per report; steps 1 to 4 run at the same time.
 - Dispute Check (`disputeEngine.js`) is a separate one-call mode for disputes in India (consumer, workplace, online, crime, insurance, government service, family, housing). The model explains the issues and gives each side's case without weighing it; it never says who is right, and a reply that predicts a result is refused. It has no scores, and its knowledge files are never read by AI-system reports.
 - Decision Check (`decisionEngine.js`) is a one-call mode for decisions made by people. The model predicts consequences, theory stances and five area scores; `scoring.js` computes the overall score and the verdict (Ethical, Questionable, Unethical) by a fixed rule shown on the report.
 - Authorities in the legal section are chosen by `server/services/legal.js` from `config/laws.js`, never by the model.
-- A failed live layer means the whole report is mock (`source: "mock"`). Never mix them.
+- A failed live layer means the whole report is mock (`source: "mock"`). Never mix them. Screens show only a small dot (filled = live, hollow = mock), but a mock report must always carry its "Basic report" notice on screen and in exports.
 
 ## Folder map
 

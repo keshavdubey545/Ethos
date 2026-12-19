@@ -1,6 +1,6 @@
 // The Case Library: search, filters, 20 newest with Load more, and Open, Duplicate and Delete.
 import { apiRequest } from "./api.js";
-import { announce, capitalise, clear, el, formatDate, levelBadge, levelOf, levelShape, skeleton, sourceBadge } from "./dom.js";
+import { announce, capitalise, clear, el, formatDate, levelBadge, levelOf, levelShape, skeleton, sourceDot } from "./dom.js";
 import { loadCaseIntoBuilder } from "./caseBuilder.js";
 import { loadDecisionCheck } from "./decisionCheck.js";
 import { loadDisputeCheck } from "./disputeCheck.js";
@@ -39,7 +39,7 @@ function entryMeta(report) {
   if (report.mode === "dispute") return [formatDate(report.createdAt), "Dispute Check"].join(" · ");
   if (report.mode === "decision") return [formatDate(report.createdAt), "Decision Check"].join(" · ");
   const bits = [report.domain ? capitalise(report.domain) : "No domain", formatDate(report.createdAt)];
-  bits.push(report.mode === "quick" ? "Quick Check" : "Full case");
+  bits.push(report.mode === "quick" ? "Text Check" : "AI Model Check");
   return bits.join(" · ");
 }
 
@@ -75,7 +75,7 @@ function entry(report) {
       el("p", { class: "entry__meta muted" }, entryMeta(report)),
       report.tags?.length ? el("ul", { class: "entry__tags", "aria-label": "Tags" }, report.tags.map((tag) => el("li", {}, tag))) : null,
     ),
-    el("div", { class: "entry__score" }, entryStatus(report), sourceBadge(report.source)),
+    el("div", { class: "entry__score" }, entryStatus(report), sourceDot(report.source)),
     entryActions(report, item),
   );
   return item;
@@ -115,7 +115,7 @@ async function deleteReport(report, item) {
   if (total === 0) showEmpty();
 }
 
-// Opens a copy of a report's case in the builder or Quick Check.
+// Opens a copy of a report's case in AI Model Check or Text Check.
 async function duplicate(id) {
   const { ok, status, data } = await apiRequest("GET", `/reports/${encodeURIComponent(id)}`);
   if (status === 401) return location.assign("/login");

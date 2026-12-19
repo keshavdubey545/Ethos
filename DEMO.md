@@ -14,7 +14,7 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 | Time | Where | What to do | What to say |
 |---|---|---|---|
 | 0:00 to 0:30 | Home | Move the lens slowly across the case. Switch from Outcomes to Duties to Character and care. | "The same paragraph. Each school of ethics notices something different." Then scroll once to the three checks: "Ethos does this for AI systems, and it also has a check for disputes in India and one for decisions made by people." |
-| 0:30 to 1:15 | Workspace, Add New Case | Choose the hiring sample, show that every field is filled, go to Review and press Analyse. | "This is a real case description, about 180 words. It goes to the engine now." |
+| 0:30 to 1:15 | Workspace, AI Model Check | Choose the hiring sample, show that every field is filled, go to Review and press Analyse. | "This is a real case description, about 180 words. It goes to the engine now." |
 | 1:15 to 2:45 | `/about/technology` | While it runs, press Play on the pipeline, then switch "With and without sources". | "Before the AI answers, Ethos looks up passages from official sources, and every claim that relies on one carries a citation. It looks things up before it answers, and shows you where it looked." |
 | 2:45 to 3:45 | The finished report, Board brief | Point at the overall score, then the highest single area beside it, then the top risks and actions. Press Present if the room is large. | "One score, and beside it the worst area, because an average can hide one severe problem. Three risks, three actions, and a person reviews it before anyone acts." |
 | 3:45 to 4:15 | Standards tab | Open one "Why this score?" and follow a citation to its official source. | "This is Ethos's summary of the source, and this link goes to the official text. You can check every claim." |
@@ -25,7 +25,7 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 
 - **Prepare the day before.** Run all three sample cases with the live model, so finished live reports are already in the Case Library. If the live analysis is slow or fails in the room, open one of those.
 - **Keep PDFs on the laptop.** Export the three sample reports as PDF (Export tab, Save as PDF) and keep them on the desktop in case the network fails.
-- **If a mock report appears**, say so openly: "This one is a mock analysis. The live model was not reachable, and Ethos labels that on every screen and every export rather than hiding it." Then open a prepared live report.
+- **If a mock report appears**, say so openly: "This one is a basic report, written by simple rules. The AI model was not reachable, and Ethos says so at the top of the report and in every export." The hollow dot beside the title is your own quick signal; a filled dot means a live AI report. Then open a prepared live report.
 - **If the network fails completely**, show the PDFs and the `/trust` page from memory. Do not improvise numbers.
 
 ## Likely questions and honest answers
@@ -62,7 +62,7 @@ For a live presentation of Ethos to a room of decision makers. Read it the day b
 
 16. **Does it tell us which laws apply?** It gives an indication for your lawyers, not legal advice. The Legal tab says how relevant India's DPDP Act and Rules, the IT Act, the RBI's AI guidance, the GDPR and the EU AI Act seem for the case, what the team must settle, and which authorities are involved. The laws and authorities come from Ethos's own checked list with official links; the AI only judges relevance.
 
-17. **Can we upload our own documents?** Yes: a PDF, Word or text file in Quick Check. Ethos reads the text in memory, shows it for you to check, and does not keep the file.
+17. **Can we upload our own documents?** Yes: a PDF, Word or text file in Text Check. Ethos reads the text in memory, shows it for you to check, and does not keep the file.
 
 18. **Where is the data kept?** In a MongoDB database. [Owner: say which Atlas region you chose.]
 

@@ -2,8 +2,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import request from "supertest";
 import { ApiError } from "@google/genai";
-import { AiTimeoutError, ModelBusyError, createLlm, createTimeBudget, isDailyLimit, retryDelayMs } from "../server/services/llm.js";
-import { MOCK_NOTICES } from "../server/services/analysisEngine.js";
+import { AiTimeoutError, MOCK_NOTICES, ModelBusyError, createLlm, createTimeBudget, isDailyLimit, retryDelayMs } from "../server/services/llm.js";
 import { disputeSamples } from "../public/js/disputeSamples.js";
 import { makeLiveApp, makeTestApp, quickCheck, signedInAgent, stubClient, waitForReport } from "./helpers.js";
 
@@ -114,10 +113,10 @@ describe("30. Gemini queue (stub client)", () => {
     const agent = await signedInAgent(app);
     const start = await agent.post("/api/analyze").send(quickCheck());
     const done = await waitForReport(agent, start.body.id);
-    expect(client.calls).toHaveLength(1); // no retry for the daily limit
+    expect(client.calls.map((c) => c.layer).sort()).toEqual([1, 2, 3, 4]); // each step asked once, no retry
     expect(done.report.source).toBe("mock");
     expect(done.report.notice).toBe(MOCK_NOTICES.dailyLimit);
-    expect(done.report.notice).toBe("Today's AI limit has been reached. This is a mock analysis.");
+    expect(done.report.notice).toMatch(/^Basic report: today's limit/);
   });
 
   it("reads the delay and the kind of limit from the error", () => {
@@ -167,7 +166,7 @@ describe("Overloaded model (503)", () => {
     expect(client.calls).toHaveLength(1);
   });
 
-  it("gives a mock that says the model is busy, after four calls and no more, in every mode", async () => {
+  it("gives a mock that says the model is busy, after four calls for each step and no more, in every mode", async () => {
     const description = "A company plans to keep a safety problem secret from its customers until next year.";
     const bodies = [
       quickCheck(),
@@ -182,7 +181,9 @@ describe("Overloaded model (503)", () => {
       const start = await agent.post("/api/analyze").send(body);
       expect(start.status).toBe(202);
       const done = await waitForReport(agent, start.body.id);
-      expect(client.calls).toHaveLength(4);
+      // A dispute or decision is one step; an AI-system report starts four steps together.
+      expect(client.calls.length).toBeLessThanOrEqual(body.mode === "quick" ? 16 : 4);
+      expect(client.calls.length).toBeGreaterThanOrEqual(4);
       expect(done.report.source).toBe("mock");
       expect(done.report.notice).toBe(MOCK_NOTICES.busy);
     }

@@ -63,7 +63,7 @@ describe("Dispute Check", () => {
     const md = (await agent.get(`/api/reports/${result.id}/export?format=md`)).text;
     expect(md).toContain(DISPUTE_NOTE);
     expect(md).toContain("e-jagriti.gov.in");
-    expect(md).toContain("Mock analysis, not from a live AI");
+    expect(md).toContain("Basic report, written by simple rules");
     expect(md).toContain("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
   });
 

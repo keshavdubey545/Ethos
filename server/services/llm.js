@@ -33,11 +33,19 @@ export class AiTimeoutError extends Error {
   }
 }
 
+// What a mock report tells its reader. It must always say that the AI did not write it.
+export const MOCK_NOTICES = {
+  noModel: "Basic report: the full AI analysis is not set up, so simple rules wrote this. Use it as a starting point only.",
+  dailyLimit: "Basic report: today's limit for the full AI analysis has been reached, so simple rules wrote this. Try again tomorrow.",
+  busy: "Basic report: the full AI analysis is busy right now, so simple rules wrote this. Try again in a few minutes.",
+  liveFailed: "Basic report: the full AI analysis could not finish, so simple rules wrote this. Try again later.",
+};
+
 // Picks the sentence a mock report shows for the error that stopped the live analysis.
-export function noticeForError(error, notices) {
-  if (error instanceof DailyLimitError) return notices.dailyLimit;
-  if (error instanceof ModelBusyError) return notices.busy;
-  return notices.liveFailed;
+export function noticeForError(error) {
+  if (error instanceof DailyLimitError) return MOCK_NOTICES.dailyLimit;
+  if (error instanceof ModelBusyError) return MOCK_NOTICES.busy;
+  return MOCK_NOTICES.liveFailed;
 }
 
 // Waits for the given number of milliseconds.
@@ -96,7 +104,15 @@ function thinkingLevelFromEnv() {
 // so time spent waiting in the queue before that does not count.
 export function createTimeBudget({ layerTimeoutMs = engineSettings.layerTimeoutMs, totalMs = engineSettings.reportTimeoutMs } = {}) {
   let deadline = null;
+  let stopped = false;
   return {
+    // Stops the report: calls still waiting are not sent.
+    stop() {
+      stopped = true;
+    },
+    get stopped() {
+      return stopped;
+    },
     start() {
       deadline ??= Date.now() + totalMs;
     },
@@ -190,6 +206,7 @@ export function createLlm(options = {}) {
     let busyTries = 0;
     let limitTries = 0;
     for (;;) {
+      if (budget.stopped) throw new Error("The report was stopped because another step failed.");
       await takeSlot(budget.deadline, onWaiting);
       budget.start();
       onSend();

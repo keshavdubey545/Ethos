@@ -737,11 +737,19 @@ select.field__input {
   font-weight: 650;
 }
 
-/* The mock label must be impossible to miss: peach fill behind dark text. */
-.badge--mock {
-  border-color: var(--primary);
-  background: var(--accent);
-  color: var(--on-accent);
+/* Developer dot: filled for a live AI report, hollow for a basic one. */
+.source-dot {
+  display: inline-block;
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+}
+
+.source-dot--live {
+  background: var(--primary);
 }
 
 .badge--muted {

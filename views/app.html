@@ -20,10 +20,10 @@
       <ul class="nav-list">
         <li><a class="nav-item" href="#new-case" data-nav="new-case">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span class="nav-item__label">Add New Case</span></a></li>
+          <span class="nav-item__label">AI Model Check</span></a></li>
         <li><a class="nav-item" href="#quick-check" data-nav="quick-check">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span class="nav-item__label">Quick Check</span></a></li>
+          <span class="nav-item__label">Text Check</span></a></li>
         <li><a class="nav-item" href="#dispute-check" data-nav="dispute-check">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M6 20h12M5 8h14" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 8l-3 6h6zM19 8l-3 6h6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <span class="nav-item__label">Dispute Check</span></a></li>
@@ -63,12 +63,12 @@
   </aside>
 
   <main id="main" class="workspace" tabindex="-1">
-    <!-- Add New Case -->
+    <!-- AI Model Check -->
     <section class="view" data-view="new-case" aria-labelledby="new-case-heading" hidden>
       <header class="view__header">
         <div>
-          <h1 id="new-case-heading" class="view__title" tabindex="-1">Add New Case</h1>
-          <p class="view__intro">Describe one AI system. The more you say, the more specific the report.</p>
+          <h1 id="new-case-heading" class="view__title" tabindex="-1">AI Model Check</h1>
+          <p class="view__intro">Check one AI model or system for ethical, governance and legal risk. The more you say, the more specific the report.</p>
         </div>
         <div class="menu-wrap">
           <button type="button" class="button button--secondary" data-sample-button aria-expanded="false" aria-controls="sample-menu">Load a sample case</button>
@@ -229,12 +229,12 @@
       </form>
     </section>
 
-    <!-- Quick Check -->
+    <!-- Text Check -->
     <section class="view" data-view="quick-check" aria-labelledby="quick-heading" hidden>
       <header class="view__header">
         <div>
-          <h1 id="quick-heading" class="view__title" tabindex="-1">Quick Check</h1>
-          <p class="view__intro">Paste any text, or upload a document: an AI answer, a project idea, an article or a policy.</p>
+          <h1 id="quick-heading" class="view__title" tabindex="-1">Text Check</h1>
+          <p class="view__intro">Check a piece of writing for ethical, governance and legal risk, without filling in a full case. Paste the text or upload a document: an AI answer, a project idea, an article or a policy.</p>
         </div>
       </header>
       {{> input-notices}}
@@ -393,7 +393,7 @@
           <h1 id="library-heading" class="view__title" tabindex="-1">Case Library</h1>
           <p class="view__intro">Your reports. Only you can see them.</p>
         </div>
-        <a class="button button--primary" href="#new-case">Add New Case</a>
+        <a class="button button--primary" href="#new-case">Check an AI model</a>
       </header>
       <section class="portfolio panel" data-library-portfolio aria-labelledby="portfolio-title" hidden>
         <h2 class="portfolio__title" id="portfolio-title">Your portfolio</h2>

@@ -2,7 +2,7 @@
 // The Gemini client is a stub (see tests/helpers.js); no real API is called.
 import { describe, it, expect } from "vitest";
 import { SYSTEM_INSTRUCTION } from "../server/services/prompts.js";
-import { MOCK_NOTICES } from "../server/services/analysisEngine.js";
+import { MOCK_NOTICES } from "../server/services/llm.js";
 import {
   fullCase,
   goodLayerReply,
@@ -37,6 +37,27 @@ describe("11. Quick Check", () => {
     expect(result.report.standards.oecd).toHaveLength(5);
     expect(result.report.limitations).toBe("AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.");
     expect(client.calls.map((c) => c.layer)).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
+describe("Steps at the same time", () => {
+  it("sends steps 1 to 4 together, and step 5 only when all four are done", async () => {
+    let running = 0;
+    let most = 0;
+    let runningAtStep5 = null;
+    const { app } = makeLiveApp(async (layer, prompt) => {
+      if (layer === 5) runningAtStep5 = running;
+      running += 1;
+      most = Math.max(most, running);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      running -= 1;
+      return goodLayerReply(layer, prompt);
+    });
+    const agent = await signedInAgent(app);
+    const result = await analyse(agent, quickCheck());
+    expect(result.report.source).toBe("live");
+    expect(most).toBe(4);
+    expect(runningAtStep5).toBe(0);
   });
 });
 
@@ -84,9 +105,9 @@ describe("14. Without a key", () => {
     const library = await agent.get("/api/reports");
     expect(library.body.reports[0].source).toBe("mock");
     const md = await agent.get(`/api/reports/${result.id}/export?format=md`);
-    expect(md.text).toContain("Mock analysis, not from a live AI");
+    expect(md.text).toContain("Basic report, written by simple rules");
     const json = await agent.get(`/api/reports/${result.id}/export?format=json`);
-    expect(JSON.parse(json.text)).toMatchObject({ sourceLabel: "Mock analysis, not from a live AI", report: { source: "mock" } });
+    expect(JSON.parse(json.text)).toMatchObject({ sourceLabel: "Basic report, written by simple rules", report: { source: "mock" } });
   });
 });
 
@@ -95,7 +116,9 @@ describe("15 and 16. Malformed output", () => {
     const { app, client } = makeLiveApp((layer, prompt) => (layer === 2 ? "this is not { json" : goodLayerReply(layer, prompt)));
     const agent = await signedInAgent(app);
     const result = await analyse(agent, fullCase());
-    expect(client.calls.map((c) => c.layer)).toEqual([1, 2, 2]);
+    const layers = client.calls.map((c) => c.layer);
+    expect(layers.filter((layer) => layer === 2)).toHaveLength(2);
+    expect(layers).not.toContain(5);
     expect(result.report.source).toBe("mock");
     expect(result.report.notice).toBe(MOCK_NOTICES.liveFailed);
     // Layer 1 succeeded live, but none of its words may appear in the mock report.

@@ -164,7 +164,7 @@ function validateQuickCheck(body) {
     value: {
       mode: "quick",
       fileName: fileName.value || null,
-      title: title.length >= inputLimits.titleMin ? title : `Quick Check: ${CONTENT_TYPES[body.contentType]}`,
+      title: title.length >= inputLimits.titleMin ? title : `Text Check: ${CONTENT_TYPES[body.contentType]}`,
       domain: domain.value,
       contentType: body.contentType,
       inputText: text.value,

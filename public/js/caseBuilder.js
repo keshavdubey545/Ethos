@@ -1,4 +1,4 @@
-// Add New Case: a four-step form with a progress rail, autosave to localStorage,
+// AI Model Check: a four-step form with a progress rail, autosave to localStorage,
 // sample cases, a review step and submission to POST /api/analyze.
 import { apiRequest } from "./api.js";
 import { announce, capitalise, clear, clearErrors, el, limits, showAlert, showFieldError } from "./dom.js";

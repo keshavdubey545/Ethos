@@ -131,8 +131,9 @@ function toPassage({ chunk, score }) {
 
 // Finds the passages for one layer (1 to 5, or "dispute"). Layer 5 searches every AI-system source.
 // queryVector is used only if every candidate has an embedding from the same model.
-export async function retrieve(db, { queryText, queryVector = null, embeddingModel = null, layer = 4, log = false }) {
-  const everyChunk = await allChunks(db);
+// chunks can be passed in when the caller has already read them.
+export async function retrieve(db, { chunks = null, queryText, queryVector = null, embeddingModel = null, layer = 4, log = false }) {
+  const everyChunk = chunks ?? (await allChunks(db));
   const files = LAYER_SOURCES[layer];
   // "all" (the knowledge search page) reads everything; layer 5 reads every file except the dispute ones.
   let candidates = everyChunk;

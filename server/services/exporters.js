@@ -15,9 +15,9 @@ export function escapeMarkdown(value) {
     .replace(/^(\s*\d+)\./, "$1\\.");
 }
 
-// "Mock analysis, not from a live AI" or "Analysed by AI (model name)".
+// How the report was made, for exports: readers outside Ethos see only this line.
 export function sourceBadge(report) {
-  return report.source === "mock" ? "Mock analysis, not from a live AI" : `Analysed by AI (${report.modelName})`;
+  return report.source === "mock" ? "Basic report, written by simple rules" : "Full report, AI-assisted";
 }
 
 // "Grounded in N sources" or "No knowledge-base sources used".

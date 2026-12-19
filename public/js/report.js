@@ -1,7 +1,7 @@
 // The report: a full-screen dialog with a header and seven tabs. Esc closes it, focus stays
 // inside while it is open (showModal makes the rest of the page inert) and returns on close.
 import { apiRequest } from "./api.js";
-import { announce, el, formatDateTime, skeleton, sourceBadge } from "./dom.js";
+import { announce, el, formatDateTime, skeleton, sourceDot } from "./dom.js";
 import { decisionAlternativesTab, decisionConsequencesTab, decisionTheoriesTab, decisionVerdictTab } from "./report/decision.js";
 import { disputeOverviewTab, disputePrepareTab, disputeRoutesTab } from "./report/dispute.js";
 import { openPresentation } from "./report/present.js";
@@ -60,7 +60,7 @@ function header(data, report) {
       "div",
       { class: "report__heading" },
       el("h2", { class: "report__title", id: "report-title", tabindex: "-1" }, data.title),
-      el("div", { class: "report__badges" }, sourceBadge(report.source, report.modelName), groundingBadge(report)),
+      el("div", { class: "report__badges" }, sourceDot(report.source), groundingBadge(report)),
       el("p", { class: "report__limits" }, LIMITATIONS),
       report.notice ? el("p", { class: "report__notice" }, report.notice) : null,
       el("p", { class: "report__meta muted tabular" }, `Report ${report.reportId} · ${formatDateTime(report.createdAt)}${report.case?.fileName ? ` · From the uploaded file ${report.case.fileName}` : ""}`),
@@ -82,7 +82,7 @@ function exportTab(id, report) {
   return el(
     "div",
     { class: "export" },
-    el("p", {}, "Every export carries the limitations sentence", report.source === "mock" ? " and the mock analysis label." : "."),
+    el("p", {}, "Every export carries the limitations sentence", report.source === "mock" ? " and the basic report notice." : "."),
     el(
       "ul",
       { class: "export__list" },

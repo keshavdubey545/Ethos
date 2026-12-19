@@ -148,6 +148,13 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - "Follow one case" moved from the home page to `/platform`, which explains the AI system check. That page now says five steps (it still said four) and lists the Legal step and tab. The framework table and recent updates are on `/frameworks` only.
 - The three "Check ..." buttons open the chosen check after signing up or signing in.
 
+## Clearer names, source dot and faster reports (19 Dec 2026)
+
+- Add New Case is now AI Model Check, and Quick Check is now Text Check, each with a line saying what it checks.
+- The live/mock badge is now a small dot (filled = live, hollow = mock). A mock report still says in plain words that simple rules wrote it.
+- Steps 1 to 4 of an AI report run at the same time, knowledge passages are read from the database once per report instead of five times, and prompts ask for shorter text. `[timing]` log lines show how long each step took.
+- The speed gain with the real model: NOT RUN (no key on this machine).
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

@@ -6,7 +6,7 @@ import { brand } from "../../config/brand.js";
 import { theories } from "../../config/frameworks.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, setLayer, setWaiting } from "../db/reports.js";
-import { DailyLimitError, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
+import { DailyLimitError, MOCK_NOTICES, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
 import { caseBlock, sourcesBlock } from "./prompts.js";
 import { retrieve } from "./retriever.js";
 import { cleanStrings, lighterSchema, parseModelJson, removeUnknownCitations, schemaErrors } from "./schemas.js";
@@ -17,13 +17,6 @@ export const DECISION_SCHEMA_VERSION = 1;
 const STEP = 1;
 const THEORY_IDS = theories.map((theory) => theory.id);
 const AREA_IDS = DECISION_AREAS.map((area) => area.id);
-
-const NOTICES = {
-  noModel: "No AI model is configured, so this is a mock analysis.",
-  dailyLimit: "Today's AI limit has been reached. This is a mock analysis.",
-  busy: "The AI model is busy right now, so this is a mock analysis. Try again in a few minutes.",
-  liveFailed: "The live analysis could not finish, so this is a mock analysis.",
-};
 
 // The reply the model must give, checked in full. The model receives a lighter copy (see schemas.js).
 const text = { type: "string" };
@@ -70,7 +63,7 @@ Rules:
 4. Base every point on what the case says. Where the case is silent, say what you are assuming.
 5. Cite a source only by an ID listed in SOURCES, and only when it supports the point.
 6. Do not name real people, and do not give legal or medical advice.
-7. Write for someone with no training in ethics: short sentences, plain words.`;
+7. Write for someone with no training in ethics: short sentences, plain words. Keep each text field to one or two sentences, or three where the task allows it.`;
 
 // What the model is asked to do.
 function decisionTask() {
@@ -122,14 +115,14 @@ const MOCK_SIGNALS = [
 export function mockDecision(inputText) {
   const areas = DECISION_AREAS.map((area) => {
     const hit = MOCK_SIGNALS.some(([id, pattern]) => id === area.id && pattern.test(inputText));
-    return { area: area.id, score: hit ? 65 : 30, rationale: hit ? "The text contains words linked to this kind of risk." : "The mock analysis found no clear sign of this risk in the text." };
+    return { area: area.id, score: hit ? 65 : 30, rationale: hit ? "The text contains words linked to this kind of risk." : "The basic report found no clear sign of this risk in the text." };
   });
   const overall = overallScore(areas.map((a) => ({ score: a.score })));
   const stance = overall >= 50 ? "opposes" : overall >= 30 ? "mixed" : "supports";
   return {
-    summary: "This mock analysis did not read the case closely. It matched words in the text to five areas of ethical risk.",
-    consequences: [{ stakeholder: "The people the decision affects", effect: "The mock analysis cannot predict specific effects. A live analysis would list them.", timeframe: "short term", direction: "mixed", likelihood: "possible" }],
-    theories: theories.map((theory) => ({ theory: theory.id, stance, reasoning: "The mock analysis sets every theory's stance from the overall risk score.", citations: [] })),
+    summary: "This basic report did not read the case closely. It matched words in the text to five areas of ethical risk.",
+    consequences: [{ stakeholder: "The people the decision affects", effect: "The basic report cannot predict specific effects. The full AI analysis would list them.", timeframe: "short term", direction: "mixed", likelihood: "possible" }],
+    theories: theories.map((theory) => ({ theory: theory.id, stance, reasoning: "The basic report sets every theory's stance from the overall risk score.", citations: [] })),
     areas,
     alternatives: [],
     questionsToConsider: ["Who is affected, and have they been asked?", "What would you be comfortable explaining in public?", "Is there an option that achieves the goal with less harm?"],
@@ -233,7 +226,7 @@ export async function runDecisionAnalysis(db, services, reportId, input) {
     let reply = null;
     let notice = null;
     if (!llm?.isConfigured()) {
-      notice = NOTICES.noModel;
+      notice = MOCK_NOTICES.noModel;
     } else {
       try {
         await setLayer(db, reportId, STEP);
@@ -243,7 +236,7 @@ export async function runDecisionAnalysis(db, services, reportId, input) {
         };
         reply = await askModel(llm, decisionPrompt(caseText, passages), new Set(passages.map((p) => p.id)), createTimeBudget(), hooks);
       } catch (error) {
-        notice = noticeForError(error, NOTICES);
+        notice = noticeForError(error);
         if (log) console.warn(`[decision] ${reportId}: live analysis failed, using mock. ${error.message}`);
       }
     }

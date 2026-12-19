@@ -3,7 +3,7 @@
 // move between screens; Esc or the Close button returns to the report.
 import { AXIS_LABELS, riskBadge } from "./charts.js";
 import { rankedActions, rankedRisks } from "./tabs.js";
-import { el, levelBadge, levelOf, sourceBadge } from "../dom.js";
+import { el, levelBadge, levelOf, sourceDot } from "../dom.js";
 
 const LIMITATIONS = "AI-assisted analysis. It supports, and does not replace, human ethics review and legal counsel.";
 const TIER_LABELS = { prohibited: "Prohibited", high: "High", limited: "Limited (transparency duties)", minimal: "Minimal" };
@@ -19,7 +19,7 @@ function buildSlides(data) {
   const highest = report.highestAxis;
   const eu = report.standards?.euAiAct;
   return [
-    slide("Report", el("h2", { class: "present__title" }, data.title), el("div", { class: "present__badges" }, sourceBadge(report.source, report.modelName)), el("p", { class: "present__small" }, LIMITATIONS)),
+    slide("Report", el("h2", { class: "present__title" }, data.title), el("div", { class: "present__badges" }, sourceDot(report.source)), report.notice ? el("p", { class: "present__small" }, report.notice) : null, el("p", { class: "present__small" }, LIMITATIONS)),
     slide(
       "Overall risk",
       el("p", { class: "present__score tabular" }, String(report.overallRiskScore)),

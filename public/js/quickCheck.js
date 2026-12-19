@@ -1,4 +1,4 @@
-// Quick Check: paste any text or upload a document, choose what it is, and analyse it.
+// Text Check: paste any text or upload a document, choose what it is, and analyse it.
 import { apiRequest } from "./api.js";
 import { clearErrors, limits, showAlert, showFieldError } from "./dom.js";
 import { session } from "./session.js";
@@ -83,7 +83,7 @@ async function upload() {
   form.elements.text.focus();
 }
 
-// Sends the Quick Check and opens the progress view.
+// Sends the Text Check and opens the progress view.
 async function submit(event) {
   event.preventDefault();
   clearErrors(form);
@@ -121,7 +121,7 @@ async function submit(event) {
   showAlert(form, data.message ?? "The text could not be sent. Try again.");
 }
 
-// Fills the Quick Check with a duplicated report's text.
+// Fills the Text Check with a duplicated report's text.
 export function loadQuickCheck(caseData) {
   form.elements.text.value = caseData.text ?? "";
   uploadedFileName = caseData.fileName ?? null;

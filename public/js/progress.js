@@ -40,12 +40,15 @@ function drawStages() {
   });
 }
 
+// True for the first four analysis steps of an AI-system report, which run at the same time.
+const runsTogether = (index) => stages === CASE_STAGES && index >= 1 && index <= 4;
+
 // Marks stages before the current layer done, the current one active, the rest waiting.
 function markStages(layer, complete) {
   for (const item of part("stages").querySelectorAll("[data-stage]")) {
     const index = Number(item.dataset.stage);
-    const done = complete || index < layer;
-    const active = !complete && index === layer;
+    const done = complete || (index < layer && !(runsTogether(layer) && runsTogether(index)));
+    const active = !complete && (index === layer || (runsTogether(layer) && runsTogether(index)));
     item.classList.toggle("is-done", done);
     item.classList.toggle("is-active", active);
     item.querySelector(".stage-item__state").textContent = done ? "Done" : active ? "In progress" : "Not started";
@@ -112,7 +115,7 @@ async function poll() {
     setStatus("Waiting for a free slot. Other analyses are using the AI model right now.");
   } else {
     windowStart ??= Date.now();
-    setStatus(`${stages[data.layer] ?? "Working"}...`);
+    setStatus(runsTogether(data.layer) ? "Working on four steps at the same time..." : `${stages[data.layer] ?? "Working"}...`);
   }
   if (windowStart && Date.now() - windowStart > WINDOW_MS) {
     stopProgress();

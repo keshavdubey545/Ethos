@@ -13,7 +13,7 @@ Rules:
 5. Do not state legal dates or deadlines. The application adds them.
 6. Scores run from 0 (no concern) to 100 (severe concern). Use the full range.
 7. Confidence runs from 0 to 1. Lower it when the case lacks detail.
-8. Write for a senior manager: short sentences, plain words, no legal conclusions.
+8. Write for a senior manager: short sentences, plain words, no legal conclusions. Keep each text field to one or two sentences, unless the task asks for another length.
 9. You give an indication for human review, not a verdict.`;
 
 // Stops text from closing its own block early by breaking up the marker if it appears inside.

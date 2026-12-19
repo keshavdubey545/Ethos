@@ -105,11 +105,11 @@ export function levelBadge(level, score = null) {
   );
 }
 
-// "Mock analysis, not from a live AI" or "Analysed by AI (model)", as a badge.
-export function sourceBadge(source, modelName) {
-  if (source === "mock") return el("span", { class: "badge badge--mock" }, "Mock analysis, not from a live AI");
-  if (source === "live") return el("span", { class: "badge" }, `Analysed by AI (${modelName ?? "model"})`);
-  return null;
+// A small dot for the developer: filled for a live AI report, hollow for a basic (mock) one.
+// Readers are told about a basic report in words, by the notice in the report itself.
+export function sourceDot(source) {
+  if (source !== "live" && source !== "mock") return null;
+  return el("span", { class: `source-dot source-dot--${source}`, "aria-hidden": "true" });
 }
 
 // Says something to screen reader users without moving focus.

@@ -6,7 +6,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 
 ## Last run
 
-18 Dec 2026, Node 26.13.1, Windows 11: **129 of 129 passed** in 12 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case, sample cases, Decision Check and retries for an overloaded model).
+19 Dec 2026, Node 26.13.1, Windows 11: **130 of 130 passed** in 12 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case, sample cases, Decision Check and retries for an overloaded model).
 
 | # | Test | File | Result |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 | 11 | Quick Check runs to a complete report (stub) | `engine.test.js` | Pass |
 | 12 | Full case completes and keeps its tags (stub) | `engine.test.js` | Pass |
 | 13 | Second analysis while one runs returns 429 (stub) | `engine.test.js` | Pass |
-| 14 | No key: mock label in report, library and both exports | `engine.test.js` | Pass |
+| 14 | No key: "Basic report" notice in report, library and both exports | `engine.test.js` | Pass |
 | 15 | Malformed output: one retry, then full mock; repaired JSON accepted (stub) | `engine.test.js` | Pass |
 | 16 | A failed layer leaves no live text in the mock report (stub) | `engine.test.js` | Pass |
 | 17 | Levels at 24, 25, 49, 50, 74, 75 | `scoring.test.js` | Pass |
@@ -39,6 +39,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 | - | Follow one case, explorer and Try it markup present on their pages | `foundation.test.js` | Pass |
 | - | Contact form stores, trap field drops, limits checked | `contact.test.js` | Pass |
 | - | Schemas sent to the model have no list lengths, ranges or long enum names, keep the same fields; the full check still rejects an invented principle name | `engine.test.js` | Pass |
+| - | Steps 1 to 4 run at the same time, step 5 only after all four (stub) | `engine.test.js` | Pass |
 | - | Overloaded model (503): tried again after 5, 15 and 30 seconds, stops early at the report's deadline, then a mock that says the model is busy, in all three kinds of report (stub) | `limits.test.js` | Pass |
 | - | `GEMINI_THINKING_LEVEL` is sent as `thinkingConfig` when set, and nothing is sent when unset (stub) | `limits.test.js` | Pass |
 | - | Report response includes the submitted case; `/config/frameworks.js` is served as JavaScript | `reports.test.js` | Pass |

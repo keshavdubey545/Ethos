@@ -6,7 +6,7 @@ import { brand } from "../../config/brand.js";
 import { CHECKED_ON, DISPUTE_NOTE, GENERAL_DOCUMENTS, disputeTypeById, disputeTypes } from "../../config/disputes.js";
 import { recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, setLayer, setWaiting } from "../db/reports.js";
-import { DailyLimitError, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
+import { DailyLimitError, MOCK_NOTICES, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
 import { caseBlock, sourcesBlock } from "./prompts.js";
 import { retrieve } from "./retriever.js";
 import { cleanStrings, lighterSchema, parseModelJson, removeUnknownCitations, schemaErrors } from "./schemas.js";
@@ -14,13 +14,6 @@ import { cleanStrings, lighterSchema, parseModelJson, removeUnknownCitations, sc
 export const DISPUTE_STAGES = ["Retrieving sources", "Issues and routes"];
 export const DISPUTE_SCHEMA_VERSION = 2; // 2 added each side's case
 const STEP = 1;
-
-const NOTICES = {
-  noModel: "No AI model is configured, so this is a mock analysis.",
-  dailyLimit: "Today's AI limit has been reached. This is a mock analysis.",
-  busy: "The AI model is busy right now, so this is a mock analysis. Try again in a few minutes.",
-  liveFailed: "The live analysis could not finish, so this is a mock analysis.",
-};
 
 // Some routes (free legal aid, cybercrime) belong to more than one kind, so ids are listed once.
 const ROUTE_IDS = [...new Set(disputeTypes.flatMap((type) => type.routes.map((route) => route.id)))];
@@ -56,7 +49,7 @@ Rules:
 3. Do not name forums, helplines, fees, time limits, sections or rules. The application adds the official routes and facts from its own checked list.
 4. Base every point on what the case says. If something important is missing, list it in missingFacts.
 5. Cite a source only by an ID listed in SOURCES, and only when it supports the point.
-6. Write for someone with no legal training: short sentences, plain words, calm and neutral.
+6. Write for someone with no legal training: short sentences, plain words, calm and neutral. Keep each point to one or two sentences.
 7. If the case suggests someone may be in danger now, say first in the summary that they should get emergency help at once.`;
 
 // What the model is asked to do, with the route ids it may choose from.
@@ -166,13 +159,13 @@ export function mockDispute(type, inputText) {
     .filter(([pattern]) => pattern.test(inputText))
     .map(([, title, explanation, routeIds]) => ({ title, explanation, routeIds, citations: [] }));
   if (issues.length === 0) {
-    issues.push({ title: type.name, explanation: "The mock analysis could not tell the issue from the text, so it lists the usual routes.", routeIds: type.routes.map((r) => r.id), citations: [] });
+    issues.push({ title: type.name, explanation: "The basic report could not tell the issue from the text, so it lists the usual routes.", routeIds: type.routes.map((r) => r.id), citations: [] });
   }
   if (LEGAL_AID_WORDS.test(inputText)) {
     issues.push({ title: "Paying for legal help", explanation: "The case suggests the cost of a lawyer may be a problem.", routeIds: ["legal-aid"], citations: [] });
   }
   return {
-    summary: `This mock analysis did not read the case closely. It matched words in the text and lists the usual routes for a ${type.name.toLowerCase()}.`,
+    summary: `This basic report did not read the case closely. It matched words in the text and lists the usual routes for a ${type.name.toLowerCase()}.`,
     issues,
     sides: { person: MOCK_SIDES[type.id][0], otherSide: MOCK_SIDES[type.id][1] },
     decidingFacts: ["What the agreement, policy or rule actually says", "What written evidence there is for each side's account", "When each event happened, and whether any time limit has passed"],
@@ -289,7 +282,7 @@ export async function runDisputeAnalysis(db, services, reportId, input) {
     let reply = null;
     let notice = null;
     if (!llm?.isConfigured()) {
-      notice = NOTICES.noModel;
+      notice = MOCK_NOTICES.noModel;
     } else {
       try {
         await setLayer(db, reportId, STEP);
@@ -299,7 +292,7 @@ export async function runDisputeAnalysis(db, services, reportId, input) {
         };
         reply = await askModel(llm, disputePrompt(type, caseText, passages), type, new Set(passages.map((p) => p.id)), createTimeBudget(), hooks);
       } catch (error) {
-        notice = noticeForError(error, NOTICES);
+        notice = noticeForError(error);
         if (log) console.warn(`[dispute] ${reportId}: live analysis failed, using mock. ${error.message}`);
       }
     }

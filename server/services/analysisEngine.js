@@ -4,9 +4,9 @@
 import crypto from "node:crypto";
 import { brand } from "../../config/brand.js";
 import { engineSettings } from "../../config/limits.js";
-import { recordAiCall } from "../db/knowledge.js";
+import { allChunks, recordAiCall } from "../db/knowledge.js";
 import { completeReport, failReport, insertReport, pruneReports, setLayer, setWaiting } from "../db/reports.js";
-import { DailyLimitError, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
+import { DailyLimitError, MOCK_NOTICES, ModelBusyError, noticeForError, createTimeBudget } from "./llm.js";
 import { runDecisionAnalysis } from "./decisionEngine.js";
 import { runDisputeAnalysis } from "./disputeEngine.js";
 import { buildLegalSection } from "./legal.js";
@@ -30,13 +30,6 @@ export const LAYERS = [1, 2, 3, 4, 5];
 const SYNTHESIS = 5;
 const noPassages = () => Object.fromEntries(LAYERS.map((layer) => [layer, []]));
 
-export const MOCK_NOTICES = {
-  noModel: "No AI model is configured, so this is a mock analysis.",
-  dailyLimit: "Today's AI limit has been reached. This is a mock analysis.",
-  busy: "The AI model is busy right now, so this is a mock analysis. Try again in a few minutes.",
-  liveFailed: "The live analysis could not finish, so this is a mock analysis.",
-};
-
 // A random id that cannot be guessed, such as "Xk3v9QpL2mZa".
 function newReportId() {
   return crypto.randomBytes(9).toString("base64url");
@@ -55,8 +48,9 @@ async function retrieveForAllLayers(db, embedder, caseText, log) {
       }
     }
     const byLayer = {};
+    const chunks = await allChunks(db); // read once and shared, not once per layer
     for (const layer of LAYERS) {
-      byLayer[layer] = (await retrieve(db, { queryText: caseText, queryVector, embeddingModel: embedder?.modelName ?? null, layer, log })).passages;
+      byLayer[layer] = (await retrieve(db, { chunks, queryText: caseText, queryVector, embeddingModel: embedder?.modelName ?? null, layer, log })).passages;
     }
     return byLayer;
   } catch (error) {
@@ -68,6 +62,11 @@ async function retrieveForAllLayers(db, embedder, caseText, log) {
 // Counts one AI call for today. Counting must never stop an analysis, so a failed write is ignored.
 export function countCall(db, kind) {
   recordAiCall(db, kind).catch(() => {});
+}
+
+// Prints how long a step took, so slow steps show in the server log.
+function logTime(log, reportId, step, startedAt) {
+  if (log) console.info(`[timing] ${reportId}: ${step} took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`);
 }
 
 // Runs one layer: ask, check, and ask once more if the reply is unusable.
@@ -87,20 +86,30 @@ async function runLayer(llm, layer, prompt, allowedIds, budget, hooks) {
   throw new Error(`Layer ${layer} failed twice: ${lastProblem}`);
 }
 
-// Runs the five live layers in order. Layer 5 receives the checked results of layers 1 to 4.
-async function runLiveLayers(db, llm, reportId, caseText, passagesByLayer) {
+// Runs the five live layers. Layers 1 to 4 do not need each other, so they run at the same time.
+// Layer 5 waits for them, because it combines their checked results.
+async function runLiveLayers(db, llm, reportId, caseText, passagesByLayer, log) {
   const budget = createTimeBudget();
   const hooks = {
     onWaiting: (waiting) => setWaiting(db, reportId, waiting).catch(() => {}),
     onSend: () => countCall(db, "generation"),
   };
   const results = {};
-  for (const layer of LAYERS) {
-    await setLayer(db, reportId, layer);
-    const earlier = layer === SYNTHESIS ? { theories: results[1].theories, ...results[2], ...results[3], ...results[4] } : null;
+  const runStep = async (layer, earlier = null) => {
+    const startedAt = Date.now();
     const passages = passagesByLayer[layer];
     const prompt = layerPrompt(layer, caseText, passages, earlier);
     results[layer] = await runLayer(llm, layer, prompt, new Set(passages.map((p) => p.id)), budget, hooks);
+    logTime(log, reportId, `step ${layer} (${LAYER_NAMES[layer]})`, startedAt);
+  };
+  try {
+    await setLayer(db, reportId, 1);
+    await Promise.all(LAYERS.filter((layer) => layer !== SYNTHESIS).map((layer) => runStep(layer)));
+    await setLayer(db, reportId, SYNTHESIS);
+    await runStep(SYNTHESIS, { theories: results[1].theories, ...results[2], ...results[3], ...results[4] });
+  } catch (error) {
+    budget.stop(); // one failed step makes the whole report a mock, so the others must not send more calls
+    throw error;
   }
   return results;
 }
@@ -203,6 +212,7 @@ export async function runAnalysis(db, services, reportId, input) {
   if (input.mode === "decision") return runDecisionAnalysis(db, services, reportId, input);
   const { llm, embedder, log = false } = services;
   try {
+    const startedAt = Date.now();
     const caseText = caseToText(input.case);
     await setLayer(db, reportId, 0);
     const passagesByLayer = await retrieveForAllLayers(db, embedder, caseText, log);
@@ -212,9 +222,9 @@ export async function runAnalysis(db, services, reportId, input) {
       notice = MOCK_NOTICES.noModel;
     } else {
       try {
-        layers = await runLiveLayers(db, llm, reportId, caseText, passagesByLayer);
+        layers = await runLiveLayers(db, llm, reportId, caseText, passagesByLayer, log);
       } catch (error) {
-        notice = noticeForError(error, MOCK_NOTICES);
+        notice = noticeForError(error);
         if (log) console.warn(`[analysis] ${reportId}: live analysis failed, using mock. ${error.message}`);
       }
     }
@@ -229,6 +239,7 @@ export async function runAnalysis(db, services, reportId, input) {
       notice,
     });
     await completeReport(db, reportId, report, SYNTHESIS);
+    logTime(log, reportId, `whole ${source} report`, startedAt);
     return report;
   } catch (error) {
     if (log) console.error(`[analysis] ${reportId} failed: ${error.message}`);

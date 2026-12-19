@@ -41,7 +41,7 @@ One Node process serves both the pages and the API. All Gemini calls go through 
 8. `npm start`, then open http://localhost:3000
 9. Before a demo: `npm run demo:check`.
 
-Without a key and model, every report comes from the rule-based mock and is labelled "Mock analysis, not from a live AI".
+Without a key and model, every report comes from the rule-based mock and opens with a notice that starts "Basic report" and says simple rules wrote it.
 
 ## Environment variables
 
@@ -101,7 +101,7 @@ Ethos computes the overall score (the average of the five areas) and the verdict
 
 ## The five layers and the system instruction
 
-Five model calls in order: (1) ethical theories, (2) NIST AI RMF and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) legal perspective for India and the EU, (5) synthesis of the first four. In layer 4 the model only says, for each law listed in `config/laws.js`, how relevant it seems (likely applies, may apply, unlikely, not stated), why, and what the team must settle; `server/services/legal.js` then adds every law fact and picks the authorities from the same file, so the model never names an authority, section, penalty or date. Each call sends a lighter copy of its JSON schema from `server/services/schemas.js` (same fields and types, without list lengths, number ranges or long name lists, which Gemini refuses as "too many states"), and the reply is checked against the full schema. Each call has a 90 second timeout, JSON repair and one retry; the whole report has 360 seconds from its first call. `GEMINI_THINKING_LEVEL` can lower how much a thinking model reasons before answering, which makes it faster. When Gemini answers that the model is overloaded (503), Ethos tries again after 5, 15 and 30 seconds, then gives a mock report that says the AI model is busy; each try may use one request of the daily limit. If any layer still fails, the whole report comes from `mockAnalyzer.js`; live and mock are never mixed. Every Gemini call waits its turn in one queue in `llm.js` that stays under `GEMINI_MAX_RPM`, and a daily-limit reply gives a labelled mock report.
+Five model calls. The first four run at the same time, because they do not need each other; the fifth starts when all four are done. (1) ethical theories, (2) NIST AI RMF and IEEE 7000, (3) EU AI Act, ALTAI, UNESCO and OECD, (4) legal perspective for India and the EU, (5) synthesis of the first four. In layer 4 the model only says, for each law listed in `config/laws.js`, how relevant it seems (likely applies, may apply, unlikely, not stated), why, and what the team must settle; `server/services/legal.js` then adds every law fact and picks the authorities from the same file, so the model never names an authority, section, penalty or date. Each call sends a lighter copy of its JSON schema from `server/services/schemas.js` (same fields and types, without list lengths, number ranges or long name lists, which Gemini refuses as "too many states"), and the reply is checked against the full schema. Each call has a 90 second timeout, JSON repair and one retry; the whole report has 360 seconds from its first call. `GEMINI_THINKING_LEVEL` can lower how much a thinking model reasons before answering, which makes it faster. When Gemini answers that the model is overloaded (503), Ethos tries again after 5, 15 and 30 seconds, then gives a mock report that says the AI model is busy; each try may use one request of the daily limit. If any layer still fails, the whole report comes from `mockAnalyzer.js`; live and mock are never mixed. Every Gemini call waits its turn in one queue in `llm.js` that stays under `GEMINI_MAX_RPM`, and a daily-limit reply gives a labelled mock report.
 
 System instruction, used as written:
 
@@ -179,7 +179,7 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 
 ## Limits
 
-- Inputs: title 3 to 120 characters, description up to 3,000, Quick Check text up to 15,000, a whole case up to 5,000, up to 10 tags. Uploads up to 5 MB (PDF, .docx, .txt, .md); longer text is cut to 15,000 characters and the page says so.
+- Inputs: title 3 to 120 characters, description up to 3,000, Text Check text up to 15,000, a whole case up to 5,000, up to 10 tags. Uploads up to 5 MB (PDF, .docx, .txt, .md); longer text is cut to 15,000 characters and the page says so.
 - One running analysis per user, 10 analyses per hour, newest 100 reports kept.
 - Gemini: free quota is small. Each report makes 5 generation calls: with the defaults (20 requests a day) that is 4 live reports a day; with 450 a day it is 90. Each report takes up to 360 seconds.
 - The AI can be wrong, scores are estimates, and the knowledge base is a set of summaries that may be incomplete. The EU AI Act tier is an indication for lawyers, not a legal conclusion.
@@ -210,6 +210,9 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 - Report ids are random text rather than numbers, so report addresses cannot be guessed.
 - Static files are sent with `max-age=0` and an ETag: browsers keep a copy but check it on every visit (a cheap 304 reply when unchanged), so a new deploy shows at once on every device.
 - `GEMINI_MODEL` and `EMBEDDING_MODEL` ship empty. A live analysis needs a key and a model name; embeddings need a key and an embedding model name. Otherwise Ethos uses the mock analyzer and keyword search.
+- Screens show no model name and no live or mock badge. A small dot beside the report title and in the library is for the developer: filled means a live AI report, hollow means a mock one. Readers are still told about a mock: the report, the presentation and every export carry the "Basic report" notice.
+- The menu names are AI Model Check and Text Check; in the code and the database they keep their first names (`new-case`, `full`, `quick`), so old reports still open.
+- While steps 1 to 4 run together, the progress view shows all four as active. The server log prints how long each step and the whole report took (`[timing]`). If the model is overloaded, four steps retry at once, so one report can use up to 16 calls before it gives up.
 - Reports have a `waiting_for_slot` field, so the workspace can show "Waiting for a free slot".
 - A 429 reply is treated as the daily limit when its body names a quota containing "PerDay", and otherwise as the per-minute limit. The wait comes from the `retryDelay` value in the body (for example "17s"), or 30 seconds if none is given. This reading of Google's error body has not been checked against a real 429.
 - The SDK's own automatic retries are left off (no `retryOptions`), so `llm.js` alone decides when to retry.
@@ -219,14 +222,14 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 - A report's `sources` are all passages sent to the model, each marked `cited` or not. The mock never uses sources, so a mock report always shows "No knowledge-base sources used".
 - The mock gives every confidence as 0.4, so it always recommends human review. It shows the EU tier "prohibited" only when the case uses phrases such as "social scoring" or "emotion recognition", and then asks for legal advice.
 - A timeout counts as a failed attempt and gets the one retry. A daily-limit reply is never retried.
-- Flagged phrases are matched against the description (full case) or the pasted text (Quick Check), which is what the workspace will show as the original text.
-- A Quick Check's title is its first line, cut to 60 characters.
+- Flagged phrases are matched against the description (full case) or the pasted text (Text Check), which is what the workspace will show as the original text.
+- A Text Check's title is its first line, cut to 60 characters.
 - No `emailUtil.js`: email normalisation lives in `validators.js`, used by sign-up, sign-in and the contact form.
 - The contact form allows a message of 10 to 1,000 characters, and its hidden trap field is `website`.
 - The knowledge search counts against the per-user read limit.
 - The Case Library API already accepts `q`, `domain` and `level` for search and filters.
 - The server serves `config/frameworks.js` at `/config/frameworks.js`, so the workspace imports framework names, dates, statuses and links from the one file instead of copying them.
-- `GET /api/reports/:id` also returns the submitted `case`, so Duplicate can refill Add New Case or Quick Check. A duplicated full case gets " (copy)" after its title.
+- `GET /api/reports/:id` also returns the submitted `case`, so Duplicate can refill AI Model Check or Text Check. A duplicated full case gets " (copy)" after its title.
 - The three sample cases are illustrative: the organisations are invented. The sample menu says so.
 - Loading a sample fills every field and opens the Review step, so it can be analysed with one click or edited first.
 - Flagged phrases are highlighted as whole words: if a phrase ends inside a word ("reject" in "rejected"), the highlight runs to the end of that word.
@@ -237,7 +240,7 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 - Deleting a report asks inside the library entry ("Delete this report? This cannot be undone.") rather than in a browser pop-up.
 - The report opens in a full-screen `<dialog>`; its address is `#report-<id>`, so it can be bookmarked and Back closes it. The six tabs are built the first time they are shown; printing builds all of them and opens every "Why this score?" and source disclosure.
 - PDF export is the browser's print dialog with a print stylesheet (light theme, A4, each tab on a new page with its name as a heading, link addresses printed).
-- On phones (720px and below) the sidebar becomes a bottom bar with Add New Case, Quick Check, Case Library and Account; the engine and sources pages move into the Account menu.
+- On phones (720px and below) the sidebar becomes a bottom bar with AI Model Check, Text Check, Case Library and Account; the engine and sources pages move into the Account menu.
 - The Gemini data-use notice is a summary of Google's Gemini API Additional Terms of Service (effective 23 March 2026, read 15 December 2026), linked to the matching section. Set `GEMINI_PAID_TIER=true` only when the key belongs to a Google Cloud project with billing turned on; the terms count only that as paid use. With free quota, the notice asks people not to enter company, confidential or personal information.
 - The short summary of each framework on `/frameworks` is built from fields in `config/frameworks.js` (kind, issuer, named parts), so no new framework facts are written by hand. IEEE 7000 shows Ethos's own review areas, labelled as not quoted from the standard.
 - The contact form was built in phase 5 on the existing `POST /api/contact`. The server returns the first problem it finds, so the form shows one field error at a time.
@@ -260,7 +263,7 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 - Dispute Check covers India only and eight kinds of dispute (consumer; workplace; online, payment and data; crime, for victims; insurance; government service; family; housing). The owner first chose "Option A", then "Option B" without a verdict: each side's case and more areas, but Ethos still never says who is right, because no lawyer reviews its answers. Words that weigh the sides ("stronger case", "likely to win") are refused like other verdicts.
 - Family covers violence at home and elderly parents' maintenance only; divorce, custody and family property depend on personal law and courts, so Ethos names no route for them. Housing names RERA and each State's rent law, and says that the forum depends on the State: issues, official routes and what to prepare, never who is right. The route order ("the usual order") and the general documents and lawyer questions are Ethos's own practical advice, not legal facts; every forum, number, fee and time limit comes from an official page.
 - The workplace route says the case may belong to a state labour department rather than the central one, without naming which; that depends on the employer and was not researched state by state.
-- Uploads travel as base64 inside JSON (one route allows an 8 MB body; every other route keeps a 100 KB limit), so no upload library is needed. The text fills the Quick Check box for the person to check and edit before analysing; the report keeps only the file name.
+- Uploads travel as base64 inside JSON (one route allows an 8 MB body; every other route keeps a 100 KB limit), so no upload library is needed. The text fills the Text Check box for the person to check and edit before analysing; the report keeps only the file name.
 
 
 ## Not completed or not verified
@@ -291,7 +294,7 @@ One MongoDB database. Indexes are created at start-up (`createIndexes` in `serve
 1. **What happens when someone presses Analyse?** The browser sends the case to `POST /api/analyze`. `analyze.js` checks it, saves a report row as queued and answers at once with its id. `analysisEngine.js` then runs the five layers in the background, and the browser polls `GET /api/reports/:id` until the status is complete.
 2. **Why does the model not give the score?** Models are inconsistent with numbers. The model answers questions; `scoring.js` turns the answers into levels, the overall score, the review flag and the residual risk with fixed rules anyone can read.
 3. **What is an embedding?** A list of numbers that stands for the meaning of a text. Texts about similar things get lists that point in similar directions, so cosine similarity finds passages related to a case even when the words differ.
-4. **What if there is no API key?** `llm.isConfigured()` is false, so the engine uses `mockAnalyzer.js`, which applies simple rules to the text. The report says "Mock analysis, not from a live AI" and uses no sources. Retrieval falls back to keyword search.
+4. **What if there is no API key?** `llm.isConfigured()` is false, so the engine uses `mockAnalyzer.js`, which applies simple rules to the text. The report opens with a "Basic report" notice and uses no sources. Retrieval falls back to keyword search.
 5. **Why not mix live and mock layers when one call fails?** A report built half by rules and half by AI would be impossible to explain. So one failed layer means the whole report is mock, and it says so.
 6. **How do you stop the model making up citations?** It is told to cite only ids from the passages it was sent (rule 3), and `validateLayer` in `schemas.js` removes any id it was not sent before the report is built.
 7. **How do you stop a case from giving the model orders?** The case is wrapped as data and the system instruction says to ignore instructions inside it (rule 1). The reply must still match the schema, and scores are computed by Ethos.
