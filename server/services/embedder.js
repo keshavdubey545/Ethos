@@ -1,6 +1,5 @@
 // Turns text into embeddings (lists of numbers that capture meaning) with the Gemini API.
 // Everything provider-specific about embeddings lives in this file.
-import { GoogleGenAI } from "@google/genai";
 
 const BATCH_SIZE = 50; // passages sent in one embedding request during ingest
 
@@ -15,9 +14,12 @@ export function createEmbedder(options = {}) {
     return Boolean(model && (client || apiKey));
   }
 
-  // Builds the SDK client the first time it is needed.
-  function getClient() {
-    client ??= new GoogleGenAI({ apiKey });
+  // Builds the SDK client the first time it is needed, which keeps the start fast.
+  async function getClient() {
+    if (!client) {
+      const { GoogleGenAI } = await import("@google/genai");
+      client ??= new GoogleGenAI({ apiKey });
+    }
     return client;
   }
 
@@ -28,7 +30,7 @@ export function createEmbedder(options = {}) {
     for (let start = 0; start < texts.length; start += BATCH_SIZE) {
       const batch = texts.slice(start, start + BATCH_SIZE);
       onCall();
-      const response = await getClient().models.embedContent({
+      const response = await (await getClient()).models.embedContent({
         model,
         contents: batch,
         config: { taskType: kind === "query" ? "RETRIEVAL_QUERY" : "RETRIEVAL_DOCUMENT" },

@@ -182,6 +182,11 @@ Verified in the browser with generated check accounts (deleted afterwards, with 
 - Home, Platform, Solutions, Frameworks, Trust, About and the other public pages now explain all four checks, not mainly AI Model Check. Statements that were out of date were corrected (what the knowledge base holds, the request size limit, who sets the scores).
 - Text Check has "Load a sample case" with four invented texts. 141 of 141 tests pass. The samples were tried in the browser with the basic rules; live Gemini: NOT RUN.
 
+## 502 pages again (20 Dec 2026)
+
+- Live test after the site had been idle: the first request got a 502 in 0.3 seconds from Render's router and never reached the app; the second waited 18 seconds and worked; the next six took about 0.2 seconds each. The cause is the free plan waking from sleep, not a crash.
+- In the code: the database connection is now tried four times at start, and large libraries load on first use. Effect on Render: NOT RUN until it is deployed.
+
 ## Unverified or open
 
 - Dispute Check has not been reviewed by a lawyer, and has not been run with the live model.

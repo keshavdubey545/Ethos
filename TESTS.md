@@ -6,7 +6,7 @@ Run with `npm test` (Vitest and Supertest). One in-memory MongoDB (`mongodb-memo
 
 ## Last run
 
-19 Dec 2026, Node 26.13.1, Windows 11: **141 of 141 passed** in 14 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case, sample cases, Decision Check and retries for an overloaded model).
+20 Dec 2026, Node 26.13.1, Windows 11: **143 of 143 passed** in 14 files (after MongoDB, the legal perspective, document upload, Dispute Check with eight kinds, each side's case, sample cases, Decision Check and retries for an overloaded model).
 
 | # | Test | File | Result |
 |---|---|---|---|

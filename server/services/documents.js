@@ -1,8 +1,7 @@
 // Reads the text out of an uploaded document: PDF, Word (.docx) or plain text (.txt, .md).
 // Everything happens in memory. The file is never written to disk or to the database,
 // and only the extracted text goes back to the browser, where the person reviews it.
-import mammoth from "mammoth";
-import { extractText, getDocumentProxy } from "unpdf";
+// The PDF and Word libraries load on the first upload, so the server wakes up faster without them.
 import { inputLimits } from "../../config/limits.js";
 import { stripControlChars } from "./validators.js";
 
@@ -27,6 +26,7 @@ function extensionOf(fileName) {
 
 // Reads every page of a PDF. Scanned pages are pictures, so they give no text.
 async function readPdf(buffer) {
+  const { extractText, getDocumentProxy } = await import("unpdf");
   let pdf;
   try {
     pdf = await getDocumentProxy(new Uint8Array(buffer));
@@ -40,6 +40,7 @@ async function readPdf(buffer) {
 
 // Reads the text of a Word document, without its formatting.
 async function readDocx(buffer) {
+  const { default: mammoth } = await import("mammoth");
   try {
     const result = await mammoth.extractRawText({ buffer });
     return result.value;

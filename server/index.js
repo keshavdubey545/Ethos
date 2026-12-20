@@ -114,6 +114,20 @@ async function prepareKnowledgeBase(db, embedder, log) {
   }
 }
 
+// Runs a task again when it fails, waiting between tries, and gives up after the last one.
+// A short database problem while the app wakes up then costs a few seconds, not a stopped server.
+export async function withRetries(task, { attempts = 4, waitMs = 3_000 } = {}) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await task();
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+      console.warn(`The database is not ready (try ${attempt} of ${attempts}): ${error.message}`);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+  }
+}
+
 // Creates the Express app without starting it.
 // options.mongoUri and options.dbName choose the database (tests use a fresh one each time);
 // otherwise MONGODB_URI and MONGODB_DB are used. options.llm and options.embedder let tests
@@ -136,7 +150,11 @@ export function createApp(options = {}) {
     embedder: options.embedder ?? createEmbedder(),
     log: process.env.NODE_ENV !== "test",
   };
-  app.locals.ready = prepareDatabase(db).then(() => prepareKnowledgeBase(db, app.locals.services.embedder, app.locals.services.log));
+  app.locals.ready = withRetries(async () => {
+    await client.connect(); // after a failed try the driver stays closed until it is told to connect again
+    await prepareDatabase(db);
+    await prepareKnowledgeBase(db, app.locals.services.embedder, app.locals.services.log);
+  });
 
   app.use(securityHeaders());
   // Requests wait until the indexes and knowledge base are ready (a moment after start).

@@ -1,6 +1,5 @@
 // Sends generation requests to Gemini. Everything provider-specific about generation lives here.
 // One shared queue keeps every call under GEMINI_MAX_RPM, because a free key allows only a few per minute.
-import { GoogleGenAI } from "@google/genai";
 import { engineSettings } from "../../config/limits.js";
 
 const MINUTE_MS = 60_000;
@@ -147,8 +146,11 @@ export function createLlm(options = {}) {
   }
 
   // Builds the SDK client the first time it is needed.
-  function getClient() {
-    client ??= new GoogleGenAI({ apiKey });
+  async function getClient() {
+    if (!client) {
+      const { GoogleGenAI } = await import("@google/genai");
+      client ??= new GoogleGenAI({ apiKey });
+    }
     return client;
   }
 
@@ -192,7 +194,7 @@ export function createLlm(options = {}) {
     // Less thinking means a faster answer; a lower level keeps each step inside its time limit.
     const thinkingLevel = thinkingLevelFromEnv();
     if (thinkingLevel !== undefined) config.thinkingConfig = { thinkingLevel };
-    const response = await withTimeout(getClient().models.generateContent({ model, contents: prompt, config }), timeoutMs);
+    const response = await withTimeout((await getClient()).models.generateContent({ model, contents: prompt, config }), timeoutMs);
     return response.text ?? "";
   }
 
